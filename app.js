@@ -2,7 +2,7 @@
 const SUPABASE_URL = 'https://djhzcmaeygxbwkdyftxm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_THliToLHdXT1jnRInfaong_FaEBt_N8';
 
-const GAME_API = `${SUPABASE_URL}/functions/v1/storage-upload`;
+const GAME_API = `${SUPABASE_URL}/functions/v1/game-api`;
 
 const $ = id => document.getElementById(id);
 
