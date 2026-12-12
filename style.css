@@ -370,5 +370,12 @@ nav .active {
     height: 175px;
   }
 }
-
+@keyframes goldDust {
+  0% {
+    background-position: 13px 27px, 71px 43px, 109px 91px;
+  }
+  100% {
+    background-position: 73px 87px, 11px 103px, 169px 31px;
+  }
+}
 
