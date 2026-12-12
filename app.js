@@ -265,7 +265,26 @@ $('upgrade').addEventListener('click', () => {
 $('join').addEventListener('click', () => {
   alert('Ссылка на сообщество будет добавлена позже.');
 });
+const homeScreen = $('homeScreen');
+const wheelScreen = $('wheelScreen');
+const wheelBanner = $('wheelBanner');
+const wheelBack = $('wheelBack');
+const homeNav = $('homeNav');
 
+wheelBanner?.addEventListener('click', () => {
+  homeScreen.hidden = true;
+  wheelScreen.hidden = false;
+});
+
+wheelBack?.addEventListener('click', () => {
+  wheelScreen.hidden = true;
+  homeScreen.hidden = false;
+});
+
+homeNav?.addEventListener('click', () => {
+  wheelScreen.hidden = true;
+  homeScreen.hidden = false;
+});
 setInterval(render, 1000);
 
 loadPlayer();
