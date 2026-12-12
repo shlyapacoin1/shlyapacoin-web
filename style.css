@@ -666,4 +666,51 @@ nav .active {
     height: 65px;
   }
 }
+/* FIX — 10 WHEEL SECTORS */
 
+.wheel-circle {
+  background: repeating-conic-gradient(
+    from -18deg,
+    #b88a38 0deg 36deg,
+    #21180d 36deg 72deg
+  ) !important;
+}
+
+.wheel-sectors {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from -18deg,
+    transparent 0deg 35.5deg,
+    #e2bd70 35.5deg 36deg
+  );
+}
+
+.wheel-sectors span {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #fff0c8 !important;
+  font-size: 15px !important;
+  font-weight: bold;
+  transform-origin: center !important;
+}
+
+.wheel-sectors span:nth-child(100) { transform: translate(-50%,-50%) translateY(-88px); }
+.wheel-sectors span:nth-child(10) { transform: translate(-50%,-50%) rotate(36deg) translateY(-88px) rotate(-36deg); }
+.wheel-sectors span:nth-child(30) { transform: translate(-50%,-50%) rotate(72deg) translateY(-88px) rotate(-72deg); }
+.wheel-sectors span:nth-child(0) { transform: translate(-50%,-50%) rotate(108deg) translateY(-88px) rotate(-108deg); }
+.wheel-sectors span:nth-child(500) { transform: translate(-50%,-50%) rotate(144deg) translateY(-88px) rotate(-144deg); }
+.wheel-sectors span:nth-child(1000) { transform: translate(-50%,-50%) rotate(180deg) translateY(-88px) rotate(-180deg); }
+.wheel-sectors span:nth-child(10) { transform: translate(-50%,-50%) rotate(216deg) translateY(-88px) rotate(-216deg); }
+.wheel-sectors span:nth-child(50) { transform: translate(-50%,-50%) rotate(252deg) translateY(-88px) rotate(-252deg); }
+.wheel-sectors span:nth-child(100) { transform: translate(-50%,-50%) rotate(288deg) translateY(-88px) rotate(-288deg); }
+.wheel-sectors span:nth-child(10) { transform: translate(-50%,-50%) rotate(324deg) translateY(-88px) rotate(-324deg); }
