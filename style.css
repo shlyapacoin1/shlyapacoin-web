@@ -19,7 +19,7 @@ background-image:
 background-size: 113px 127px, 173px 191px, 227px 211px;
 background-position: 13px 27px, 71px 43px, 109px 91px;
 animation: goldDust 35s linear infinite;
-
+}
 header {
   display: flex;
   align-items: center;
