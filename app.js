@@ -1,6 +1,6 @@
 
 const SUPABASE_URL = 'https://djhzcmaeygxbwkdyftxm.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_THliToLHdXT1jnRInfaong_FaEBt_N8';
+const SUPABASE_KEY = 'sb_publishable_THliToLHdXT1jnRInfaong_N8';
 
 const GAME_API = `${SUPABASE_URL}/functions/v1/game-api`;
 
@@ -19,7 +19,6 @@ let state = {
 
 let tapping = false;
 
-// Стили визуальных эффектов
 const effectStyles = document.createElement('style');
 
 effectStyles.textContent = `
@@ -27,18 +26,18 @@ effectStyles.textContent = `
     overflow: visible !important;
   }
 
-  .hat.tap-success {
-    animation: hatTap 0.22s ease;
+  .hat.tap-success .hat-image {
+    animation: hatImageTap 0.22s ease;
   }
 
   .tap-reward {
     position: absolute;
     z-index: 10;
-    left: 50%;
-    top: 12%;
-    transform: translateX(-50%);
+    left: var(--tap-x);
+    top: var(--tap-y);
+    transform: translate(-50%, -50%);
     color: #ffe49a;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: bold;
     letter-spacing: 1px;
     white-space: nowrap;
@@ -50,10 +49,10 @@ effectStyles.textContent = `
   .tap-particle {
     position: absolute;
     z-index: 9;
-    left: 50%;
-    top: 48%;
-    width: 7px;
-    height: 7px;
+    left: var(--tap-x);
+    top: var(--tap-y);
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: #f5d477;
     box-shadow: 0 0 10px #e6b94e;
@@ -61,7 +60,7 @@ effectStyles.textContent = `
     animation: particleBurst 0.65s ease-out forwards;
   }
 
-  @keyframes hatTap {
+  @keyframes hatImageTap {
     0% { transform: scale(1); }
     45% { transform: scale(0.94); }
     100% { transform: scale(1); }
@@ -91,7 +90,7 @@ effectStyles.textContent = `
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hat.tap-success,
+    .hat.tap-success .hat-image,
     .tap-reward,
     .tap-particle {
       animation-duration: 0.01ms !important;
@@ -143,21 +142,27 @@ function updatePlayer(player) {
   render();
 }
 
-// Визуальный эффект успешного нажатия
-function showTapEffect() {
+function showTapEffect(event) {
   const hat = $('hat');
+  const rect = hat.getBoundingClientRect();
+
+  // Координаты нажатия внутри всей кнопки
+  const x = Math.max(0, Math.min(rect.width,
+    event.clientX - rect.left));
+
+  const y = Math.max(0, Math.min(rect.height,
+    event.clientY - rect.top));
 
   hat.classList.remove('tap-success');
-
-  // Перезапуск анимации
   void hat.offsetWidth;
-
   hat.classList.add('tap-success');
 
   const reward = document.createElement('span');
 
   reward.className = 'tap-reward';
   reward.textContent = `+${state.reward} CROWN`;
+  reward.style.setProperty('--tap-x', `${x}px`);
+  reward.style.setProperty('--tap-y', `${y}px`);
 
   hat.appendChild(reward);
 
@@ -165,20 +170,26 @@ function showTapEffect() {
     reward.remove();
   }, { once: true });
 
-  // Золотые частицы
+  // Частицы разлетаются от точки нажатия
   for (let i = 0; i < 9; i++) {
     const particle = document.createElement('span');
 
     particle.className = 'tap-particle';
+    particle.style.setProperty('--tap-x', `${x}px`);
+    particle.style.setProperty('--tap-y', `${y}px`);
 
     const angle = (Math.PI * 2 * i) / 9;
-    const distance = 55 + Math.random() * 35;
+    const distance = 35 + Math.random() * 35;
 
-    const moveX = Math.cos(angle) * distance;
-    const moveY = Math.sin(angle) * distance;
+    particle.style.setProperty(
+      '--move-x',
+      `${Math.cos(angle) * distance}px`
+    );
 
-    particle.style.setProperty('--move-x', `${moveX}px`);
-    particle.style.setProperty('--move-y', `${moveY}px`);
+    particle.style.setProperty(
+      '--move-y',
+      `${Math.sin(angle) * distance}px`
+    );
 
     hat.appendChild(particle);
 
@@ -234,7 +245,7 @@ async function loadPlayer() {
   }
 }
 
-async function tapHat() {
+async function tapHat(event) {
   if (tapping) return;
 
   tapping = true;
@@ -246,8 +257,7 @@ async function tapHat() {
       updatePlayer(result.player);
     }
 
-    // Эффект только после успешного ответа сервера
-    showTapEffect();
+    showTapEffect(event);
 
   } catch (error) {
     console.error('Ошибка нажатия:', error);
@@ -276,4 +286,5 @@ $('join').addEventListener('click', () => {
 setInterval(render, 1000);
 
 loadPlayer();
+
 
