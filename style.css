@@ -11,13 +11,14 @@ body {
 }
 
 .app {
-  background-color: #080808;
-  background-image:
-    radial-gradient(circle, rgba(218, 174, 76, 0.65) 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(218, 174, 76, 0.3) 1px, transparent 1.5px);
-  background-size: 97px 113px, 157px 173px;
-  background-position: 12px 18px, 55px 79px;
-}
+background-color: #080808;
+background-image:
+  radial-gradient(circle, rgba(218,174,76,.8) 1px, transparent 1.8px),
+  radial-gradient(circle, rgba(218,174,76,.45) 1px, transparent 1.8px),
+  radial-gradient(circle, rgba(255,220,140,.65) 1px, transparent 1.8px);
+background-size: 113px 127px, 173px 191px, 227px 211px;
+background-position: 13px 27px, 71px 43px, 109px 91px;
+animation: goldDust 35s linear infinite;
 
 header {
   display: flex;
