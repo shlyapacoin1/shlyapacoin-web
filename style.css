@@ -395,21 +395,21 @@ nav .active {
     height: 175px;
   }
 }
-@keyframes goldDust {
-  0%, 100% {
-    background-position:
-      13px 27px,
-      71px 43px,
-      109px 91px,
-      37px 151px;
+@keyframes dustOne {
+  0% {
+    background-position: 13px 27px, 71px 43px;
   }
+  100% {
+    background-position: 83px 97px, 21px 113px;
+  }
+}
 
-  50% {
-    background-position:
-      83px 97px,
-      21px 113px,
-      179px 31px,
-      107px 61px;
+@keyframes dustTwo {
+  0% {
+    background-position: 109px 91px, 37px 151px;
+  }
+  100% {
+    background-position: 29px 21px, 117px 71px;
   }
 }
 
