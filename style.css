@@ -34,7 +34,7 @@ body {
   background-image:
     radial-gradient(circle, rgba(218,174,76,.8) 1.5px, transparent 2.5px),
     radial-gradient(circle, rgba(255,220,140,.55) 1px, transparent 2px);
-  background-size: 137px 163px, 191px 127px;
+  background-size: 115px 140px, 165px 112px;
   animation: dustOne 55s linear infinite alternate;
 }
 
