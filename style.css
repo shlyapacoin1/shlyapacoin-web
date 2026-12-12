@@ -714,3 +714,8 @@ nav .active {
 .wheel-sectors span:nth-child(8) { transform: translate(-50%,-50%) rotate(252deg) translateY(-88px) rotate(-252deg); }
 .wheel-sectors span:nth-child(9) { transform: translate(-50%,-50%) rotate(288deg) translateY(-88px) rotate(-288deg); }
 .wheel-sectors span:nth-child(10) { transform: translate(-50%,-50%) rotate(324deg) translateY(-88px) rotate(-324deg); }
+.wheel-sectors span {
+  font-size: 10px !important;
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+}
