@@ -43,7 +43,7 @@ body {
     radial-gradient(circle, rgba(255,220,140,.7) 2px, transparent 3px),
     radial-gradient(circle, rgba(218,174,76,.4) 1px, transparent 2px);
   background-size: 190px 170px, 140px 190px;
-  animation: dustTwo 83s linear infinite alternate;
+  animation: dustTwo 115s linear infinite alternate;
 }
 header {
   display: flex;
