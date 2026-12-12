@@ -564,20 +564,56 @@ nav .active {
   height: 100%;
   border-radius: 50%;
   border: 7px solid #bd9144;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    repeating-conic-gradient(
-      #b88a38 0deg 45deg,
-      #21180d 45deg 90deg
-    );
+  position: relative;
+  overflow: hidden;
+  background: repeating-conic-gradient(
+    from -18deg,
+    #b88a38 0deg 36deg,
+    #21180d 36deg 72deg
+  );
   box-shadow:
     0 0 25px rgba(207,163,75,.22),
     inset 0 0 20px #000;
 }
 
-.wheel-circle span {
+.wheel-sectors {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from -18deg,
+    transparent 0deg 35.5deg,
+    #e2bd70 35.5deg 36deg
+  );
+}
+
+.wheel-sectors span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  color: #fff0c8;
+  font-size: 15px;
+  font-weight: bold;
+  transform-origin: 0 0;
+}
+
+.wheel-sectors span:nth-child(1) { transform: rotate(0deg) translate(75px); }
+.wheel-sectors span:nth-child(2) { transform: rotate(36deg) translate(75px); }
+.wheel-sectors span:nth-child(3) { transform: rotate(72deg) translate(75px); }
+.wheel-sectors span:nth-child(4) { transform: rotate(108deg) translate(75px); }
+.wheel-sectors span:nth-child(5) { transform: rotate(144deg) translate(75px); }
+.wheel-sectors span:nth-child(6) { transform: rotate(180deg) translate(75px); }
+.wheel-sectors span:nth-child(7) { transform: rotate(216deg) translate(75px); }
+.wheel-sectors span:nth-child(8) { transform: rotate(252deg) translate(75px); }
+.wheel-sectors span:nth-child(9) { transform: rotate(288deg) translate(75px); }
+.wheel-sectors span:nth-child(10) { transform: rotate(324deg) translate(75px); }
+
+.wheel-circle .wheel-center {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   width: 65px;
   height: 65px;
   border-radius: 50%;
