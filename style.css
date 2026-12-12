@@ -390,11 +390,20 @@ nav .active {
   }
 }
 @keyframes goldDust {
-  0% {
-    background-position: 13px 27px, 71px 43px, 109px 91px;
+  0%, 100% {
+    background-position:
+      13px 27px,
+      71px 43px,
+      109px 91px,
+      37px 151px;
   }
-  100% {
-    background-position: 73px 87px, 11px 103px, 169px 31px;
+
+  50% {
+    background-position:
+      83px 97px,
+      21px 113px,
+      179px 31px,
+      107px 61px;
   }
 }
 
