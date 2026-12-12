@@ -326,3 +326,135 @@ nav .active {
   }
 }
 
+/* ===== SHLYAPACOIN PREMIUM VISUAL UPDATE ===== */
+
+/* Минималистичный фон */
+body {
+  background: #080808;
+  background-image:
+    radial-gradient(ellipse at 50% 35%, #19150e 0%, #0b0b0b 55%, #050505 100%);
+}
+
+/* Основной экран */
+.app {
+  background: linear-gradient(180deg, #0b0b0b, #101010 65%, #080808);
+}
+
+/* Чёткая типографика */
+.brand b {
+  color: #f5e2ad;
+  font-weight: 800;
+  text-shadow: 0 1px 1px #000, 0 2px 5px #a77a2d55;
+  letter-spacing: 2.2px;
+}
+
+.stats strong {
+  color: #ffe3a0;
+  font-weight: 800;
+  text-shadow: 0 2px 5px #d39b3940;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats span {
+  color: #d1ad65;
+  font-weight: 700;
+}
+
+.stats small,
+.upgrade small {
+  color: #c3a568;
+  font-weight: 700;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Шляпа */
+.hat {
+  max-width: 260px;
+  height: 235px;
+  filter: drop-shadow(0 12px 15px #000);
+  transition: transform 0.12s ease-out;
+}
+
+.hat:active {
+  transform: scale(0.985);
+}
+
+/* Убираем вращающиеся объекты */
+.hat-ring {
+  display: none;
+}
+
+/* Спокойное свечение */
+.hat-glow {
+  opacity: 0.32;
+  animation: none;
+  transform: scale(0.96);
+}
+
+/* Тексты */
+.tapnote {
+  color: #e8d5a9;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #000;
+}
+
+.tapnote b {
+  color: #ffdf91;
+  text-shadow: 0 1px 5px #d7a83d66;
+}
+
+.hint {
+  color: #b19a6c;
+  font-weight: 600;
+}
+
+/* Карточка улучшения */
+.upgrade {
+  background: linear-gradient(135deg, #1c1912, #101010);
+  box-shadow: 0 5px 18px #0008, inset 0 1px 0 #ffffff0a;
+}
+
+.upgrade b {
+  color: #f3dfb2;
+  font-weight: 800;
+  text-shadow: 0 1px 3px #000;
+}
+
+.upgrade p {
+  color: #c0b49d;
+  line-height: 1.5;
+}
+
+/* Кнопка */
+.upgrade button {
+  background: linear-gradient(145deg, #e0b85e, #a77a2c);
+  font-weight: 800;
+  box-shadow: 0 3px 8px #0008, inset 0 1px 0 #fff5;
+  text-shadow: 0 1px 1px #ffffff40;
+}
+
+/* Нижняя навигация */
+nav {
+  background: #0a0a0af5;
+  box-shadow: 0 -5px 18px #0008;
+}
+
+nav button {
+  font-weight: 700;
+  text-shadow: 0 1px 3px #000;
+}
+
+nav .active {
+  color: #ffe1a0;
+  text-shadow: 0 0 8px #d6a64c55;
+}
+
+/* Маленькие экраны */
+@media (max-width: 360px) {
+  .hat {
+    max-width: 235px;
+    height: 215px;
+  }
+}
+
