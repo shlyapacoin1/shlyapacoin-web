@@ -39,7 +39,6 @@ effectStyles.textContent = `
     color: #ffe49a;
     font-size: 17px;
     font-weight: bold;
-    letter-spacing: 1px;
     white-space: nowrap;
     pointer-events: none;
     text-shadow: 0 0 8px #dca83e, 0 0 20px #dca83e;
@@ -61,9 +60,9 @@ effectStyles.textContent = `
   }
 
   @keyframes hatImageTap {
-    0% { transform: scale(1); }
-    45% { transform: scale(0.94); }
-    100% { transform: scale(1); }
+    0% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-2px) scale(0.975); }
+    100% { transform: translateY(0) scale(1); }
   }
 
   @keyframes rewardFloat {
@@ -88,14 +87,6 @@ effectStyles.textContent = `
       transform: translate(var(--move-x), var(--move-y)) scale(0.2);
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hat.tap-success .hat-image,
-    .tap-reward,
-    .tap-particle {
-      animation-duration: 0.01ms !important;
-    }
-  }
 `;
 
 document.head.appendChild(effectStyles);
@@ -104,31 +95,21 @@ function getEnergy() {
   const elapsed = Math.max(0, Date.now() - state.updatedAt);
   const regenerated = Math.floor(elapsed / 60000);
 
-  return Math.min(
-    state.maxEnergy,
-    state.energy + regenerated
-  );
+  return Math.min(state.maxEnergy, state.energy + regenerated);
 }
 
 function render() {
-  const currentEnergy = getEnergy();
+  $('balance').textContent = state.balance.toLocaleString('en-US');
 
-  $('balance').textContent =
-    state.balance.toLocaleString('en-US');
+  const energy = getEnergy();
 
-  $('energy').textContent =
-    `${currentEnergy} / ${state.maxEnergy}`;
-
+  $('energy').textContent = `${energy} / ${state.maxEnergy}`;
   $('reward').textContent = state.reward;
 
-  const energyBar = $('energybar');
+  const bar = $('energybar');
 
-  if (energyBar) {
-    const percentage = state.maxEnergy > 0
-      ? (currentEnergy / state.maxEnergy) * 100
-      : 0;
-
-    energyBar.style.width = `${percentage}%`;
+  if (bar) {
+    bar.style.width = `${state.maxEnergy > 0 ? energy / state.maxEnergy * 100 : 0}%`;
   }
 }
 
@@ -146,12 +127,8 @@ function showTapEffect(event) {
   const hat = $('hat');
   const rect = hat.getBoundingClientRect();
 
-  // Координаты нажатия внутри всей кнопки
-  const x = Math.max(0, Math.min(rect.width,
-    event.clientX - rect.left));
-
-  const y = Math.max(0, Math.min(rect.height,
-    event.clientY - rect.top));
+  const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
+  const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
 
   hat.classList.remove('tap-success');
   void hat.offsetWidth;
@@ -166,11 +143,8 @@ function showTapEffect(event) {
 
   hat.appendChild(reward);
 
-  reward.addEventListener('animationend', () => {
-    reward.remove();
-  }, { once: true });
+  reward.addEventListener('animationend', () => reward.remove(), { once: true });
 
-  // Частицы разлетаются от точки нажатия
   for (let i = 0; i < 9; i++) {
     const particle = document.createElement('span');
 
@@ -178,48 +152,41 @@ function showTapEffect(event) {
     particle.style.setProperty('--tap-x', `${x}px`);
     particle.style.setProperty('--tap-y', `${y}px`);
 
-    const angle = (Math.PI * 2 * i) / 9;
+    const angle = Math.PI * 2 * i / 9;
     const distance = 35 + Math.random() * 35;
 
-    particle.style.setProperty(
-      '--move-x',
-      `${Math.cos(angle) * distance}px`
-    );
-
-    particle.style.setProperty(
-      '--move-y',
-      `${Math.sin(angle) * distance}px`
-    );
+    particle.style.setProperty('--move-x', `${Math.cos(angle) * distance}px`);
+    particle.style.setProperty('--move-y', `${Math.sin(angle) * distance}px`);
 
     hat.appendChild(particle);
 
-    particle.addEventListener('animationend', () => {
-      particle.remove();
-    }, { once: true });
+    particle.addEventListener('animationend', () => particle.remove(), { once: true });
   }
 }
 
 async function gameRequest(action) {
   if (!tg?.initData) {
-    throw new Error('Открой игру через Telegram');
+    throw new Error('Telegram initData отсутствует. Открой игру через Telegram.');
   }
 
-async function gameRequest(action) {
-  if (!tg?.initData) {
-    throw new Error('Открой игру через Telegram');
-  }
+  let response;
 
-  const response = await fetch(GAME_API, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': SUPABASE_KEY
-    },
-    body: JSON.stringify({
-      action,
-      initData: tg.initData
-    })
-  });
+  try {
+    response = await fetch(GAME_API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY
+      },
+      body: JSON.stringify({
+        action,
+        initData: tg.initData
+      })
+    });
+  } catch (error) {
+    console.error('Ошибка соединения:', error);
+    throw new Error('Не удалось подключиться к серверу. Проверь соединение.');
+  }
 
   const raw = await response.text();
 
@@ -228,39 +195,37 @@ async function gameRequest(action) {
   try {
     result = JSON.parse(raw);
   } catch {
-    console.error('Ответ сервера не JSON:', raw);
-    throw new Error(`Сервер вернул некорректный ответ: HTTP ${response.status}`);
+    console.error('Некорректный ответ:', raw);
+    throw new Error(`Сервер вернул некорректный ответ. HTTP ${response.status}`);
   }
 
-  console.log('GAME API STATUS:', response.status);
-  console.log('GAME API RESPONSE:', result);
+  console.log('GAME API:', action, response.status, result);
 
   if (!response.ok) {
-    if (result.player) {
-      updatePlayer(result.player);
-    }
+    if (result.player) updatePlayer(result.player);
 
     throw new Error(
-      result.error || `Ошибка сервера: HTTP ${response.status}`
+      result.error || `Ошибка сервера HTTP ${response.status}`
     );
   }
 
   return result;
 }
 
-
 async function loadPlayer() {
   try {
     const result = await gameRequest('init');
 
-    if (result.player) {
-      updatePlayer(result.player);
+    if (!result.player) {
+      throw new Error('Сервер не вернул данные игрока.');
     }
+
+    updatePlayer(result.player);
 
     console.log('Игрок загружен:', result.player);
 
   } catch (error) {
-    console.error('Ошибка загрузки:', error);
+    console.error('Ошибка загрузки игрока:', error);
     alert(error.message);
   }
 }
@@ -282,9 +247,7 @@ async function tapHat(event) {
   } catch (error) {
     console.error('Ошибка нажатия:', error);
 
-    if (error.message === 'Not enough energy') {
-      console.log('Недостаточно энергии');
-    } else {
+    if (error.message !== 'Not enough energy') {
       alert(error.message);
     }
 
@@ -296,7 +259,7 @@ async function tapHat(event) {
 $('hat').addEventListener('click', tapHat);
 
 $('upgrade').addEventListener('click', () => {
-  alert('Система улучшений будет подключена следующим этапом.');
+  alert('Система улучшений будет подключена позже.');
 });
 
 $('join').addEventListener('click', () => {
@@ -306,5 +269,6 @@ $('join').addEventListener('click', () => {
 setInterval(render, 1000);
 
 loadPlayer();
+
 
 
