@@ -204,6 +204,11 @@ async function gameRequest(action) {
     throw new Error('Открой игру через Telegram');
   }
 
+async function gameRequest(action) {
+  if (!tg?.initData) {
+    throw new Error('Открой игру через Telegram');
+  }
+
   const response = await fetch(GAME_API, {
     method: 'POST',
     headers: {
@@ -216,18 +221,33 @@ async function gameRequest(action) {
     })
   });
 
-  const result = await response.json();
+  const raw = await response.text();
+
+  let result;
+
+  try {
+    result = JSON.parse(raw);
+  } catch {
+    console.error('Ответ сервера не JSON:', raw);
+    throw new Error(`Сервер вернул некорректный ответ: HTTP ${response.status}`);
+  }
+
+  console.log('GAME API STATUS:', response.status);
+  console.log('GAME API RESPONSE:', result);
 
   if (!response.ok) {
     if (result.player) {
       updatePlayer(result.player);
     }
 
-    throw new Error(result.error || 'Ошибка сервера');
+    throw new Error(
+      result.error || `Ошибка сервера: HTTP ${response.status}`
+    );
   }
 
   return result;
 }
+
 
 async function loadPlayer() {
   try {
