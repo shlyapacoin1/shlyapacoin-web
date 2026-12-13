@@ -379,20 +379,8 @@ function showScreen(screen) {
 
   showScreen('tasks');
 });
-  tasksNav?.classList.toggle('active', screen === 'tasks');
-
-  exchangeNav?.classList.toggle(
-    'active',
-    screen === 'exchange' ||
-    screen === 'gifts' ||
-    screen === 'stars'
-  );
-
-  settingsNav?.classList.toggle(
-    'active',
-    screen === 'settings' || screen === 'profile'
-  );
-}
+homeNav?.classList.toggle('active', screen === 'home');
+tasksNav?.classList.toggle('active', screen === 'tasks');
 
 wheelBanner?.addEventListener('click', () => showScreen('wheel'));
 wheelBack?.addEventListener('click', () => showScreen('home'));
