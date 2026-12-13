@@ -100,7 +100,7 @@ function getEnergy() {
 
 function render() {
   $('balance').textContent = state.balance.toLocaleString('en-US');
-
+$('exchangeBalance').textContent = state.balance.toLocaleString('en-US');
   const energy = getEnergy();
 
   $('energy').textContent = `${energy} / ${state.maxEnergy}`;
