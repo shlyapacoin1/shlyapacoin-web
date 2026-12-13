@@ -313,7 +313,9 @@ $('join').addEventListener('click', () => {
 const homeScreen = $('homeScreen');
 const wheelScreen = $('wheelScreen');
 const settingsScreen = $('settingsScreen');
-
+const profileScreen = $('profileScreen');
+const profileOpen = $('profileOpen');
+const profileBack = $('profileBack');
 const wheelBanner = $('wheelBanner');
 const wheelBack = $('wheelBack');
 const settingsBack = $('settingsBack');
