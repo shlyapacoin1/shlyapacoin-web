@@ -1901,3 +1901,128 @@ nav small {
   font-size: 9px;
   letter-spacing: 1px;
 }
+
+/* VALOR — EVENT TERMINAL */
+
+.valor-events {
+  padding: 21px 17px !important;
+  background: linear-gradient(145deg, #12120f, #0b0b0a) !important;
+  border: 1px solid rgba(201,164,83,.2) !important;
+  border-radius: 15px !important;
+}
+
+.valor-events-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.valor-events-header > div > small {
+  color: #8d7950;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.valor-events-header h3 {
+  color: #e8dfcb !important;
+  font-size: 17px !important;
+  letter-spacing: .5px !important;
+  margin: 6px 0 0 !important;
+}
+
+.valor-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #bda66d;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.valor-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b99a55;
+  box-shadow: 0 0 8px rgba(217,180,94,.6);
+}
+
+.valor-event-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.valor-event {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 17px 0 !important;
+  border-bottom: 1px solid rgba(255,255,255,.07) !important;
+}
+
+.valor-event:last-child {
+  border-bottom: none !important;
+  padding-bottom: 3px !important;
+}
+
+.valor-event-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(217,180,94,.22);
+  border-radius: 9px;
+  color: #d6b363;
+  font-size: 16px;
+  background: rgba(217,180,94,.045);
+}
+
+.valor-event-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.valor-event-info b {
+  color: #e8e1d4 !important;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+
+.valor-event-info p {
+  color: #817b70 !important;
+  font-size: 10px !important;
+  margin: 5px 0 !important;
+}
+
+.valor-event-info > small {
+  color: #82704b;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.valor-event-data {
+  min-width: 65px;
+  text-align: right;
+}
+
+.valor-event-data strong {
+  display: block;
+  color: #d9c18a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.valor-event-data small {
+  display: block;
+  color: #716b60;
+  font-size: 8px;
+  margin-top: 5px;
+  letter-spacing: 1px;
+}
+
+.valor-event-data.positive strong {
+  color: #c5a75d;
+}
