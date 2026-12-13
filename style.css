@@ -1564,3 +1564,77 @@ nav small {
   letter-spacing: 3px;
   font-variant-numeric: tabular-nums;
 }
+/* =========================
+   CROWN VOUCHER — LUXURY STYLE
+========================= */
+
+.voucher-card {
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  color: #d8c69b;
+}
+
+.voucher-card h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #e4ca8b;
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  line-height: 1.35;
+}
+
+.voucher-top small,
+.voucher-top span,
+.voucher-info small,
+.voucher-progress-heading span,
+.voucher-status {
+  color: #b6a276;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.voucher-reward strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #f0d99e;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.voucher-reward span {
+  color: #c5b184;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.voucher-info b {
+  color: #e1cc9c;
+  font-weight: 500;
+}
+
+.voucher-timer {
+  color: #cbb98e !important;
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  line-height: 1.8;
+}
+
+.voucher-timer strong {
+  display: block;
+  color: #f0d99e !important;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+.voucher-buy {
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.voucher-status {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
