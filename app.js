@@ -16,7 +16,12 @@ let state = {
   maxEnergy: 100,
   updatedAt: Date.now()
 };
-
+const exchangeConfig = {
+  crownsPerStar: 1000,
+  minimumStars: 100,
+  minimumCrowns: 100000,
+  giftCost: 200000
+};
 let tapping = false;
 let playerData = null;
 const effectStyles = document.createElement('style');
