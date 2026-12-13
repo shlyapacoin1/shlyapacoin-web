@@ -550,8 +550,9 @@ function applyLanguage() {
 
   exchangeRows.forEach((row, index) => {
     const title = row.querySelector('b');
-    if (title) title.textContent = exchangeRowTexts[index][1];
-  });
+    if (title && exchangeRowTexts[index]) {
+  title.textContent = exchangeRowTexts[index];
+}
   const navLabels = document.querySelectorAll('nav button small');
   const navTexts = [
   t.home,
