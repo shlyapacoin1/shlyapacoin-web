@@ -541,7 +541,86 @@ valorNav?.addEventListener('click', () => {
 exchangeNav?.addEventListener('click', () => {
   $('exchangeBalance').textContent =
     state.balance.toLocaleString('en-US');
+// VALOR CHART
 
+const valorData = {
+  '1H': {
+    points: [42, 48, 44, 55, 51, 62, 58, 70, 65, 78, 73, 85],
+    price: '1.024',
+    change: '+2.40%'
+  },
+  '24H': {
+    points: [30, 38, 35, 48, 43, 55, 50, 64, 59, 72, 68, 85],
+    price: '1.086',
+    change: '+8.60%'
+  },
+  '7D': {
+    points: [75, 68, 72, 55, 61, 48, 53, 40, 45, 32, 38, 25],
+    price: '0.985',
+    change: '-1.50%'
+  },
+  '30D': {
+    points: [25, 35, 30, 45, 40, 55, 50, 65, 60, 75, 70, 85],
+    price: '1.120',
+    change: '+12.00%'
+  }
+};
+
+function renderValor(period = '1H') {
+  const data = valorData[period];
+  if (!data) return;
+
+  const line = $('valorLine');
+  const area = $('valorArea');
+  const price = $('valorPrice');
+  const change = $('valorChange');
+
+  if (!line || !area || !price || !change) return;
+
+  const points = data.points;
+  const width = 320;
+  const height = 140;
+
+  const coordinates = points.map((value, index) => ({
+    x: index * (width / (points.length - 1)),
+    y: height - value * 1.4
+  }));
+
+  const path = coordinates
+    .map((point, index) =>
+      `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
+    )
+    .join(' ');
+
+  line.setAttribute('d', path);
+
+  area.setAttribute(
+    'd',
+    `${path} L ${width} ${height} L 0 ${height} Z`
+  );
+
+  price.textContent = data.price;
+  change.textContent = data.change;
+
+  change.style.color = data.change.startsWith('-')
+    ? '#e06b6b'
+    : '#d9b45e';
+
+  document.querySelectorAll('.valor-period').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.period === period
+    );
+  });
+}
+
+document.querySelectorAll('.valor-period').forEach(button => {
+  button.addEventListener('click', () => {
+    renderValor(button.dataset.period);
+  });
+});
+
+renderValor('1H');
   showScreen('exchange');
 });
 const giftsBack = $('giftsBack');
