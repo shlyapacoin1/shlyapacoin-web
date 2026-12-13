@@ -265,29 +265,250 @@ $('upgrade').addEventListener('click', () => {
 $('join').addEventListener('click', () => {
   alert('Ссылка на сообщество будет добавлена позже.');
 });
+
 const homeScreen = $('homeScreen');
 const wheelScreen = $('wheelScreen');
+const settingsScreen = $('settingsScreen');
+
 const wheelBanner = $('wheelBanner');
 const wheelBack = $('wheelBack');
+const settingsBack = $('settingsBack');
+
 const homeNav = $('homeNav');
+const settingsNav = $('settingsNav');
 
-wheelBanner?.addEventListener('click', () => {
-  homeScreen.hidden = true;
-  wheelScreen.hidden = false;
+function showScreen(screen) {
+  homeScreen.hidden = screen !== 'home';
+  wheelScreen.hidden = screen !== 'wheel';
+  settingsScreen.hidden = screen !== 'settings';
+
+  homeNav?.classList.toggle('active', screen === 'home');
+  settingsNav?.classList.toggle('active', screen === 'settings');
+}
+
+wheelBanner?.addEventListener('click', () => showScreen('wheel'));
+wheelBack?.addEventListener('click', () => showScreen('home'));
+homeNav?.addEventListener('click', () => showScreen('home'));
+
+settingsNav?.addEventListener('click', () => showScreen('settings'));
+settingsBack?.addEventListener('click', () => showScreen('home'));
+
+// LANGUAGE
+
+const langRu = $('langRu');
+const langEn = $('langEn');
+
+let currentLanguage = localStorage.getItem('shlyapa_language') || 'ru';
+
+const translations = {
+  ru: {
+    join: 'ВСТУПИТЬ В СООБЩЕСТВО ↗',
+    balance: 'ВАШ БАЛАНС',
+    crowns: 'КОРОНЫ',
+    energy: '⚡ ЭНЕРГИЯ',
+    tap: 'НАЖМИ НА ШЛЯПУ',
+    hint: 'НАЖИМАЙ И ПОЛУЧАЙ CROWNS',
+    wheelSmall: 'КОЛЕСО УДАЧИ',
+    wheelTitle: 'Колесо удачи',
+    wheelText: 'Испытай удачу и забери награду',
+    spinNow: 'КРУТИТЬ ↗',
+    wheelHeading: 'ИСПЫТАЙ СВОЮ УДАЧУ',
+    spin: 'КРУТИТЬ',
+    wheelDescription: 'Крути колесо и выигрывай CROWNS',
+    back: '← НАЗАД',
+    home: 'ГЛАВНАЯ',
+    tasks: 'ЗАДАНИЯ',
+    rewards: 'НАГРАДЫ',
+    settings: 'НАСТРОЙКИ',
+    settingsTitle: 'НАСТРОЙКИ',
+    settingsDescription: 'Настройки приложения',
+    account: 'АККАУНТ',
+    profile: 'ПРОФИЛЬ',
+    profileDescription: 'Профиль игрока',
+    preferences: 'ПРЕДПОЧТЕНИЯ',
+    language: 'ЯЗЫК',
+    languageDescription: 'Язык приложения',
+    sound: 'ЗВУК',
+    soundDescription: 'Звуковые эффекты',
+    notifications: 'УВЕДОМЛЕНИЯ',
+    notificationsDescription: 'Игровые уведомления',
+    information: 'ИНФОРМАЦИЯ',
+    support: 'ПОДДЕРЖКА',
+    supportDescription: 'Связаться с поддержкой',
+    about: 'О SHLYAPACOIN',
+    aboutDescription: 'Информация о проекте',
+    on: 'ВКЛ',
+    off: 'ВЫКЛ'
+  },
+
+  en: {
+    join: 'JOIN COMMUNITY ↗',
+    balance: 'YOUR BALANCE',
+    crowns: 'CROWNS',
+    energy: '⚡ ENERGY',
+    tap: 'TAP THE HAT',
+    hint: 'TAP TO EARN CROWNS',
+    wheelSmall: 'LUCKY WHEEL',
+    wheelTitle: 'Lucky Wheel',
+    wheelText: 'Try your luck and win a reward',
+    spinNow: 'SPIN NOW ↗',
+    wheelHeading: 'TRY YOUR LUCK',
+    spin: 'SPIN',
+    wheelDescription: 'Spin the wheel and win CROWNS',
+    back: '← BACK',
+    home: 'HOME',
+    tasks: 'TASKS',
+    rewards: 'REWARDS',
+    settings: 'SETTINGS',
+    settingsTitle: 'SETTINGS',
+    settingsDescription: 'Application settings',
+    account: 'ACCOUNT',
+    profile: 'PROFILE',
+    profileDescription: 'Player profile',
+    preferences: 'PREFERENCES',
+    language: 'LANGUAGE',
+    languageDescription: 'Application language',
+    sound: 'SOUND',
+    soundDescription: 'Sound effects',
+    notifications: 'NOTIFICATIONS',
+    notificationsDescription: 'Game notifications',
+    information: 'INFORMATION',
+    support: 'SUPPORT',
+    supportDescription: 'Contact support',
+    about: 'ABOUT SHLYAPACOIN',
+    aboutDescription: 'Project information',
+    on: 'ON',
+    off: 'OFF'
+  }
+};
+
+function setText(selector, value) {
+  const element = document.querySelector(selector);
+  if (element) element.textContent = value;
+}
+
+function applyLanguage() {
+  const t = translations[currentLanguage];
+
+  document.documentElement.lang = currentLanguage;
+
+  setText('.join', t.join);
+  setText('.stats > div:first-child small', t.balance);
+  setText('.stats > div:first-child span', t.crowns);
+  setText('.energy small', t.energy);
+  setText('.hint', t.hint);
+
+  const tapnote = document.querySelector('.tapnote');
+  if (tapnote) {
+    const textNode = [...tapnote.childNodes].find(node => node.nodeType === 3);
+    if (textNode) textNode.textContent = t.tap + ' ';
+  }
+
+  setText('.wheel-banner-text small', t.wheelSmall);
+  setText('.wheel-banner-text b', t.wheelTitle);
+  setText('.wheel-banner-text span', t.wheelText);
+  setText('.wheel-banner-text strong', t.spinNow);
+
+  setText('.wheel-heading small', 'THE CROWN CLUB');
+  setText('.wheel-heading h2', 'LUCKY WHEEL');
+  setText('.wheel-heading p', t.wheelHeading);
+  setText('#spinButton', t.spin);
+  setText('.wheel-description', t.wheelDescription);
+  setText('#wheelBack', t.back);
+  setText('#settingsBack', t.back);
+
+  const navLabels = document.querySelectorAll('nav button small');
+  const navTexts = [t.home, t.tasks, t.rewards, t.settings];
+
+  navLabels.forEach((element, index) => {
+    if (navTexts[index]) element.textContent = navTexts[index];
+  });
+
+  const cards = document.querySelectorAll('.settings-card');
+  const cardTitles = [t.account, t.preferences, t.information];
+
+  cards.forEach((card, index) => {
+    const heading = card.querySelector(':scope > small');
+    if (heading) heading.textContent = cardTitles[index];
+  });
+
+  const rows = document.querySelectorAll('.settings-item');
+  const rowTexts = [
+    [t.profile, t.profileDescription],
+    [t.language, t.languageDescription],
+    [t.sound, t.soundDescription],
+    [t.notifications, t.notificationsDescription],
+    [t.support, t.supportDescription],
+    [t.about, t.aboutDescription]
+  ];
+
+  rows.forEach((row, index) => {
+    const title = row.querySelector('b');
+    const description = row.querySelector('p');
+
+    if (title && rowTexts[index]) title.textContent = rowTexts[index][0];
+    if (description && rowTexts[index]) description.textContent = rowTexts[index][1];
+  });
+
+  langRu?.classList.toggle('selected', currentLanguage === 'ru');
+  langEn?.classList.toggle('selected', currentLanguage === 'en');
+
+  updateToggleLabels();
+}
+
+langRu?.addEventListener('click', () => {
+  currentLanguage = 'ru';
+  localStorage.setItem('shlyapa_language', 'ru');
+  applyLanguage();
 });
 
-wheelBack?.addEventListener('click', () => {
-  wheelScreen.hidden = true;
-  homeScreen.hidden = false;
+langEn?.addEventListener('click', () => {
+  currentLanguage = 'en';
+  localStorage.setItem('shlyapa_language', 'en');
+  applyLanguage();
 });
 
-homeNav?.addEventListener('click', () => {
-  wheelScreen.hidden = true;
-  homeScreen.hidden = false;
+// SOUND AND NOTIFICATIONS
+
+const soundToggle = $('soundToggle');
+const notificationsToggle = $('notificationsToggle');
+
+let soundEnabled = localStorage.getItem('shlyapa_sound') === 'true';
+let notificationsEnabled = localStorage.getItem('shlyapa_notifications') === 'true';
+
+function updateToggleLabels() {
+  const t = translations[currentLanguage];
+
+  if (soundToggle) {
+    soundToggle.textContent = soundEnabled ? t.on : t.off;
+    soundToggle.classList.toggle('enabled', soundEnabled);
+  }
+
+  if (notificationsToggle) {
+    notificationsToggle.textContent = notificationsEnabled ? t.on : t.off;
+    notificationsToggle.classList.toggle('enabled', notificationsEnabled);
+  }
+}
+
+soundToggle?.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('shlyapa_sound', String(soundEnabled));
+  updateToggleLabels();
 });
+
+notificationsToggle?.addEventListener('click', () => {
+  notificationsEnabled = !notificationsEnabled;
+  localStorage.setItem('shlyapa_notifications', String(notificationsEnabled));
+  updateToggleLabels();
+});
+
+applyLanguage();
+showScreen('home');
+
 setInterval(render, 1000);
 
 loadPlayer();
+
 
 
 
