@@ -1158,3 +1158,117 @@ nav small {
   font-size: 9px;
   white-space: nowrap;
 }
+/* SHLYAPACOIN — STARS EXCHANGE */
+
+.stars-screen {
+  min-height: 100vh;
+  padding: 18px 0 110px;
+}
+
+.stars-balance strong {
+  display: block;
+  color: #f3d58a;
+  font-size: 25px;
+  padding: 10px 0;
+}
+
+.stars-exchange-card {
+  margin-top: 18px;
+  padding: 20px 15px;
+  background: linear-gradient(145deg, #19150e, #0b0b0b);
+  border: 1px solid #70552a;
+  border-radius: 12px;
+}
+
+.stars-exchange-card > small {
+  display: block;
+  color: #b99550;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin-bottom: 15px;
+}
+
+.stars-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: #090909;
+  border: 1px solid #70552a;
+  border-radius: 9px;
+}
+
+.stars-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f3d58a;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.stars-input-wrap input::placeholder {
+  color: #75613d;
+}
+
+.stars-input-wrap span {
+  color: #e5c47d;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.stars-calculation {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.stars-calculation > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #352a1b;
+}
+
+.stars-calculation span {
+  color: #a99a7c;
+  font-size: 11px;
+}
+
+.stars-calculation b {
+  color: #e5c47d;
+  font-size: 13px;
+}
+
+.stars-request {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 22px;
+  background: linear-gradient(110deg, #a77c32, #e5c47d);
+  border: none;
+  border-radius: 8px;
+  color: #100d08;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.stars-request:active {
+  transform: scale(.98);
+}
+
+.stars-note {
+  margin: 13px 5px 0;
+  color: #a99a7c;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.stars-history {
+  margin-top: 22px;
+}
