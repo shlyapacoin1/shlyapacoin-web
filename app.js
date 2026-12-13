@@ -359,7 +359,7 @@ const exchangeBack = $('exchangeBack');
 const homeNav = $('homeNav');
 const settingsNav = $('settingsNav');
 const exchangeNav = $('exchangeNav');
-
+const tasksNav = $('tasksNav');
 function showScreen(screen) {
   homeScreen.hidden = screen !== 'home';
   wheelScreen.hidden = screen !== 'wheel';
