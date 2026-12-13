@@ -62,10 +62,7 @@ function updateVoucherDisplay() {
   if (!voucherActive) {
     button.textContent = 'КУПИТЬ ЗА 10 000 CROWNS';
     button.disabled = false;
-
-    timer.innerHTML =
-      'СЛЕДУЮЩАЯ НАГРАДА:<strong>ПОСЛЕ ПОКУПКИ</strong>';
-
+    timer.innerHTML = 'СЛЕДУЮЩАЯ НАГРАДА:<strong>ПОСЛЕ ПОКУПКИ</strong>';
     $('voucherStatus').textContent = 'ВАУЧЕР НЕ АКТИВИРОВАН';
     return;
   }
@@ -73,29 +70,26 @@ function updateVoucherDisplay() {
   if (voucherDays >= 30) {
     button.textContent = 'ВАУЧЕР ЗАВЕРШЁН';
     button.disabled = true;
-
-    timer.innerHTML =
-      'ВСЕ НАГРАДЫ ПОЛУЧЕНЫ<strong>30 / 30</strong>';
-
+    timer.innerHTML = 'ВСЕ НАГРАДЫ ПОЛУЧЕНЫ<strong>30 / 30</strong>';
     $('voucherStatus').textContent = 'ВАУЧЕР ЗАВЕРШЁН';
     return;
   }
 
-  const remaining = voucherNextClaimAt - Date.now();
+  const remaining = Math.max(0, voucherNextClaimAt - Date.now());
 
   if (remaining > 0) {
     button.textContent = 'НАГРАДА ОЖИДАЕТСЯ';
     button.disabled = true;
 
-    const hours = Math.floor(remaining / 3600000);
-    const minutes = Math.floor((remaining % 3600000) / 60000);
-    const seconds = Math.floor((remaining % 60000) / 1000);
+    const totalSeconds = Math.ceil(remaining / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
 
-    const format = number => String(number).padStart(2, '0');
+    const format = n => String(n).padStart(2, '0');
 
     timer.innerHTML =
-      'ДО СЛЕДУЮЩЕЙ НАГРАДЫ:' +
-      '<strong>' +
+      'ДО СЛЕДУЮЩЕЙ НАГРАДЫ:<strong>' +
       format(hours) + ':' +
       format(minutes) + ':' +
       format(seconds) +
@@ -103,7 +97,6 @@ function updateVoucherDisplay() {
 
     $('voucherStatus').textContent =
       'ПОЛУЧЕНО: ' + voucherDays + ' ИЗ 30';
-
   } else {
     button.textContent = 'ПОЛУЧИТЬ 700 CROWNS';
     button.disabled = false;
