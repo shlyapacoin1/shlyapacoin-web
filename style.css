@@ -1638,3 +1638,16 @@ nav small {
   font-size: 10px;
   letter-spacing: 1.5px;
 }
+/* VOUCHER — SAME FONT AS THE APP */
+
+.voucher-card,
+.voucher-card * {
+  font-family: inherit !important;
+}
+
+.voucher-card h2,
+.voucher-reward strong,
+.voucher-timer strong {
+  font-family: inherit !important;
+  font-weight: 600;
+}
