@@ -394,6 +394,15 @@ exchangeStars?.addEventListener('click', () => {
 });
 
 starsBack?.addEventListener('click', () => showScreen('exchange'));
+const starsAmount = $('starsAmount');
+
+starsAmount?.addEventListener('input', () => {
+  const amount = Math.max(0, Math.floor(Number(starsAmount.value) || 0));
+  const cost = amount * 1000;
+
+  $('starsCost').textContent =
+    cost.toLocaleString('en-US') + ' CROWNS';
+});
 exchangeGifts?.addEventListener('click', () => {
   $('giftsBalance').textContent =
     state.balance.toLocaleString('en-US') + ' CROWNS';
