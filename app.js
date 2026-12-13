@@ -518,6 +518,7 @@ function showScreen(screen) {
 }
 
 
+
 // SCREEN NAVIGATION
 
 wheelBanner?.addEventListener('click', () => showScreen('wheel'));
@@ -535,8 +536,14 @@ tasksNav?.addEventListener('click', () => {
 valorNav?.addEventListener('click', () => {
   showScreen('valor');
 });
-  showScreen('tasks');
+
+exchangeNav?.addEventListener('click', () => {
+  $('exchangeBalance').textContent =
+    state.balance.toLocaleString('en-US');
+
+  showScreen('exchange');
 });
+
 
 exchangeNav?.addEventListener('click', () => {
   $('exchangeBalance').textContent =
