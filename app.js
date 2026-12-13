@@ -29,6 +29,56 @@ $('addTestCrowns')?.addEventListener('click', () => {
 
   alert('Начислено 1 000 000 тестовых CROWNS!');
 });
+// =========================
+// CROWN VOUCHER — DEMO
+// =========================
+
+let voucherActive = false;
+let voucherDays = 0;
+let voucherClaimedToday = false;
+
+function updateVoucherBalance() {
+  const formatted = state.balance.toLocaleString('en-US');
+
+  $('balance').textContent = formatted;
+  $('exchangeBalance').textContent = formatted;
+  $('profileBalance').textContent = formatted;
+  $('giftsBalance').textContent = formatted + ' CROWNS';
+  $('starsBalance').textContent = formatted + ' CROWNS';
+  $('tasksBalance').textContent = formatted + ' CROWNS';
+}
+
+$('voucherBuy')?.addEventListener('click', () => {
+  if (voucherActive) {
+    alert('У тебя уже есть активный ваучер!');
+    return;
+  }
+
+  if (state.balance < 10000) {
+    alert('Недостаточно CROWNS для покупки ваучера!');
+    return;
+  }
+
+  state.balance -= 10000;
+
+  voucherActive = true;
+  voucherDays = 0;
+  voucherClaimedToday = false;
+
+  updateVoucherBalance();
+
+  $('voucherStatus').textContent = 'ВАУЧЕР АКТИВИРОВАН — ДЕНЬ 1 ИЗ 30';
+
+  $('voucherBuy').textContent = 'ПОЛУЧИТЬ 700 CROWNS';
+
+  alert('Ваучер активирован!');
+});
+
+$('voucherBuy')?.addEventListener('click', () => {
+  if (!voucherActive || !voucherClaimedToday) return;
+
+  // Дополнительная логика будет добавлена отдельно.
+});
 const exchangeConfig = {
   crownsPerStar: 1000,
   minimumStars: 100,
