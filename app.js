@@ -501,7 +501,13 @@ function applyLanguage() {
   setText('#settingsBack', t.back);
 
   const navLabels = document.querySelectorAll('nav button small');
-  const navTexts = [t.home, t.tasks, t.rewards, t.settings];
+  const navTexts = [
+  t.home,
+  t.tasks,
+  t.exchange,
+  t.rewards,
+  t.settings
+];
 
   navLabels.forEach((element, index) => {
     if (navTexts[index]) element.textContent = navTexts[index];
