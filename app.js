@@ -342,7 +342,14 @@ homeNav?.addEventListener('click', () => showScreen('home'));
 
 settingsNav?.addEventListener('click', () => showScreen('settings'));
 settingsBack?.addEventListener('click', () => showScreen('home'));
+profileOpen?.addEventListener('click', () => {
+  renderProfile();
+  showScreen('profile');
+});
 
+profileBack?.addEventListener('click', () => {
+  showScreen('settings');
+});
 // LANGUAGE
 
 const langRu = $('langRu');
