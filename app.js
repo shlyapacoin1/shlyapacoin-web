@@ -373,7 +373,17 @@ exchangeNav?.addEventListener('click', () => {
 
   showScreen('exchange');
 });
+const giftsBack = $('giftsBack');
+const exchangeGifts = $('exchangeGifts');
 
+exchangeGifts?.addEventListener('click', () => {
+  $('giftsBalance').textContent =
+    state.balance.toLocaleString('en-US') + ' CROWNS';
+
+  showScreen('gifts');
+});
+
+giftsBack?.addEventListener('click', () => showScreen('exchange'));
 exchangeBack?.addEventListener('click', () => showScreen('home'));
 
 settingsNav?.addEventListener('click', () => showScreen('settings'));
