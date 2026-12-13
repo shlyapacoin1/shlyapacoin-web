@@ -981,3 +981,103 @@ nav small {
   font-size: 13px;
   font-weight: 600;
 }
+/* SHLYAPACOIN — GIFT EXCHANGE */
+
+.gifts-screen {
+  min-height: 100vh;
+  padding: 18px 0 110px;
+}
+
+.gifts-balance strong {
+  display: block;
+  color: #f3d58a;
+  font-size: 25px;
+  padding: 10px 0;
+}
+
+.gift-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 20px;
+}
+
+.gift-level {
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px;
+  background: linear-gradient(110deg, #19150e, #0d0d0d);
+  border: 1px solid #70552a;
+  border-radius: 10px;
+  color: #e5c47d;
+  text-align: left;
+}
+
+.gift-level > span {
+  font-size: 27px;
+}
+
+.gift-level div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.gift-level b {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+
+.gift-level small {
+  color: #b99550;
+  font-size: 11px;
+}
+
+.gift-level > strong {
+  font-size: 23px;
+  color: #bd9852;
+}
+
+.gift-level:active {
+  background: #282013;
+  transform: scale(.985);
+}
+
+.gift-animation {
+  margin-top: 25px;
+  padding: 25px 15px;
+  text-align: center;
+  background: linear-gradient(145deg, #19150e, #0c0b09);
+  border: 1px solid #a77c32;
+  border-radius: 13px;
+}
+
+.gift-animation-icon {
+  font-size: 55px;
+  animation: giftPulse 1.5s ease-in-out infinite;
+}
+
+.gift-animation h3 {
+  color: #e5c47d;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.gift-animation p {
+  color: #a99a7c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@keyframes giftPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
