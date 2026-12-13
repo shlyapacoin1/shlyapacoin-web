@@ -528,6 +528,10 @@ homeNav?.addEventListener('click', () => showScreen('home'));
 tasksNav?.addEventListener('click', () => {
   $('tasksBalance').textContent =
     state.balance.toLocaleString('en-US') + ' CROWNS';
+
+  showScreen('tasks');
+});
+
 valorNav?.addEventListener('click', () => {
   showScreen('valor');
 });
