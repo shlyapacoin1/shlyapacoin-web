@@ -373,6 +373,12 @@ function showScreen(screen) {
   if (tasksScreen) tasksScreen.hidden = screen !== 'tasks';
 
   homeNav?.classList.toggle('active', screen === 'home');
+  tasksNav?.addEventListener('click', () => {
+  $('tasksBalance').textContent =
+    state.balance.toLocaleString('en-US') + ' CROWNS';
+
+  showScreen('tasks');
+});
   tasksNav?.classList.toggle('active', screen === 'tasks');
 
   exchangeNav?.classList.toggle(
