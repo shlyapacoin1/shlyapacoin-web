@@ -503,7 +503,7 @@ function showScreen(screen) {
 
   homeNav?.classList.toggle('active', screen === 'home');
   tasksNav?.classList.toggle('active', screen === 'tasks');
-
+ valorNav?.classList.toggle('active', screen === 'valor');
   exchangeNav?.classList.toggle(
     'active',
     screen === 'exchange' ||
