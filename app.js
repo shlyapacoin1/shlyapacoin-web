@@ -525,11 +525,11 @@ function applyLanguage() {
 
   const exchangeCards = document.querySelectorAll('#exchangeScreen .settings-card');
   const exchangeTitles = [
-    'YOUR BALANCE',
-    t.availableExchange,
-    t.exchangeRateTitle,
-    t.requestHistory
-  ];
+  t.balance,
+  t.availableExchange,
+  t.exchangeRateTitle,
+  t.requestHistory
+];
 
   exchangeCards.forEach((card, index) => {
     const heading = card.querySelector(':scope > small');
