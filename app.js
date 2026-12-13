@@ -519,7 +519,39 @@ function applyLanguage() {
   setText('.wheel-description', t.wheelDescription);
   setText('#wheelBack', t.back);
   setText('#settingsBack', t.back);
+  setText('#exchangeBack', t.back);
+  setText('#exchangeScreen .settings-heading h2', t.exchangeTitle);
+  setText('#exchangeScreen .settings-heading p', t.exchangeDescription);
 
+  const exchangeCards = document.querySelectorAll('#exchangeScreen .settings-card');
+  const exchangeTitles = [
+    'YOUR BALANCE',
+    t.availableExchange,
+    t.exchangeRateTitle,
+    t.requestHistory
+  ];
+
+  exchangeCards.forEach((card, index) => {
+    const heading = card.querySelector(':scope > small');
+    if (heading && exchangeTitles[index]) {
+      heading.textContent = exchangeTitles[index];
+    }
+  });
+
+  setText('#exchangeStars p', t.starsDescription);
+  setText('#exchangeGifts p', t.giftsDescription);
+  setText('#exchangeHistory p', t.emptyHistory);
+
+  const exchangeRows = document.querySelectorAll('#exchangeScreen .settings-item');
+  const exchangeRowTexts = [
+    ['Текущий курс', t.currentRate],
+    ['Минимальный обмен', t.minimumExchange]
+  ];
+
+  exchangeRows.forEach((row, index) => {
+    const title = row.querySelector('b');
+    if (title) title.textContent = exchangeRowTexts[index][1];
+  });
   const navLabels = document.querySelectorAll('nav button small');
   const navTexts = [
   t.home,
