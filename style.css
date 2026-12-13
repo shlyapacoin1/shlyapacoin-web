@@ -811,3 +811,56 @@ nav .active {
   color: #e7c77f;
   border-color: #b99550;
 }
+/* PROFILE SCREEN */
+
+.profile-screen {
+  min-height: 100vh;
+  padding: 18px 0 110px;
+}
+
+.profile-card {
+  text-align: center;
+  background: linear-gradient(145deg, #17140f, #0b0a08);
+  border: 1px solid rgba(198,157,77,.3);
+  border-radius: 15px;
+  padding: 26px 15px;
+  margin: 20px 0;
+}
+
+.profile-avatar {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #bd9852;
+  background: #100e0a;
+  color: #e5c47d;
+  font-size: 34px;
+}
+
+.profile-card h3 {
+  color: #f0dfb8;
+  font-size: 19px;
+  margin: 8px 0;
+}
+
+.profile-card p {
+  color: #bd9852;
+  font-size: 12px;
+  margin: 5px 0 12px;
+}
+
+.profile-card > small {
+  color: #827c70;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.profile-screen .settings-item strong {
+  color: #e5c47d;
+  font-size: 12px;
+  text-align: right;
+}
