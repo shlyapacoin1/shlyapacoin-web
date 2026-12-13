@@ -18,7 +18,7 @@ let state = {
 };
 
 let tapping = false;
-
+let playerData = null;
 const effectStyles = document.createElement('style');
 
 effectStyles.textContent = `
