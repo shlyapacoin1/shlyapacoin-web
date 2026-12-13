@@ -1709,3 +1709,195 @@ nav small {
     font-size: 6px;
   }
 }
+
+/* =========================
+   VALOR — PREMIUM TERMINAL
+========================= */
+
+.valor-screen {
+  padding: 22px 18px 35px;
+  color: #eee9dc;
+}
+
+.valor-screen .settings-heading {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.valor-screen .settings-heading small {
+  color: #b99a55;
+  letter-spacing: 5px;
+  font-size: 10px;
+}
+
+.valor-screen .settings-heading h2 {
+  color: #d9b45e;
+  font-size: 32px;
+  letter-spacing: 5px;
+  margin: 12px 0 5px;
+}
+
+.valor-screen .settings-heading p {
+  color: #8d8779;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* INDEX CARD */
+
+.valor-card {
+  background: linear-gradient(145deg, #171612, #0c0c0b);
+  border: 1px solid rgba(201, 164, 83, .25);
+  border-radius: 15px;
+  padding: 23px 20px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.valor-card > small {
+  display: block;
+  color: #8f8878;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 13px;
+}
+
+.valor-card strong {
+  display: block;
+  color: #e5c477;
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.valor-card > span {
+  display: block;
+  color: #777166;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+.valor-change {
+  display: inline-block;
+  margin-top: 17px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: rgba(217, 180, 94, .09);
+  color: #d9b45e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* CHART PANEL */
+
+.valor-chart-card {
+  background: #10100e;
+  border: 1px solid rgba(201, 164, 83, .18);
+  border-radius: 15px;
+  padding: 17px 13px 12px;
+  margin-bottom: 22px;
+}
+
+.valor-periods {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.valor-period {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border: 1px solid #343027;
+  border-radius: 7px;
+  background: #171612;
+  color: #918a7c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.valor-period.active {
+  background: rgba(217, 180, 94, .13);
+  border-color: #b99a55;
+  color: #e5c477;
+}
+
+.valor-chart {
+  width: 100%;
+  height: 155px;
+}
+
+.valor-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* EVENTS */
+
+.valor-events {
+  background: #10100e;
+  border: 1px solid rgba(201, 164, 83, .18);
+  border-radius: 15px;
+  padding: 18px 16px;
+}
+
+.valor-events h3 {
+  color: #d9b45e;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin: 0 0 8px;
+}
+
+.valor-event {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.valor-event:last-child {
+  border-bottom: none;
+  padding-bottom: 3px;
+}
+
+.valor-event > span {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(217,180,94,.25);
+  border-radius: 9px;
+  color: #d9b45e;
+  font-size: 15px;
+}
+
+.valor-event > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.valor-event b {
+  display: block;
+  color: #e7e1d4;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.valor-event p {
+  color: #777166;
+  font-size: 10px;
+  margin: 5px 0 0;
+}
+
+.valor-event > small {
+  color: #b99a55;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
