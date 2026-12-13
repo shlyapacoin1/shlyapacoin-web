@@ -327,9 +327,13 @@ function showScreen(screen) {
   homeScreen.hidden = screen !== 'home';
   wheelScreen.hidden = screen !== 'wheel';
   settingsScreen.hidden = screen !== 'settings';
+  profileScreen.hidden = screen !== 'profile';
 
   homeNav?.classList.toggle('active', screen === 'home');
-  settingsNav?.classList.toggle('active', screen === 'settings');
+  settingsNav?.classList.toggle(
+    'active',
+    screen === 'settings' || screen === 'profile'
+  );
 }
 
 wheelBanner?.addEventListener('click', () => showScreen('wheel'));
