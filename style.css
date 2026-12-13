@@ -1272,3 +1272,12 @@ nav small {
 .stars-history {
   margin-top: 22px;
 }
+/* STARS HISTORY */
+
+.stars-history .gift-history-item {
+  margin-top: 10px;
+}
+
+.stars-history .gift-history-status {
+  color: #e5c47d;
+}
