@@ -545,56 +545,64 @@ exchangeNav?.addEventListener('click', () => {
   showScreen('exchange');
 });
 
-// VALOR CHART
+
+ // VALOR CHART — SMOOTH DYNAMIC INDEX
 
 const valorData = {
   '1H': {
-    points: [42, 48, 44, 55, 51, 62, 58, 70, 65, 78, 73, 85],
-    price: '1.024',
-    change: '+2.40%'
+    points: [42, 48, 44, 55, 51, 62, 58, 70, 65, 78, 73, 85]
   },
   '24H': {
-    points: [30, 38, 35, 48, 43, 55, 50, 64, 59, 72, 68, 85],
-    price: '1.086',
-    change: '+8.60%'
+    points: [30, 38, 35, 48, 43, 55, 50, 64, 59, 72, 68, 85]
   },
   '7D': {
-    points: [75, 68, 72, 55, 61, 48, 53, 40, 45, 32, 38, 25],
-    price: '0.985',
-    change: '-1.50%'
+    points: [75, 68, 72, 55, 61, 48, 53, 40, 45, 32, 38, 25]
   },
   '30D': {
-    points: [25, 35, 30, 45, 40, 55, 50, 65, 60, 75, 70, 85],
-    price: '1.120',
-    change: '+12.00%'
+    points: [25, 35, 30, 45, 40, 55, 50, 65, 60, 75, 70, 85]
   }
 };
 
-function renderValor(period = '1H') {
-  const data = valorData[period];
-  if (!data) return;
+let valorCurrent = 1.024;
+const valorStart = 1.024;
+let valorActivePeriod = '1H';
 
+let valorDisplayPoints = [...valorData['1H'].points];
+let valorAnimationFrame = null;
+
+function valorEase(t) {
+  return t * t * (3 - 2 * t);
+}
+
+function valorDraw(points, price) {
   const line = $('valorLine');
   const area = $('valorArea');
-  const price = $('valorPrice');
-  const change = $('valorChange');
+  const priceElement = $('valorPrice');
+  const changeElement = $('valorChange');
 
-  if (!line || !area || !price || !change) return;
+  if (!line || !area || !priceElement || !changeElement) return;
 
-  const points = data.points;
   const width = 320;
   const height = 140;
 
+  const min = Math.min(...points) - 5;
+  const max = Math.max(...points) + 5;
+  const range = Math.max(max - min, 1);
+
   const coordinates = points.map((value, index) => ({
     x: index * (width / (points.length - 1)),
-    y: height - value * 1.4
+    y: 128 - ((value - min) / range) * 116
   }));
 
-  const path = coordinates
-    .map((point, index) =>
-      `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`
-    )
-    .join(' ');
+  let path = `M ${coordinates[0].x} ${coordinates[0].y}`;
+
+  for (let i = 1; i < coordinates.length; i++) {
+    const previous = coordinates[i - 1];
+    const current = coordinates[i];
+    const middle = (previous.x + current.x) / 2;
+
+    path += ` Q ${middle} ${previous.y} ${current.x} ${current.y}`;
+  }
 
   line.setAttribute('d', path);
 
@@ -603,12 +611,56 @@ function renderValor(period = '1H') {
     `${path} L ${width} ${height} L 0 ${height} Z`
   );
 
-  price.textContent = data.price;
-  change.textContent = data.change;
+  priceElement.textContent = price.toFixed(3);
 
-  change.style.color = data.change.startsWith('-')
-    ? '#e06b6b'
-    : '#d9b45e';
+  const percent = ((price / valorStart) - 1) * 100;
+
+  changeElement.textContent =
+    `${percent >= 0 ? '+' : ''}${percent.toFixed(2)}%`;
+
+  changeElement.style.color =
+    percent < 0 ? '#e06b6b' : '#d9b45e';
+}
+
+function valorAnimate(targetPoints, targetPrice, duration = 1400) {
+  if (valorAnimationFrame) {
+    cancelAnimationFrame(valorAnimationFrame);
+  }
+
+  const startPoints = [...valorDisplayPoints];
+  const startPrice = valorCurrent;
+  const startTime = performance.now();
+
+  function frame(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const eased = valorEase(progress);
+
+    valorDisplayPoints = startPoints.map((value, index) =>
+      value + (targetPoints[index] - value) * eased
+    );
+
+    const price =
+      startPrice + (targetPrice - startPrice) * eased;
+
+    valorDraw(valorDisplayPoints, price);
+
+    if (progress < 1) {
+      valorAnimationFrame = requestAnimationFrame(frame);
+    } else {
+      valorCurrent = targetPrice;
+      valorDisplayPoints = [...targetPoints];
+      valorAnimationFrame = null;
+    }
+  }
+
+  valorAnimationFrame = requestAnimationFrame(frame);
+}
+
+function renderValor(period = valorActivePeriod) {
+  const data = valorData[period];
+  if (!data) return;
+
+  valorActivePeriod = period;
 
   document.querySelectorAll('.valor-period').forEach(button => {
     button.classList.toggle(
@@ -616,6 +668,8 @@ function renderValor(period = '1H') {
       button.dataset.period === period
     );
   });
+
+  valorAnimate(data.points, valorCurrent, 900);
 }
 
 document.querySelectorAll('.valor-period').forEach(button => {
@@ -624,9 +678,39 @@ document.querySelectorAll('.valor-period').forEach(button => {
   });
 });
 
+// GENTLE INDEX MOVEMENT
+
+setInterval(() => {
+  const data = valorData[valorActivePeriod];
+  if (!data) return;
+
+  const last = data.points[data.points.length - 1];
+
+  const movement = (Math.random() - 0.5) * 0.7;
+
+  const nextPoint = Math.max(
+    15,
+    Math.min(85, last + movement)
+  );
+
+  data.points.push(nextPoint);
+  data.points.shift();
+
+  const priceMovement = (Math.random() - 0.48) * 0.0008;
+
+  const nextPrice = Math.max(
+    0.950,
+    Math.min(1.100, valorCurrent * (1 + priceMovement))
+  );
+
+  valorAnimate(data.points, nextPrice, 9000);
+
+}, 10000);
+
+valorDraw(valorDisplayPoints, valorCurrent);
+
 renderValor('1H');
-  showScreen('exchange');
-});
+
 const giftsBack = $('giftsBack');
 const exchangeGifts = $('exchangeGifts');
 const starsBack = $('starsBack');
