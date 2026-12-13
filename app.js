@@ -111,6 +111,8 @@ function render() {
   if (bar) {
     bar.style.width = `${state.maxEnergy > 0 ? energy / state.maxEnergy * 100 : 0}%`;
   }
+}
+
 function updatePlayer(player) {
   playerData = player;
 
