@@ -351,10 +351,17 @@ function showScreen(screen) {
   settingsScreen.hidden = screen !== 'settings';
   profileScreen.hidden = screen !== 'profile';
   exchangeScreen.hidden = screen !== 'exchange';
- giftsScreen.hidden = screen !== 'gifts';
+  giftsScreen.hidden = screen !== 'gifts';
+  starsScreen.hidden = screen !== 'stars';
+
   homeNav?.classList.toggle('active', screen === 'home');
 
-  exchangeNav?.classList.toggle('active', screen === 'exchange');
+  exchangeNav?.classList.toggle(
+    'active',
+    screen === 'exchange' ||
+    screen === 'gifts' ||
+    screen === 'stars'
+  );
 
   settingsNav?.classList.toggle(
     'active',
