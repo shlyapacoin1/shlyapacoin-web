@@ -35,7 +35,7 @@ $('addTestCrowns')?.addEventListener('click', () => {
 
 let voucherActive = false;
 let voucherDays = 0;
-let voucherClaimedToday = false;
+let voucherLastClaim = '';
 
 function updateVoucherBalance() {
   const formatted = state.balance.toLocaleString('en-US');
@@ -49,29 +49,52 @@ function updateVoucherBalance() {
 }
 
 $('voucherBuy')?.addEventListener('click', () => {
-  if (voucherActive) {
-    alert('У тебя уже есть активный ваучер!');
+  if (!voucherActive) {
+    if (state.balance < 10000) {
+      alert('Недостаточно CROWNS!');
+      return;
+    }
+
+    state.balance -= 10000;
+    voucherActive = true;
+    voucherDays = 0;
+    voucherLastClaim = '';
+
+    $('voucherBuy').textContent = 'ПОЛУЧИТЬ 700 CROWNS';
+    $('voucherStatus').textContent = 'ВАУЧЕР АКТИВИРОВАН';
+
+    updateVoucherBalance();
+    alert('Ваучер куплен!');
     return;
   }
 
-  if (state.balance < 10000) {
-    alert('Недостаточно CROWNS для покупки ваучера!');
+  if (voucherDays >= 30) {
+    alert('Срок ваучера завершён!');
     return;
   }
 
-  state.balance -= 10000;
+  const today = new Date().toLocaleDateString('en-CA');
 
-  voucherActive = true;
-  voucherDays = 0;
-  voucherClaimedToday = false;
+  if (voucherLastClaim === today) {
+    alert('Ты уже получил награду сегодня!');
+    return;
+  }
+
+  state.balance += 700;
+  voucherDays++;
+  voucherLastClaim = today;
 
   updateVoucherBalance();
 
-  $('voucherStatus').textContent = 'ВАУЧЕР АКТИВИРОВАН — ДЕНЬ 1 ИЗ 30';
+  $('voucherStatus').textContent =
+    'ПОЛУЧЕНО: ДЕНЬ ' + voucherDays + ' ИЗ 30';
 
-  $('voucherBuy').textContent = 'ПОЛУЧИТЬ 700 CROWNS';
+  if (voucherDays >= 30) {
+    $('voucherBuy').textContent = 'ВАУЧЕР ЗАВЕРШЁН';
+    $('voucherBuy').disabled = true;
+  }
 
-  alert('Ваучер активирован!');
+  alert('Начислено 700 CROWNS!');
 });
 
 $('voucherBuy')?.addEventListener('click', () => {
