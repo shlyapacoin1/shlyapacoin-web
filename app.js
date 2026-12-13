@@ -111,9 +111,9 @@ function render() {
   if (bar) {
     bar.style.width = `${state.maxEnergy > 0 ? energy / state.maxEnergy * 100 : 0}%`;
   }
-}
-
 function updatePlayer(player) {
+  playerData = player;
+
   state.balance = Number(player.crowns);
   state.energy = Number(player.energy);
   state.maxEnergy = Number(player.max_energy);
@@ -121,6 +121,7 @@ function updatePlayer(player) {
   state.updatedAt = new Date(player.updated_at).getTime();
 
   render();
+  renderProfile();
 }
 
 function showTapEffect(event) {
