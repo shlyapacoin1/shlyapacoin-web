@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id);
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
-
+let currentLanguage = localStorage.getItem('shlyapa_language') || 'ru';
 let state = {
   balance: 0,
   energy: 100,
