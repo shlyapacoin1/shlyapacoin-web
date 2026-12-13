@@ -10,139 +10,177 @@
 </head>
 
 <body>
-  <main class="app">
+<main class="app">
 
-    <div id="homeScreen">
-
-      <header>
-        <div class="brand">
-          <span class="coin">✦</span>
-          <div>
-            <b>SHLYAPACOIN</b>
-            <small>THE CROWN CLUB</small>
-          </div>
-        </div>
-
-        <button class="join" id="join">
-          JOIN COMMUNITY ↗
-        </button>
-      </header>
-
-      <section class="stats">
+  <div id="homeScreen">
+    <header>
+      <div class="brand">
+        <span class="coin">✦</span>
         <div>
-          <small>YOUR BALANCE</small>
-          <strong id="balance">0</strong>
-          <span>CROWNS</span>
+          <b>SHLYAPACOIN</b>
+          <small>THE CROWN CLUB</small>
         </div>
-
-        <div class="energy">
-          <small>⚡ ENERGY</small>
-          <strong id="energy">100 / 100</strong>
-          <div class="bar">
-            <i id="energybar"></i>
-          </div>
-        </div>
-      </section>
-
-      <section class="game">
-        <div class="tapnote">
-          TAP THE HAT
-          <span>+<b id="reward">1</b> CROWN</span>
-        </div>
-
-        <button class="hat" id="hat" aria-label="Tap hat">
-          <img
-            class="hat-image"
-            src="assets/hat-3d.png"
-            alt="SHLYAPACOIN hat"
-          >
-        </button>
-
-        <p class="hint">TAP TO EARN CROWNS</p>
-      </section>
-
-      <button class="wheel-banner" id="wheelBanner">
-        <div class="wheel-banner-text">
-          <small>LUCKY WHEEL</small>
-          <b>Колесо удачи</b>
-          <span>Испытай удачу и забери награду</span>
-          <strong>SPIN NOW ↗</strong>
-        </div>
-
-        <div class="wheel-banner-icon">
-          <span>♛</span>
-        </div>
-      </button>
-
-      <!-- Скрытый элемент для совместимости со старым app.js -->
-      <button id="upgrade" hidden></button>
-
-    </div>
-
-    <section class="wheel-screen" id="wheelScreen" hidden>
-      <button class="wheel-back" id="wheelBack">
-        ← BACK
-      </button>
-
-      <div class="wheel-heading">
-        <small>THE CROWN CLUB</small>
-        <h2>LUCKY WHEEL</h2>
-        <p>Испытай свою удачу</p>
       </div>
+      <button class="join" id="join">JOIN COMMUNITY ↗</button>
+    </header>
 
-      <div class="wheel-placeholder">
-        <div class="wheel-pointer">▼</div>
-        <div class="wheel-circle">
-  <div class="wheel-sectors">
-  <span>10000 CW</span>
-  <span>100 CW</span>
-  <span>300 CW</span>
-  <span>10 CW</span>
-  <span>0 </span>
-  <span>200 ⭐</span>
-  <span>10 CW</span>
-  <span>100 ⭐️ </span>
-  <span>1000 CW</span>
-  <span>🎁</span>
-</div>
-  <span class="wheel-center">♛</span>
-</div>
+    <section class="stats">
+      <div>
+        <small>YOUR BALANCE</small>
+        <strong id="balance">0</strong>
+        <span>CROWNS</span>
       </div>
-
-      <button class="spin-button" id="spinButton">
-        SPIN
-      </button>
-
-      <p class="wheel-description">
-        Крути колесо и выигрывай CROWNS
-      </p>
+      <div class="energy">
+        <small>⚡ ENERGY</small>
+        <strong id="energy">100 / 100</strong>
+        <div class="bar"><i id="energybar"></i></div>
+      </div>
     </section>
 
-    <nav>
-      <button class="active" id="homeNav">
-        ⌂<small>HOME</small>
+    <section class="game">
+      <div class="tapnote">
+        TAP THE HAT
+        <span>+<b id="reward">1</b> CROWN</span>
+      </div>
+      <button class="hat" id="hat" aria-label="Tap hat">
+        <img class="hat-image" src="assets/hat-3d.png" alt="SHLYAPACOIN hat">
       </button>
+      <p class="hint">TAP TO EARN CROWNS</p>
+    </section>
 
-      <button>
-        ▤<small>TASKS</small>
-      </button>
+    <button class="wheel-banner" id="wheelBanner">
+      <div class="wheel-banner-text">
+        <small>LUCKY WHEEL</small>
+        <b>Колесо удачи</b>
+        <span>Испытай удачу и забери награду</span>
+        <strong>SPIN NOW ↗</strong>
+      </div>
+      <div class="wheel-banner-icon"><span>♛</span></div>
+    </button>
 
-      <button>
-        ♛<small>REWARDS</small>
-      </button>
+    <button id="upgrade" hidden></button>
+  </div>
 
-      <button>
-        ⚙<small>SETTINGS</small>
-      </button>
-    </nav>
+  <section class="wheel-screen" id="wheelScreen" hidden>
+    <button class="wheel-back" id="wheelBack">← BACK</button>
 
-  </main>
+    <div class="wheel-heading">
+      <small>THE CROWN CLUB</small>
+      <h2>LUCKY WHEEL</h2>
+      <p>Испытай свою удачу</p>
+    </div>
 
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=5"></script>
+    <div class="wheel-placeholder">
+      <div class="wheel-pointer">▼</div>
+      <div class="wheel-circle">
+        <div class="wheel-sectors">
+          <span>10000 CW</span>
+          <span>100 CW</span>
+          <span>300 CW</span>
+          <span>10 CW</span>
+          <span>0</span>
+          <span>200 ⭐</span>
+          <span>10 CW</span>
+          <span>100 ⭐️</span>
+          <span>1000 CW</span>
+          <span>🎁</span>
+        </div>
+        <span class="wheel-center">♛</span>
+      </div>
+    </div>
+
+    <button class="spin-button" id="spinButton">SPIN</button>
+    <p class="wheel-description">Крути колесо и выигрывай CROWNS</p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="settings-screen" id="settingsScreen" hidden>
+    <button class="wheel-back" id="settingsBack">← BACK</button>
+
+    <div class="settings-heading">
+      <small>THE CROWN CLUB</small>
+      <h2>SETTINGS</h2>
+      <p>Настройки приложения</p>
+    </div>
+
+    <div class="settings-card">
+      <small>ACCOUNT</small>
+      <div class="settings-item">
+        <div>
+          <b>PROFILE</b>
+          <p>Профиль игрока</p>
+        </div>
+        <span>›</span>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <small>PREFERENCES</small>
+
+      <div class="settings-item">
+        <div>
+          <b>LANGUAGE</b>
+          <p>Язык приложения</p>
+        </div>
+        <div class="language-buttons">
+          <button id="langRu" class="selected">RU</button>
+          <button id="langEn">EN</button>
+        </div>
+      </div>
+
+      <div class="settings-item">
+        <div>
+          <b>SOUND</b>
+          <p>Звуковые эффекты</p>
+        </div>
+        <button class="settings-toggle" id="soundToggle">OFF</button>
+      </div>
+
+      <div class="settings-item">
+        <div>
+          <b>NOTIFICATIONS</b>
+          <p>Игровые уведомления</p>
+        </div>
+        <button class="settings-toggle" id="notificationsToggle">OFF</button>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <small>INFORMATION</small>
+
+      <div class="settings-item">
+        <div>
+          <b>SUPPORT</b>
+          <p>Связаться с поддержкой</p>
+        </div>
+        <span>›</span>
+      </div>
+
+      <div class="settings-item">
+        <div>
+          <b>ABOUT SHLYAPACOIN</b>
+          <p>Информация о проекте</p>
+        </div>
+        <span>›</span>
+      </div>
+    </div>
+  </section>
+
+  <nav>
+    <button class="active" id="homeNav">⌂<small>HOME</small></button>
+    <button id="tasksNav">▤<small>TASKS</small></button>
+    <button id="rewardsNav">♛<small>REWARDS</small></button>
+    <button id="settingsNav">⚙<small>SETTINGS</small></button>
+  </nav>
+
+</main>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js?v=6"></script>
 
 </body>
 </html>
+
 
 
