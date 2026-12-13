@@ -2026,3 +2026,104 @@ nav small {
 .valor-event-data.positive strong {
   color: #c5a75d;
 }
+
+/* VALOR — CLEAN EVENT HISTORY */
+
+.valor-events {
+  padding: 20px 17px !important;
+  background: #0c0c0b !important;
+  border: 1px solid rgba(201,164,83,.2) !important;
+  border-radius: 15px !important;
+}
+
+.valor-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.valor-history-heading h3 {
+  margin: 0 !important;
+  color: #e7dfce !important;
+  font-size: 16px !important;
+  font-weight: 600;
+  letter-spacing: .3px !important;
+}
+
+.valor-history-heading > span {
+  color: #9c824d;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.valor-event-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.valor-event {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 0 !important;
+  border-bottom: 1px solid rgba(255,255,255,.07) !important;
+}
+
+.valor-event:last-child {
+  border-bottom: none !important;
+  padding-bottom: 3px !important;
+}
+
+.valor-event-icon {
+  width: 43px !important;
+  height: 43px !important;
+  min-width: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(217,180,94,.22);
+  border-radius: 11px;
+  background: rgba(217,180,94,.04);
+  color: #d9b45e;
+}
+
+.valor-event-icon svg {
+  width: 27px;
+  height: 27px;
+}
+
+.valor-event-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.valor-event-info b {
+  display: block;
+  color: #e8e1d4 !important;
+  font-size: 12px !important;
+  line-height: 1.4;
+}
+
+.valor-event-info p {
+  color: #817b70 !important;
+  font-size: 10px !important;
+  line-height: 1.4;
+  margin: 5px 0 0 !important;
+}
+
+.valor-event-data {
+  min-width: 62px;
+  text-align: right;
+}
+
+.valor-event-data strong {
+  color: #d9bd79;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.valor-event-data.positive strong {
+  color: #c9a75e;
+}
