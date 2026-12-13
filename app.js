@@ -123,7 +123,50 @@ function updatePlayer(player) {
   render();
   renderProfile();
 }
+function renderProfile() {
+  const user = tg?.initDataUnsafe?.user;
 
+  const name = user
+    ? [user.first_name, user.last_name].filter(Boolean).join(' ')
+    : 'PLAYER';
+
+  $('profileName').textContent = name || 'PLAYER';
+  $('profileUsername').textContent = user?.username
+    ? '@' + user.username
+    : 'Username не указан';
+
+  $('profileId').textContent = 'TELEGRAM ID: ' + (user?.id || '—');
+
+  const avatar = $('profileAvatar');
+
+  if (user?.photo_url) {
+    avatar.textContent = '';
+    avatar.style.backgroundImage = `url("${user.photo_url}")`;
+    avatar.style.backgroundSize = 'cover';
+    avatar.style.backgroundPosition = 'center';
+  } else {
+    avatar.textContent = '♛';
+    avatar.style.backgroundImage = 'none';
+  }
+
+  $('profileBalance').textContent =
+    state.balance.toLocaleString('en-US') + ' CW';
+
+  $('profileEnergy').textContent =
+    `${getEnergy()} / ${state.maxEnergy}`;
+
+  $('profilePower').textContent = state.reward + ' CW';
+
+  if (playerData?.created_at) {
+    const date = new Date(playerData.created_at);
+
+    $('profileDate').textContent = date.toLocaleDateString(
+      currentLanguage === 'ru' ? 'ru-RU' : 'en-US'
+    );
+  } else {
+    $('profileDate').textContent = '—';
+  }
+}
 function showTapEffect(event) {
   const hat = $('hat');
   const rect = hat.getBoundingClientRect();
