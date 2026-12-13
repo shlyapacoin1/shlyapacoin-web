@@ -1513,3 +1513,54 @@ nav small {
   letter-spacing: 1.5px;
   margin-top: 14px;
 }
+/* VOUCHER PROGRESS */
+
+.voucher-progress {
+  margin-top: 20px;
+}
+
+.voucher-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #c9a65a;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 9px;
+}
+
+.voucher-progress-track {
+  width: 100%;
+  height: 7px;
+  background: #29251b;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.voucher-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #9d742d, #f0d38a);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.voucher-timer {
+  margin-top: 18px;
+  padding: 14px 10px;
+  text-align: center;
+  background: rgba(201, 164, 83, 0.07);
+  border: 1px solid rgba(201, 164, 83, 0.2);
+  border-radius: 10px;
+  color: #a58a52;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.voucher-timer strong {
+  display: block;
+  margin-top: 8px;
+  color: #e6c36b;
+  font-size: 25px;
+  letter-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
