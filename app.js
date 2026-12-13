@@ -403,6 +403,48 @@ starsAmount?.addEventListener('input', () => {
   $('starsCost').textContent =
     cost.toLocaleString('en-US') + ' CROWNS';
 });
+$('starsRequest')?.addEventListener('click', () => {
+  const amount = Math.floor(Number(starsAmount.value) || 0);
+  const cost = amount * 1000;
+
+  if (amount < 100) {
+    alert('Минимальный обмен — 100 Stars');
+    return;
+  }
+
+  if (state.balance < cost) {
+    alert('Недостаточно CROWNS для этого обмена');
+    return;
+  }
+
+  const history = $('starsHistoryList');
+  const item = document.createElement('div');
+
+  item.className = 'gift-history-item';
+
+  const details = document.createElement('div');
+
+  const stars = document.createElement('b');
+  stars.textContent = `${amount} Telegram Stars`;
+
+  const crowns = document.createElement('small');
+  crowns.textContent = `${cost.toLocaleString('en-US')} CROWNS`;
+
+  const date = document.createElement('small');
+  date.textContent = new Date().toLocaleString('ru-RU');
+
+  const status = document.createElement('span');
+  status.className = 'gift-history-status';
+  status.textContent = 'ПРЕДПРОСМОТР';
+
+  details.append(stars, crowns, date);
+  item.append(details, status);
+
+  history.querySelector('.gift-history-empty')?.remove();
+  history.prepend(item);
+
+  alert('Предпросмотр заявки создан. Реальная отправка пока не подключена.');
+});
 exchangeGifts?.addEventListener('click', () => {
   $('giftsBalance').textContent =
     state.balance.toLocaleString('en-US') + ' CROWNS';
