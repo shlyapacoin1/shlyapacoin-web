@@ -976,3 +976,8 @@ nav small {
     font-size: 26px;
   }
 }
+#exchangeGiftRate {
+  color: #d6b46a;
+  font-size: 13px;
+  font-weight: 400;
+}
