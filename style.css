@@ -1651,3 +1651,61 @@ nav small {
   font-family: inherit !important;
   font-weight: 600;
 }
+/* HEADER — RANKING & SETTINGS */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 42px;
+  padding: 3px 0;
+  background: transparent;
+  border: none;
+  color: #d9b45e;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header-action span {
+  font-size: 21px;
+  line-height: 1;
+  color: #e5c47d;
+}
+
+.header-action small {
+  color: #aa8a4c;
+  font-size: 7px;
+  letter-spacing: .7px;
+  white-space: nowrap;
+}
+
+.header-action:active {
+  transform: scale(.94);
+  opacity: .75;
+}
+
+@media (max-width: 360px) {
+  .header-actions {
+    gap: 8px;
+  }
+
+  .header-action {
+    min-width: 36px;
+  }
+
+  .header-action span {
+    font-size: 19px;
+  }
+
+  .header-action small {
+    font-size: 6px;
+  }
+}
