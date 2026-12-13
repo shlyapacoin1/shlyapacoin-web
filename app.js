@@ -544,9 +544,9 @@ function applyLanguage() {
 
   const exchangeRows = document.querySelectorAll('#exchangeScreen .settings-item');
   const exchangeRowTexts = [
-    ['Текущий курс', t.currentRate],
-    ['Минимальный обмен', t.minimumExchange]
-  ];
+  t.currentRate,
+  t.minimumExchange
+];
 
   exchangeRows.forEach((row, index) => {
     const title = row.querySelector('b');
