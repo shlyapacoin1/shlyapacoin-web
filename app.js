@@ -855,14 +855,13 @@ function applyLanguage() {
     }
   });
 
-  const navLabels = document.querySelectorAll('nav button small');
   const navTexts = [
-    t.home,
-    t.tasks,
-    t.exchange,
-    t.rewards,
-    t.settings
-  ];
+  t.home,
+  t.tasks,
+  t.exchange,
+  t.rewards,
+  'VALOR'
+];
 
   navLabels.forEach((element, index) => {
     if (navTexts[index]) element.textContent = navTexts[index];
