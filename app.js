@@ -513,7 +513,7 @@ function applyLanguage() {
     if (navTexts[index]) element.textContent = navTexts[index];
   });
 
-  const cards = document.querySelectorAll('.settings-card');
+  const cards = document.querySelectorAll('#settingsScreen .settings-card');
   const cardTitles = [t.account, t.preferences, t.information];
 
   cards.forEach((card, index) => {
