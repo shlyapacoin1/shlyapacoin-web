@@ -384,16 +384,36 @@ exchangeGifts?.addEventListener('click', () => {
 });
 
 giftsBack?.addEventListener('click', () => showScreen('exchange'));
+
 document.querySelectorAll('.gift-level').forEach(button => {
   button.addEventListener('click', () => {
     const cost = Number(button.dataset.cost);
 
     if (state.balance < cost) {
-      alert('Недостаточно CROWNS для этой заявки');
+      alert('Недостаточно CROWNS для этого уровня');
       return;
     }
 
-    alert(`Вы выбрали уровень подарка за ${cost.toLocaleString('en-US')} CROWNS`);
+    const animation = $('giftAnimation');
+    const icon = animation.querySelector('.gift-animation-icon');
+    const title = animation.querySelector('h3');
+    const description = animation.querySelector('p');
+
+    animation.hidden = false;
+
+    icon.textContent = '🎁';
+    title.textContent = 'ВАШ УРОВЕНЬ ВЫБРАН';
+
+    description.textContent =
+      `Уровень подарка: ${button.querySelector('b').textContent}. ` +
+      `Стоимость: ${cost.toLocaleString('en-US')} CROWNS. ` +
+      'Подарок будет выбран и отправлен администрацией. ' +
+      'Это предварительный просмотр — отправка заявок пока не подключена.';
+
+    animation.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
   });
 });
 exchangeBack?.addEventListener('click', () => showScreen('home'));
