@@ -333,7 +333,7 @@ const wheelScreen = $('wheelScreen');
 const settingsScreen = $('settingsScreen');
 const profileScreen = $('profileScreen');
 const exchangeScreen = $('exchangeScreen');
-
+const giftsScreen = $('giftsScreen');
 const profileOpen = $('profileOpen');
 const profileBack = $('profileBack');
 const wheelBanner = $('wheelBanner');
