@@ -384,6 +384,18 @@ exchangeGifts?.addEventListener('click', () => {
 });
 
 giftsBack?.addEventListener('click', () => showScreen('exchange'));
+document.querySelectorAll('.gift-level').forEach(button => {
+  button.addEventListener('click', () => {
+    const cost = Number(button.dataset.cost);
+
+    if (state.balance < cost) {
+      alert('Недостаточно CROWNS для этой заявки');
+      return;
+    }
+
+    alert(`Вы выбрали уровень подарка за ${cost.toLocaleString('en-US')} CROWNS`);
+  });
+});
 exchangeBack?.addEventListener('click', () => showScreen('home'));
 
 settingsNav?.addEventListener('click', () => showScreen('settings'));
