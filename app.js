@@ -368,7 +368,11 @@ function showScreen(screen) {
   giftsScreen.hidden = screen !== 'gifts';
   starsScreen.hidden = screen !== 'stars';
 
+  const tasksScreen = $('tasksScreen');
+  if (tasksScreen) tasksScreen.hidden = screen !== 'tasks';
+
   homeNav?.classList.toggle('active', screen === 'home');
+  tasksNav?.classList.toggle('active', screen === 'tasks');
 
   exchangeNav?.classList.toggle(
     'active',
