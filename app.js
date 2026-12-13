@@ -490,6 +490,7 @@ function setText(selector, value) {
   if (element) element.textContent = value;
 }
 
+
 function applyLanguage() {
   const t = translations[currentLanguage];
 
@@ -520,16 +521,17 @@ function applyLanguage() {
   setText('#wheelBack', t.back);
   setText('#settingsBack', t.back);
   setText('#exchangeBack', t.back);
+
   setText('#exchangeScreen .settings-heading h2', t.exchangeTitle);
   setText('#exchangeScreen .settings-heading p', t.exchangeDescription);
 
   const exchangeCards = document.querySelectorAll('#exchangeScreen .settings-card');
   const exchangeTitles = [
-  t.balance,
-  t.availableExchange,
-  t.exchangeRateTitle,
-  t.requestHistory
-];
+    t.balance,
+    t.availableExchange,
+    t.exchangeRateTitle,
+    t.requestHistory
+  ];
 
   exchangeCards.forEach((card, index) => {
     const heading = card.querySelector(':scope > small');
@@ -544,23 +546,25 @@ function applyLanguage() {
 
   const exchangeRows = document.querySelectorAll('#exchangeScreen .settings-item');
   const exchangeRowTexts = [
-  t.currentRate,
-  t.minimumExchange
-];
+    t.currentRate,
+    t.minimumExchange
+  ];
 
   exchangeRows.forEach((row, index) => {
     const title = row.querySelector('b');
     if (title && exchangeRowTexts[index]) {
-  title.textContent = exchangeRowTexts[index];
-}
+      title.textContent = exchangeRowTexts[index];
+    }
+  });
+
   const navLabels = document.querySelectorAll('nav button small');
   const navTexts = [
-  t.home,
-  t.tasks,
-  t.exchange,
-  t.rewards,
-  t.settings
-];
+    t.home,
+    t.tasks,
+    t.exchange,
+    t.rewards,
+    t.settings
+  ];
 
   navLabels.forEach((element, index) => {
     if (navTexts[index]) element.textContent = navTexts[index];
@@ -571,10 +575,12 @@ function applyLanguage() {
 
   cards.forEach((card, index) => {
     const heading = card.querySelector(':scope > small');
-    if (heading) heading.textContent = cardTitles[index];
+    if (heading && cardTitles[index]) {
+      heading.textContent = cardTitles[index];
+    }
   });
 
-const rows = document.querySelectorAll('#settingsScreen .settings-item');
+  const rows = document.querySelectorAll('#settingsScreen .settings-item');
   const rowTexts = [
     [t.profile, t.profileDescription],
     [t.language, t.languageDescription],
@@ -597,6 +603,7 @@ const rows = document.querySelectorAll('#settingsScreen .settings-item');
 
   updateToggleLabels();
 }
+
 
 langRu?.addEventListener('click', () => {
   currentLanguage = 'ru';
