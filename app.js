@@ -380,6 +380,8 @@ exchangeGifts?.addEventListener('click', () => {
   $('giftsBalance').textContent =
     state.balance.toLocaleString('en-US') + ' CROWNS';
 
+  $('giftAnimation').hidden = true;
+
   showScreen('gifts');
 });
 
