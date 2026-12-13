@@ -864,3 +864,13 @@ nav .active {
   font-size: 12px;
   text-align: right;
 }
+/* PROFILE BUTTON FIX */
+#profileOpen {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-height: 65px !important;
+  cursor: pointer;
+  position: relative;
+  z-index: 5;
+}
