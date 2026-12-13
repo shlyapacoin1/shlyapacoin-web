@@ -400,6 +400,10 @@ document.querySelectorAll('.gift-level').forEach(button => {
     const icon = animation.querySelector('.gift-animation-icon');
     const title = animation.querySelector('h3');
     const description = animation.querySelector('p');
+    const history = $('giftHistoryList');
+
+    const level = button.querySelector('b').textContent;
+    const date = new Date().toLocaleString('ru-RU');
 
     animation.hidden = false;
 
@@ -407,10 +411,23 @@ document.querySelectorAll('.gift-level').forEach(button => {
     title.textContent = 'ВАШ УРОВЕНЬ ВЫБРАН';
 
     description.textContent =
-      `Уровень подарка: ${button.querySelector('b').textContent}. ` +
-      `Стоимость: ${cost.toLocaleString('en-US')} CROWNS. ` +
-      'Подарок будет выбран и отправлен администрацией. ' +
-      'Это предварительный просмотр — отправка заявок пока не подключена.';
+      `Уровень: ${level}. Стоимость: ${cost.toLocaleString('en-US')} CROWNS. ` +
+      'Подарок выбирает администрация. Это предварительный просмотр, не отправленная заявка.';
+
+    const item = document.createElement('div');
+    item.className = 'gift-history-item';
+
+    item.innerHTML = `
+      <div>
+        <b>${level}</b>
+        <small>${cost.toLocaleString('en-US')} CROWNS</small>
+        <small>${date}</small>
+      </div>
+      <span class="gift-history-status">ПРЕДПРОСМОТР</span>
+    `;
+
+    history.querySelector('.gift-history-empty')?.remove();
+    history.prepend(item);
 
     animation.scrollIntoView({
       behavior: 'smooth',
