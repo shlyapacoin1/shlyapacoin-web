@@ -874,3 +874,105 @@ nav .active {
   position: relative;
   z-index: 5;
 }
+
+/* =================================
+   SHLYAPACOIN — EXCHANGE SCREEN
+================================= */
+
+.exchange-screen {
+  min-height: 100vh;
+  padding: 18px 0 110px;
+}
+
+.exchange-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 12px 0;
+}
+
+.exchange-balance strong {
+  color: #f3d58a;
+  font-size: 30px;
+}
+
+.exchange-balance span {
+  color: #b99550;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.exchange-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 17px 5px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,.07);
+  color: #eee5d3;
+  cursor: pointer;
+}
+
+.exchange-option b {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.exchange-option p {
+  color: #827c70;
+  font-size: 11px;
+  margin: 6px 0 0;
+}
+
+.exchange-option > span {
+  color: #bd9852;
+  font-size: 24px;
+}
+
+.exchange-option:active {
+  background: rgba(198,157,77,.07);
+}
+
+#exchangeRate,
+#exchangeMinimum {
+  color: #e5c47d;
+  font-size: 12px;
+  text-align: right;
+}
+
+#exchangeHistory {
+  color: #827c70;
+  font-size: 11px;
+  padding-top: 5px;
+}
+
+#exchangeHistory p {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+/* FIVE NAVIGATION ITEMS */
+
+nav button {
+  flex: 1;
+  min-width: 0;
+  font-size: 19px;
+}
+
+nav small {
+  font-size: 7px;
+  letter-spacing: .5px;
+}
+
+@media (max-width: 360px) {
+  nav small {
+    font-size: 6px;
+  }
+
+  .exchange-balance strong {
+    font-size: 26px;
+  }
+}
