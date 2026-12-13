@@ -369,23 +369,40 @@ function showScreen(screen) {
   giftsScreen.hidden = screen !== 'gifts';
   starsScreen.hidden = screen !== 'stars';
 
-  const tasksScreen = $('tasksScreen');
-  if (tasksScreen) tasksScreen.hidden = screen !== 'tasks';
+  if (tasksScreen) {
+    tasksScreen.hidden = screen !== 'tasks';
+  }
 
   homeNav?.classList.toggle('active', screen === 'home');
-  tasksNav?.addEventListener('click', () => {
-  $('tasksBalance').textContent =
-    state.balance.toLocaleString('en-US') + ' CROWNS';
+  tasksNav?.classList.toggle('active', screen === 'tasks');
 
-  showScreen('tasks');
-});
-homeNav?.classList.toggle('active', screen === 'home');
-tasksNav?.classList.toggle('active', screen === 'tasks');
+  exchangeNav?.classList.toggle(
+    'active',
+    screen === 'exchange' ||
+    screen === 'gifts' ||
+    screen === 'stars'
+  );
+
+  settingsNav?.classList.toggle(
+    'active',
+    screen === 'settings' || screen === 'profile'
+  );
+}
+
+
+// SCREEN NAVIGATION
 
 wheelBanner?.addEventListener('click', () => showScreen('wheel'));
 wheelBack?.addEventListener('click', () => showScreen('home'));
 
 homeNav?.addEventListener('click', () => showScreen('home'));
+
+tasksNav?.addEventListener('click', () => {
+  $('tasksBalance').textContent =
+    state.balance.toLocaleString('en-US') + ' CROWNS';
+
+  showScreen('tasks');
+});
 
 exchangeNav?.addEventListener('click', () => {
   $('exchangeBalance').textContent =
