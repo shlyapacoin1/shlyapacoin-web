@@ -677,7 +677,7 @@ profileBack?.addEventListener('click', () => {
 const langRu = $('langRu');
 const langEn = $('langEn');
 
-let currentLanguage = localStorage.getItem('shlyapa_language') || 'ru';
+
 
 const translations = {
   ru: {
