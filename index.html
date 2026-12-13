@@ -203,6 +203,79 @@
   </div>
 </div>
   </section>
+    <!-- STARS EXCHANGE -->
+  <section class="stars-screen" id="starsScreen" hidden>
+
+    <button class="wheel-back" id="starsBack">← BACK</button>
+
+    <div class="settings-heading">
+      <small>THE CROWN CLUB</small>
+      <h2>STAR EXCHANGE</h2>
+      <p>Обменяй CROWNS на Telegram Stars</p>
+    </div>
+
+    <div class="settings-card stars-balance">
+      <small>YOUR BALANCE</small>
+      <strong id="starsBalance">0 CROWNS</strong>
+    </div>
+
+    <div class="stars-exchange-card">
+      <small>SELECT STARS AMOUNT</small>
+
+      <div class="stars-input-wrap">
+        <input
+          id="starsAmount"
+          type="number"
+          min="100"
+          step="1"
+          value="100"
+          inputmode="numeric"
+          placeholder="100"
+        >
+        <span>⭐ STARS</span>
+      </div>
+
+      <div class="stars-calculation">
+        <div>
+          <span>Курс</span>
+          <b>1 000 CROWNS = 1 Star</b>
+        </div>
+
+        <div>
+          <span>Стоимость обмена</span>
+          <b id="starsCost">100 000 CROWNS</b>
+        </div>
+
+        <div>
+          <span>Минимальный обмен</span>
+          <b>100 Stars</b>
+        </div>
+      </div>
+
+      <button id="starsRequest" class="stars-request">
+        ОФОРМИТЬ ЗАЯВКУ
+      </button>
+
+      <p class="stars-note">
+        Заявки обрабатываются администрацией проекта.
+      </p>
+    </div>
+
+    <div class="gift-history stars-history">
+      <div class="gift-history-heading">
+        <small>THE CROWN CLUB</small>
+        <h3>STAR EXCHANGE HISTORY</h3>
+      </div>
+
+      <div id="starsHistoryList">
+        <div class="gift-history-empty">
+          <span>⭐</span>
+          <p>Пока нет заявок на обмен Stars</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
   <!-- GIFTS EXCHANGE -->
   <section class="gifts-screen" id="giftsScreen" hidden>
 
