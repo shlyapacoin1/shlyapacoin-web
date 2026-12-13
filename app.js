@@ -383,7 +383,17 @@ exchangeNav?.addEventListener('click', () => {
 });
 const giftsBack = $('giftsBack');
 const exchangeGifts = $('exchangeGifts');
+const starsBack = $('starsBack');
+const exchangeStars = $('exchangeStars');
 
+exchangeStars?.addEventListener('click', () => {
+  $('starsBalance').textContent =
+    state.balance.toLocaleString('en-US') + ' CROWNS';
+
+  showScreen('stars');
+});
+
+starsBack?.addEventListener('click', () => showScreen('exchange'));
 exchangeGifts?.addEventListener('click', () => {
   $('giftsBalance').textContent =
     state.balance.toLocaleString('en-US') + ' CROWNS';
