@@ -491,7 +491,7 @@ function applyLanguage() {
     if (heading) heading.textContent = cardTitles[index];
   });
 
-  const rows = document.querySelectorAll('.settings-item');
+const rows = document.querySelectorAll('#settingsScreen .settings-item');
   const rowTexts = [
     [t.profile, t.profileDescription],
     [t.language, t.languageDescription],
