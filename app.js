@@ -334,6 +334,7 @@ const settingsScreen = $('settingsScreen');
 const profileScreen = $('profileScreen');
 const exchangeScreen = $('exchangeScreen');
 const giftsScreen = $('giftsScreen');
+const starsScreen = $('starsScreen');
 const profileOpen = $('profileOpen');
 const profileBack = $('profileBack');
 const wheelBanner = $('wheelBanner');
