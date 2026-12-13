@@ -105,7 +105,17 @@ function getEnergy() {
 
 function render() {
   $('balance').textContent = state.balance.toLocaleString('en-US');
-$('exchangeBalance').textContent = state.balance.toLocaleString('en-US');
+  $('exchangeBalance').textContent = state.balance.toLocaleString('en-US');
+
+  $('exchangeRate').textContent =
+    `${(exchangeConfig.crownsPerStar * exchangeConfig.minimumStars).toLocaleString('en-US')} CROWNS = ${exchangeConfig.minimumStars} Stars`;
+
+  $('exchangeGiftRate').textContent =
+    `${exchangeConfig.giftCost.toLocaleString('en-US')} CROWNS = 1 Gift`;
+
+  $('exchangeMinimum').textContent =
+    `${exchangeConfig.minimumStars} Stars`;
+
   const energy = getEnergy();
 
   $('energy').textContent = `${energy} / ${state.maxEnergy}`;
