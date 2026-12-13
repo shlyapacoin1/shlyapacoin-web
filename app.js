@@ -35,7 +35,7 @@ $('addTestCrowns')?.addEventListener('click', () => {
 
 let voucherActive = false;
 let voucherDays = 0;
-let voucherLastClaim = '';
+let voucherNextClaimAt = 0;
 
 function updateVoucherBalance() {
   const formatted = state.balance.toLocaleString('en-US');
@@ -48,7 +48,76 @@ function updateVoucherBalance() {
   $('tasksBalance').textContent = formatted + ' CROWNS';
 }
 
+function updateVoucherDisplay() {
+  const progress = (voucherDays / 30) * 100;
+
+  $('voucherProgressText').textContent =
+    voucherDays + ' / 30 ДНЕЙ';
+
+  $('voucherProgressFill').style.width = progress + '%';
+
+  const button = $('voucherBuy');
+  const timer = $('voucherTimer');
+
+  if (!voucherActive) {
+    button.textContent = 'КУПИТЬ ЗА 10 000 CROWNS';
+    button.disabled = false;
+
+    timer.innerHTML =
+      'СЛЕДУЮЩАЯ НАГРАДА:<strong>ПОСЛЕ ПОКУПКИ</strong>';
+
+    $('voucherStatus').textContent = 'ВАУЧЕР НЕ АКТИВИРОВАН';
+    return;
+  }
+
+  if (voucherDays >= 30) {
+    button.textContent = 'ВАУЧЕР ЗАВЕРШЁН';
+    button.disabled = true;
+
+    timer.innerHTML =
+      'ВСЕ НАГРАДЫ ПОЛУЧЕНЫ<strong>30 / 30</strong>';
+
+    $('voucherStatus').textContent = 'ВАУЧЕР ЗАВЕРШЁН';
+    return;
+  }
+
+  const remaining = voucherNextClaimAt - Date.now();
+
+  if (remaining > 0) {
+    button.textContent = 'НАГРАДА ОЖИДАЕТСЯ';
+    button.disabled = true;
+
+    const hours = Math.floor(remaining / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+
+    const format = number => String(number).padStart(2, '0');
+
+    timer.innerHTML =
+      'ДО СЛЕДУЮЩЕЙ НАГРАДЫ:' +
+      '<strong>' +
+      format(hours) + ':' +
+      format(minutes) + ':' +
+      format(seconds) +
+      '</strong>';
+
+    $('voucherStatus').textContent =
+      'ПОЛУЧЕНО: ' + voucherDays + ' ИЗ 30';
+
+  } else {
+    button.textContent = 'ПОЛУЧИТЬ 700 CROWNS';
+    button.disabled = false;
+
+    timer.innerHTML =
+      'НАГРАДА ДОСТУПНА<strong>ГОТОВО К ПОЛУЧЕНИЮ</strong>';
+
+    $('voucherStatus').textContent =
+      'ДЕНЬ ' + (voucherDays + 1) + ' ИЗ 30';
+  }
+}
+
 $('voucherBuy')?.addEventListener('click', () => {
+
   if (!voucherActive) {
     if (state.balance < 10000) {
       alert('Недостаточно CROWNS!');
@@ -58,50 +127,39 @@ $('voucherBuy')?.addEventListener('click', () => {
     state.balance -= 10000;
     voucherActive = true;
     voucherDays = 0;
-    voucherLastClaim = '';
-
-    $('voucherBuy').textContent = 'ПОЛУЧИТЬ 700 CROWNS';
-    $('voucherStatus').textContent = 'ВАУЧЕР АКТИВИРОВАН';
+    voucherNextClaimAt = 0;
 
     updateVoucherBalance();
+    updateVoucherDisplay();
+
     alert('Ваучер куплен!');
     return;
   }
 
   if (voucherDays >= 30) {
-    alert('Срок ваучера завершён!');
     return;
   }
 
-  const today = new Date().toLocaleDateString('en-CA');
-
-  if (voucherLastClaim === today) {
-    alert('Ты уже получил награду сегодня!');
+  if (Date.now() < voucherNextClaimAt) {
     return;
   }
 
   state.balance += 700;
   voucherDays++;
-  voucherLastClaim = today;
+
+  if (voucherDays < 30) {
+    voucherNextClaimAt = Date.now() + 24 * 60 * 60 * 1000;
+  }
 
   updateVoucherBalance();
-
-  $('voucherStatus').textContent =
-    'ПОЛУЧЕНО: ДЕНЬ ' + voucherDays + ' ИЗ 30';
-
-  if (voucherDays >= 30) {
-    $('voucherBuy').textContent = 'ВАУЧЕР ЗАВЕРШЁН';
-    $('voucherBuy').disabled = true;
-  }
+  updateVoucherDisplay();
 
   alert('Начислено 700 CROWNS!');
 });
 
-$('voucherBuy')?.addEventListener('click', () => {
-  if (!voucherActive || !voucherClaimedToday) return;
+updateVoucherDisplay();
 
-  // Дополнительная логика будет добавлена отдельно.
-});
+setInterval(updateVoucherDisplay, 1000);
 const exchangeConfig = {
   crownsPerStar: 1000,
   minimumStars: 100,
