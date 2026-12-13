@@ -460,7 +460,7 @@ $('upgrade').addEventListener('click', () => {
   alert('Система улучшений будет подключена позже.');
 });
 
-$('join').addEventListener('click', () => {
+$('join')?.addEventListener('click', () => {
   alert('Ссылка на сообщество будет добавлена позже.');
 });
 
