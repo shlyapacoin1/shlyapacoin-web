@@ -351,7 +351,7 @@ function showScreen(screen) {
   settingsScreen.hidden = screen !== 'settings';
   profileScreen.hidden = screen !== 'profile';
   exchangeScreen.hidden = screen !== 'exchange';
-
+ giftsScreen.hidden = screen !== 'gifts';
   homeNav?.classList.toggle('active', screen === 'home');
 
   exchangeNav?.classList.toggle('active', screen === 'exchange');
