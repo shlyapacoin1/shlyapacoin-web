@@ -225,75 +225,77 @@
     </div>
   </section>
   
-  <!-- VALOR -->
-  <section class="valor-screen" id="valorScreen" hidden>
 
-    <div class="settings-heading">
-      <small>THE CROWN CLUB</small>
-      <h2>VALOR</h2>
-      <p>Виртуальный рынок CROWNS</p>
+<!-- VALOR -->
+<section class="valor-screen" id="valorScreen" hidden>
+
+  <div class="settings-heading">
+    <small>THE CROWN CLUB</small>
+    <h2>VALOR</h2>
+    <p>CROWN INDEX</p>
+  </div>
+
+  <div class="valor-card">
+    <small>ТЕКУЩИЙ ИНДЕКС</small>
+    <strong id="valorPrice">1.000</strong>
+    <span>CROWN INDEX</span>
+    <div class="valor-change" id="valorChange">+0.00%</div>
+  </div>
+
+  <div class="valor-chart-card">
+    <div class="valor-periods">
+      <button class="valor-period active" data-period="1H">1H</button>
+      <button class="valor-period" data-period="24H">24H</button>
+      <button class="valor-period" data-period="7D">7D</button>
+      <button class="valor-period" data-period="30D">30D</button>
     </div>
 
-    <div class="valor-card">
-      <small>ТЕКУЩИЙ ИГРОВОЙ ИНДЕКС</small>
-      <strong id="valorPrice">1.000</strong>
-      <span>CROWN INDEX</span>
-      <div class="valor-change" id="valorChange">+0.00%</div>
-      <p>Игровой показатель, не реальная рыночная цена</p>
+    <div class="valor-chart">
+      <svg viewBox="0 0 320 150" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="valorGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d9b45e" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="#d9b45e" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <path id="valorArea" d="" fill="url(#valorGradient)"/>
+
+        <path id="valorLine" d=""
+          fill="none"
+          stroke="#d9b45e"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="valor-events">
+    <h3>ИСТОРИЯ СОБЫТИЙ</h3>
+
+    <div class="valor-event">
+      <span>♛</span>
+      <div>
+        <b>Запуск VALOR</b>
+        <p>Начало работы индекса</p>
+      </div>
+      <small>СТАРТ</small>
     </div>
 
-    <div class="valor-chart-card">
-      <div class="valor-periods">
-        <button class="valor-period active" data-period="1H">1H</button>
-        <button class="valor-period" data-period="24H">24H</button>
-        <button class="valor-period" data-period="7D">7D</button>
-        <button class="valor-period" data-period="30D">30D</button>
+    <div class="valor-event">
+      <span>✦</span>
+      <div>
+        <b>Индекс CROWN</b>
+        <p>Изменение индекса CROWN</p>
       </div>
-
-      <div class="valor-chart">
-        <svg viewBox="0 0 320 150" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="valorGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#d9b45e" stop-opacity=".35"/>
-              <stop offset="100%" stop-color="#d9b45e" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <path id="valorArea" d="" fill="url(#valorGradient)"/>
-          <path id="valorLine" d="" fill="none" stroke="#d9b45e"
-            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <small class="valor-chart-note">ДЕМОНСТРАЦИОННЫЙ ГРАФИК</small>
+      <small>VALOR</small>
     </div>
+  </div>
 
-    <div class="valor-events">
-      <h3>ИСТОРИЯ СОБЫТИЙ</h3>
+</section>
 
-      <div class="valor-event">
-        <span>♛</span>
-        <div>
-          <b>Запуск VALOR</b>
-          <p>Начало виртуального рынка</p>
-        </div>
-        <small>СТАРТ</small>
-      </div>
 
-      <div class="valor-event">
-        <span>✦</span>
-        <div>
-          <b>Игровой индекс</b>
-          <p>Демонстрационное изменение показателя</p>
-        </div>
-        <small>DEMO</small>
-      </div>
-    </div>
-
-    <p class="valor-disclaimer">
-      VALOR — игровая симуляция. Индекс не является реальной ценой,
-      финансовым активом или предложением обмена.
-    </p>
-
-  </section>
 
 <!-- PROFILE -->
 <section class="profile-screen" id="profileScreen" hidden>
