@@ -312,26 +312,35 @@ $('join').addEventListener('click', () => {
   alert('Ссылка на сообщество будет добавлена позже.');
 });
 
+
 const homeScreen = $('homeScreen');
 const wheelScreen = $('wheelScreen');
 const settingsScreen = $('settingsScreen');
 const profileScreen = $('profileScreen');
+const exchangeScreen = $('exchangeScreen');
+
 const profileOpen = $('profileOpen');
 const profileBack = $('profileBack');
 const wheelBanner = $('wheelBanner');
 const wheelBack = $('wheelBack');
 const settingsBack = $('settingsBack');
+const exchangeBack = $('exchangeBack');
 
 const homeNav = $('homeNav');
 const settingsNav = $('settingsNav');
+const exchangeNav = $('exchangeNav');
 
 function showScreen(screen) {
   homeScreen.hidden = screen !== 'home';
   wheelScreen.hidden = screen !== 'wheel';
   settingsScreen.hidden = screen !== 'settings';
   profileScreen.hidden = screen !== 'profile';
+  exchangeScreen.hidden = screen !== 'exchange';
 
   homeNav?.classList.toggle('active', screen === 'home');
+
+  exchangeNav?.classList.toggle('active', screen === 'exchange');
+
   settingsNav?.classList.toggle(
     'active',
     screen === 'settings' || screen === 'profile'
@@ -340,10 +349,22 @@ function showScreen(screen) {
 
 wheelBanner?.addEventListener('click', () => showScreen('wheel'));
 wheelBack?.addEventListener('click', () => showScreen('home'));
+
 homeNav?.addEventListener('click', () => showScreen('home'));
 
+exchangeNav?.addEventListener('click', () => {
+  $('exchangeBalance').textContent =
+    state.balance.toLocaleString('en-US');
+
+  showScreen('exchange');
+});
+
+exchangeBack?.addEventListener('click', () => showScreen('home'));
+
 settingsNav?.addEventListener('click', () => showScreen('settings'));
+
 settingsBack?.addEventListener('click', () => showScreen('home'));
+
 profileOpen?.addEventListener('click', () => {
   renderProfile();
   showScreen('profile');
@@ -352,6 +373,7 @@ profileOpen?.addEventListener('click', () => {
 profileBack?.addEventListener('click', () => {
   showScreen('settings');
 });
+
 // LANGUAGE
 
 const langRu = $('langRu');
