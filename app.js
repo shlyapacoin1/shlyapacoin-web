@@ -519,6 +519,7 @@ function showScreen(screen) {
 
 
 
+
 // SCREEN NAVIGATION
 
 wheelBanner?.addEventListener('click', () => showScreen('wheel'));
@@ -544,10 +545,6 @@ exchangeNav?.addEventListener('click', () => {
   showScreen('exchange');
 });
 
-
-exchangeNav?.addEventListener('click', () => {
-  $('exchangeBalance').textContent =
-    state.balance.toLocaleString('en-US');
 // VALOR CHART
 
 const valorData = {
