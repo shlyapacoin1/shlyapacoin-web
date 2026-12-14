@@ -155,6 +155,7 @@ function updateActivePlayerDisplay() {
       activePlayerCount + ' / 100';
 
     activePlayerButton.disabled = true;
+    activePlayerButton.classList.add('claimed');
   }
 }
 
