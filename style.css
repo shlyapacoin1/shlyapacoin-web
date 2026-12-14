@@ -2127,3 +2127,79 @@ nav small {
 .valor-event-data.positive strong {
   color: #c9a75e;
 }
+
+/* VALOR LISTING COUNTDOWN */
+
+.valor-countdown {
+  margin-top: 18px;
+  padding: 20px 16px;
+  background: linear-gradient(145deg, #171611, #0d0d0c);
+  border: 1px solid rgba(217, 180, 94, 0.28);
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.valor-countdown-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.valor-countdown-heading small {
+  color: #a58b55;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.valor-countdown-heading span {
+  color: #d9b45e;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.valor-countdown h3 {
+  margin: 0 0 7px;
+  color: #e5c77f;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.valor-countdown > p {
+  margin: 0 0 20px;
+  color: #77736a;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 3px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(217, 180, 94, 0.12);
+  border-radius: 10px;
+}
+
+.countdown-item strong {
+  color: #d9b45e;
+  font-size: 25px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-item span {
+  margin-top: 5px;
+  color: #77736a;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
