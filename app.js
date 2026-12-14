@@ -1176,6 +1176,39 @@ setInterval(render, 1000);
 
 loadPlayer();
 
+// VALOR LISTING COUNTDOWN
+
+function updateListingCountdown() {
+  const targetDate = new Date('2027-11-27T00:00:00+03:00').getTime();
+  const now = Date.now();
+
+  let remaining = Math.max(0, targetDate - now);
+
+  const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
+  remaining %= 1000 * 60 * 60 * 24;
+
+  const hours = Math.floor(remaining / (1000 * 60 * 60));
+  remaining %= 1000 * 60 * 60;
+
+  const minutes = Math.floor(remaining / (1000 * 60));
+  const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+
+  const daysElement = $('countDays');
+  const hoursElement = $('countHours');
+  const minutesElement = $('countMinutes');
+  const secondsElement = $('countSeconds');
+
+  if (!daysElement || !hoursElement || !minutesElement || !secondsElement) return;
+
+  daysElement.textContent = String(days).padStart(3, '0');
+  hoursElement.textContent = String(hours).padStart(2, '0');
+  minutesElement.textContent = String(minutes).padStart(2, '0');
+  secondsElement.textContent = String(seconds).padStart(2, '0');
+}
+
+updateListingCountdown();
+setInterval(updateListingCountdown, 1000);
+
 
 
 
