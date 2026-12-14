@@ -1137,7 +1137,7 @@ function applyLanguage() {
   t.home,
   t.tasks,
   t.exchange,
-  t.rewards,
+  'CLUB',
   'VALOR'
 ];
 
