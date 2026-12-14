@@ -771,7 +771,13 @@ if (storeScreen) {
     screen === 'settings' || screen === 'profile'
   );
 }
+privateEventsButton?.addEventListener('click', () => {
+  showScreen('store');
+});
 
+storeBack?.addEventListener('click', () => {
+  showScreen('club');
+});
 
 
 
