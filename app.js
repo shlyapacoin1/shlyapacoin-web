@@ -525,7 +525,9 @@ function showScreen(screen) {
   if (leaderboardScreen) {
     leaderboardScreen.hidden = screen !== 'leaderboard';
   }
-
+if (leaderboardScreen) {
+  leaderboardScreen.hidden = screen !== 'leaderboard';
+}
   homeNav?.classList.toggle('active', screen === 'home');
   tasksNav?.classList.toggle('active', screen === 'tasks');
   valorNav?.classList.toggle('active', screen === 'valor');
