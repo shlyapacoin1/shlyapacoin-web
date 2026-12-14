@@ -1174,9 +1174,6 @@ showScreen('home');
 
 setInterval(render, 1000);
 
-loadPlayer();
-
-
 // VALOR LISTING COUNTDOWN
 
 (function () {
@@ -1216,6 +1213,10 @@ loadPlayer();
     if (!document.hidden) updateListingCountdown();
   });
 })();
+
+loadPlayer();
+
+
 
 
 
