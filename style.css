@@ -592,40 +592,35 @@ nav .active {
   position: absolute;
   left: 50%;
   top: 50%;
-  color: #fff0c8;
-  font-size: 15px;
-  font-weight: bold;
+  width: 0;
+  height: 0;
   transform-origin: 0 0;
+  color: #fff0c8;
+  font-size: 13px;
+  font-weight: bold;
 }
 
-.wheel-sectors span:nth-child(1) { transform: rotate(0deg) translate(75px); }
-.wheel-sectors span:nth-child(2) { transform: rotate(36deg) translate(75px); }
-.wheel-sectors span:nth-child(3) { transform: rotate(72deg) translate(75px); }
-.wheel-sectors span:nth-child(4) { transform: rotate(108deg) translate(75px); }
-.wheel-sectors span:nth-child(5) { transform: rotate(144deg) translate(75px); }
-.wheel-sectors span:nth-child(6) { transform: rotate(180deg) translate(75px); }
-.wheel-sectors span:nth-child(7) { transform: rotate(216deg) translate(75px); }
-.wheel-sectors span:nth-child(8) { transform: rotate(252deg) translate(75px); }
-.wheel-sectors span:nth-child(9) { transform: rotate(288deg) translate(75px); }
-.wheel-sectors span:nth-child(10) { transform: rotate(324deg) translate(75px); }
-
-.wheel-circle .wheel-center {
+.wheel-sectors span b {
   position: absolute;
-  z-index: 2;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  display: block;
   width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #100d08;
-  border: 2px solid #e1bc6c;
-  color: #e9c879;
-  font-size: 35px;
+  text-align: center;
+  left: -32px;
+  top: -75px;
+  transform: rotate(0deg);
+  text-shadow: 0 1px 4px #000;
 }
+
+.wheel-sectors span:nth-child(1) { transform: rotate(0deg); }
+.wheel-sectors span:nth-child(2) { transform: rotate(36deg); }
+.wheel-sectors span:nth-child(3) { transform: rotate(72deg); }
+.wheel-sectors span:nth-child(4) { transform: rotate(108deg); }
+.wheel-sectors span:nth-child(5) { transform: rotate(144deg); }
+.wheel-sectors span:nth-child(6) { transform: rotate(180deg); }
+.wheel-sectors span:nth-child(7) { transform: rotate(216deg); }
+.wheel-sectors span:nth-child(8) { transform: rotate(252deg); }
+.wheel-sectors span:nth-child(9) { transform: rotate(288deg); }
+.wheel-sectors span:nth-child(10) { transform: rotate(324deg); }
 
 .wheel-pointer {
   position: absolute;
