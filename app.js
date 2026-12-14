@@ -104,6 +104,82 @@ dailyLoginButton?.addEventListener('click', () => {
 
 updateDailyLogin();
 setInterval(updateDailyLogin, 1000);
+// =========================
+// ACTIVE PLAYER — DEMO
+// =========================
+
+const activePlayerButton = $('activePlayerClaim');
+
+let activePlayerCount =
+  Number(localStorage.getItem('shlyapa_active_count')) || 0;
+
+let activePlayerNextClaimAt =
+  Number(localStorage.getItem('shlyapa_active_next')) || 0;
+
+function updateActivePlayerDisplay() {
+  if (!activePlayerButton) return;
+
+  if (activePlayerNextClaimAt > 0 &&
+      Date.now() >= activePlayerNextClaimAt) {
+    activePlayerNextClaimAt = 0;
+    activePlayerCount = 0;
+
+    localStorage.setItem('shlyapa_active_count', '0');
+    localStorage.removeItem('shlyapa_active_next');
+  }
+
+  if (activePlayerNextClaimAt > Date.now()) {
+    const remaining = activePlayerNextClaimAt - Date.now();
+    const totalSeconds = Math.ceil(remaining / 1000);
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    const format = n => String(n).padStart(2, '0');
+
+    activePlayerButton.textContent =
+      format(hours) + ':' +
+      format(minutes) + ':' +
+      format(seconds);
+
+    activePlayerButton.disabled = true;
+    return;
+  }
+
+  if (activePlayerCount >= 100) {
+    activePlayerButton.textContent = 'ПОЛУЧИТЬ';
+    activePlayerButton.disabled = false;
+  } else {
+    activePlayerButton.textContent =
+      activePlayerCount + ' / 100';
+
+    activePlayerButton.disabled = true;
+  }
+}
+
+activePlayerButton?.addEventListener('click', () => {
+  if (activePlayerCount < 100) return;
+  if (Date.now() < activePlayerNextClaimAt) return;
+
+  state.balance += 1000;
+
+  activePlayerNextClaimAt =
+    Date.now() + 24 * 60 * 60 * 1000;
+
+  localStorage.setItem(
+    'shlyapa_active_next',
+    String(activePlayerNextClaimAt)
+  );
+
+  updateVoucherBalance();
+  updateActivePlayerDisplay();
+
+  alert('Начислено 1 000 CROWNS!');
+});
+
+updateActivePlayerDisplay();
+setInterval(updateActivePlayerDisplay, 1000);
 function updateVoucherDisplay() {
   const progress = (voucherDays / 30) * 100;
 
