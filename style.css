@@ -605,16 +605,16 @@ nav .active {
   text-shadow: 0 1px 4px #000;
 }
 
-.wheel-sectors span:nth-child(1) { transform: rotate(0deg) translateY(-75px); }
-.wheel-sectors span:nth-child(2) { transform: rotate(36deg) translateY(-75px); }
-.wheel-sectors span:nth-child(3) { transform: rotate(72deg) translateY(-75px); }
-.wheel-sectors span:nth-child(4) { transform: rotate(108deg) translateY(-75px); }
-.wheel-sectors span:nth-child(5) { transform: rotate(144deg) translateY(-75px); }
-.wheel-sectors span:nth-child(6) { transform: rotate(180deg) translateY(-75px); }
-.wheel-sectors span:nth-child(7) { transform: rotate(216deg) translateY(-75px); }
-.wheel-sectors span:nth-child(8) { transform: rotate(252deg) translateY(-75px); }
-.wheel-sectors span:nth-child(9) { transform: rotate(288deg) translateY(-75px); }
-.wheel-sectors span:nth-child(10) { transform: rotate(324deg) translateY(-75px); }
+.wheel-sectors span:nth-child(1) { transform: rotate(0deg) translateY(-78px); }
+.wheel-sectors span:nth-child(2) { transform: rotate(36deg) translateY(-78px); }
+.wheel-sectors span:nth-child(3) { transform: rotate(72deg) translateY(-78px); }
+.wheel-sectors span:nth-child(4) { transform: rotate(108deg) translateY(-78px); }
+.wheel-sectors span:nth-child(5) { transform: rotate(144deg) translateY(-78px); }
+.wheel-sectors span:nth-child(6) { transform: rotate(180deg) translateY(-78px); }
+.wheel-sectors span:nth-child(7) { transform: rotate(216deg) translateY(-78px); }
+.wheel-sectors span:nth-child(8) { transform: rotate(252deg) translateY(-78px); }
+.wheel-sectors span:nth-child(9) { transform: rotate(288deg) translateY(-78px); }
+.wheel-sectors span:nth-child(10) { transform: rotate(324deg) translateY(-78px); }
 .wheel-pointer {
   position: absolute;
   z-index: 3;
