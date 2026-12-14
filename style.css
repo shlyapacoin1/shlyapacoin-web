@@ -587,7 +587,66 @@ nav .active {
     #e2bd70 35.5deg 36deg
   );
 }
+/* WHEEL SECTOR LABELS */
 
+.wheel-sectors span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 66px;
+  height: 20px;
+  margin-left: -33px;
+  margin-top: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff0c8;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000;
+  transform-origin: center center;
+}
+
+.wheel-sectors span:nth-child(1) {
+  transform: rotate(0deg) translateY(-82px);
+}
+
+.wheel-sectors span:nth-child(2) {
+  transform: rotate(36deg) translateY(-82px) rotate(-36deg);
+}
+
+.wheel-sectors span:nth-child(3) {
+  transform: rotate(72deg) translateY(-82px) rotate(-72deg);
+}
+
+.wheel-sectors span:nth-child(4) {
+  transform: rotate(108deg) translateY(-82px) rotate(-108deg);
+}
+
+.wheel-sectors span:nth-child(5) {
+  transform: rotate(144deg) translateY(-82px) rotate(-144deg);
+}
+
+.wheel-sectors span:nth-child(6) {
+  transform: rotate(180deg) translateY(-82px) rotate(-180deg);
+}
+
+.wheel-sectors span:nth-child(7) {
+  transform: rotate(216deg) translateY(-82px) rotate(-216deg);
+}
+
+.wheel-sectors span:nth-child(8) {
+  transform: rotate(252deg) translateY(-82px) rotate(-252deg);
+}
+
+.wheel-sectors span:nth-child(9) {
+  transform: rotate(288deg) translateY(-82px) rotate(-288deg);
+}
+
+.wheel-sectors span:nth-child(10) {
+  transform: rotate(324deg) translateY(-82px) rotate(-324deg);
+}
 
 .spin-button {
   width: 190px;
