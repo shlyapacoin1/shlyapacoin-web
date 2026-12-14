@@ -577,6 +577,7 @@ function valorEase(t) {
 
 function valorDraw(points, price) {
   const line = $('valorLine');
+  const tip = $('valorTip');
   const area = $('valorArea');
   const priceElement = $('valorPrice');
   const changeElement = $('valorChange');
