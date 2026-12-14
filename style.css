@@ -2755,3 +2755,22 @@ nav small {
   letter-spacing: 3px;
   text-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
 }
+/* FIXED WHEEL CENTER */
+.wheel-center-fixed {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #100d08;
+  border: 2px solid #e1bc6c;
+  color: #e9c879;
+  font-size: 35px;
+  box-shadow: 0 0 15px rgba(225, 188, 108, 0.3);
+}
