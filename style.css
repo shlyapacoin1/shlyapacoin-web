@@ -2746,3 +2746,23 @@ nav small {
   font-size: 11px;
   margin-bottom: 0;
 }
+.wheel-timer {
+  margin: 14px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #bda66f;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-align: center;
+  transition: opacity 0.3s ease;
+}
+
+.wheel-timer strong {
+  color: #f0d48a;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+}
