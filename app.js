@@ -525,9 +525,7 @@ function showScreen(screen) {
   if (leaderboardScreen) {
     leaderboardScreen.hidden = screen !== 'leaderboard';
   }
-if (leaderboardScreen) {
-  leaderboardScreen.hidden = screen !== 'leaderboard';
-}
+  
 if (clubScreen) {
   clubScreen.hidden = screen !== 'club';
 }
