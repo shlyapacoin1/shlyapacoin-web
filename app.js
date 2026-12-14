@@ -368,6 +368,134 @@ effectStyles.textContent = `
 
 document.head.appendChild(effectStyles);
 
+// =========================
+// CROWN STORE — NFT COLLECTION
+// =========================
+
+const nftProducts = [
+  {
+    id: 'nft-001',
+    name: 'GOLDEN CROWN',
+    rarity: 'LEGENDARY',
+    price: 50000,
+    image: 'assets/nft-crown.png',
+    days: 3
+  },
+  {
+    id: 'nft-002',
+    name: 'ROYAL EMBLEM',
+    rarity: 'EPIC',
+    price: 100000,
+    image: 'assets/nft-emblem.png',
+    days: 5
+  },
+  {
+    id: 'nft-003',
+    name: 'BLACK DIAMOND',
+    rarity: 'RARE',
+    price: 200000,
+    image: 'assets/nft-diamond.png',
+    days: 7
+  },
+  {
+    id: 'nft-004',
+    name: 'GOLDEN TICKET',
+    rarity: 'RARE',
+    price: 300000,
+    image: 'assets/nft-ticket.png',
+    days: 10
+  },
+  {
+    id: 'nft-005',
+    name: 'ROYAL SEAL',
+    rarity: 'COMMON',
+    price: 500000,
+    image: 'assets/nft-seal.png',
+    days: 14
+  }
+];
+
+const nftStorageKey = 'shlyapa_nft_endings';
+
+let nftEndings = JSON.parse(
+  localStorage.getItem(nftStorageKey) || '{}'
+);
+
+nftProducts.forEach(product => {
+  if (!nftEndings[product.id]) {
+    nftEndings[product.id] =
+      Date.now() + product.days * 24 * 60 * 60 * 1000;
+  }
+});
+
+localStorage.setItem(nftStorageKey, JSON.stringify(nftEndings));
+
+function renderNftProducts() {
+  const container = $('nftProducts');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  nftProducts.forEach(product => {
+    const card = document.createElement('div');
+    card.className = 'store-product-card';
+
+    card.innerHTML = `
+      <div class="store-product-image">
+        <img src="${product.image}" alt="${product.name}">
+      </div>
+
+      <div class="store-product-info">
+        <div class="store-product-badge">${product.rarity}</div>
+        <h4>${product.name}</h4>
+        <p>${product.price.toLocaleString('en-US')} CROWNS</p>
+        <div class="store-product-timer"
+          id="timer-${product.id}"></div>
+        <button class="store-product-action" disabled>
+          COMING SOON
+        </button>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+
+  updateNftTimers();
+}
+
+function updateNftTimers() {
+  nftProducts.forEach(product => {
+    const timer = $('timer-' + product.id);
+    if (!timer) return;
+
+    const remaining = Math.max(
+      0,
+      nftEndings[product.id] - Date.now()
+    );
+
+    if (remaining <= 0) {
+      timer.textContent = 'DROP ENDED';
+      return;
+    }
+
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+
+    const format = n => String(n).padStart(2, '0');
+
+    timer.textContent =
+      'ENDS IN ' + days + 'D ' +
+      format(hours) + ':' +
+      format(minutes) + ':' +
+      format(seconds);
+  });
+}
+
+renderNftProducts();
+setInterval(updateNftTimers, 1000);
+
 function getEnergy() {
   const elapsed = Math.max(0, Date.now() - state.updatedAt);
   const regenerated = Math.floor(elapsed / 60000);
