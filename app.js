@@ -565,6 +565,8 @@ const profileOpen = $('profileOpen');
 const profileBack = $('profileBack');
 const wheelBanner = $('wheelBanner');
 const wheelBack = $('wheelBack');
+spinButton?.addEventListener('click', spinWheel);
+const spinButton = $('spinButton');
 const settingsBack = $('settingsBack');
 const exchangeBack = $('exchangeBack');
 
