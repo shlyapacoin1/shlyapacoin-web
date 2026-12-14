@@ -2513,4 +2513,24 @@ nav small {
 .leaderboard-row.my-row > strong {
   color: #f0d28b;
 }
+.leaderboard-my-identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
 
+.leaderboard-my-identity b {
+  color: #e5dfd0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.leaderboard-my-identity span {
+  flex: none;
+  color: #d9b45e;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
