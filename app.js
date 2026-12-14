@@ -1184,21 +1184,23 @@ function updateListingCountdown() {
 
   let remaining = Math.max(0, targetDate - now);
 
-  const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
-  remaining %= 1000 * 60 * 60 * 24;
+  const days = Math.floor(remaining / 86400000);
+  remaining %= 86400000;
 
-  const hours = Math.floor(remaining / (1000 * 60 * 60));
-  remaining %= 1000 * 60 * 60;
+  const hours = Math.floor(remaining / 3600000);
+  remaining %= 3600000;
 
-  const minutes = Math.floor(remaining / (1000 * 60));
-  const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+  const minutes = Math.floor(remaining / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
 
-  const daysElement = $('countDays');
-  const hoursElement = $('countHours');
-  const minutesElement = $('countMinutes');
-  const secondsElement = $('countSeconds');
+  const daysElement = document.getElementById('countDays');
+  const hoursElement = document.getElementById('countHours');
+  const minutesElement = document.getElementById('countMinutes');
+  const secondsElement = document.getElementById('countSeconds');
 
-  if (!daysElement || !hoursElement || !minutesElement || !secondsElement) return;
+  if (!daysElement || !hoursElement || !minutesElement || !secondsElement) {
+    return;
+  }
 
   daysElement.textContent = String(days).padStart(3, '0');
   hoursElement.textContent = String(hours).padStart(2, '0');
@@ -1206,8 +1208,17 @@ function updateListingCountdown() {
   secondsElement.textContent = String(seconds).padStart(2, '0');
 }
 
-updateListingCountdown();
-setInterval(updateListingCountdown, 1000);
+function startListingCountdown() {
+  updateListingCountdown();
+  setInterval(updateListingCountdown, 1000);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startListingCountdown);
+} else {
+  startListingCountdown();
+}
+
 
 
 
