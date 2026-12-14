@@ -639,38 +639,6 @@ nav .active {
   );
 }
 
-.wheel-sectors span {
-  position: absolute !important;
-  left: 50% !important;
-  top: 50% !important;
-  width: auto !important;
-  height: auto !important;
-  padding: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #fff0c8 !important;
-  font-size: 15px !important;
-  font-weight: bold;
-  transform-origin: center !important;
-}
-
-.wheel-sectors span:nth-child(1) { transform: translate(-50%,-50%) translateY(-88px); }
-.wheel-sectors span:nth-child(2) { transform: translate(-50%,-50%) rotate(36deg) translateY(-88px) rotate(-36deg); }
-.wheel-sectors span:nth-child(3) { transform: translate(-50%,-50%) rotate(72deg) translateY(-88px) rotate(-72deg); }
-.wheel-sectors span:nth-child(4) { transform: translate(-50%,-50%) rotate(108deg) translateY(-88px) rotate(-108deg); }
-.wheel-sectors span:nth-child(5) { transform: translate(-50%,-50%) rotate(144deg) translateY(-88px) rotate(-144deg); }
-.wheel-sectors span:nth-child(6) { transform: translate(-50%,-50%) rotate(180deg) translateY(-88px) rotate(-180deg); }
-.wheel-sectors span:nth-child(7) { transform: translate(-50%,-50%) rotate(216deg) translateY(-88px) rotate(-216deg); }
-.wheel-sectors span:nth-child(8) { transform: translate(-50%,-50%) rotate(252deg) translateY(-88px) rotate(-252deg); }
-.wheel-sectors span:nth-child(9) { transform: translate(-50%,-50%) rotate(288deg) translateY(-88px) rotate(-288deg); }
-.wheel-sectors span:nth-child(10) { transform: translate(-50%,-50%) rotate(324deg) translateY(-88px) rotate(-324deg); }
-.wheel-sectors span {
-  font-size: 10px !important;
-  white-space: nowrap;
-  letter-spacing: -0.3px;
-}
 /* SETTINGS SCREEN */
 
 .settings-screen {
