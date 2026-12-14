@@ -565,6 +565,7 @@ nav .active {
   border-radius: 50%;
   border: 7px solid #bd9144;
   position: relative;
+  transition: transform 5s cubic-bezier(0.12, 0.75, 0.15, 1);
   overflow: hidden;
   background: repeating-conic-gradient(
     from -18deg,
