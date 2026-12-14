@@ -587,6 +587,7 @@ nav .active {
     #e2bd70 35.5deg 36deg
   );
 }
+
 /* WHEEL SECTOR LABELS */
 
 .wheel-sectors span {
@@ -606,48 +607,48 @@ nav .active {
   white-space: nowrap;
   text-shadow: 0 1px 4px #000;
   transform-origin: center center;
-    transform: rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(1) {
-  transform: rotate(0deg) translateY(-82px);
+  transform: rotate(0deg) translateY(-82px) rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(2) {
-  transform: rotate(36deg) translateY(-82px) rotate(-36deg);
+  transform: rotate(36deg) translateY(-82px) rotate(-36deg) rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(3) {
-  transform: rotate(72deg) translateY(-82px) rotate(-72deg);
+  transform: rotate(72deg) translateY(-82px) rotate(-72deg) rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(4) {
-  transform: rotate(108deg) translateY(-82px) rotate(-108deg);
+  transform: rotate(108deg) translateY(-82px) rotate(-108deg) rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(5) {
-  transform: rotate(144deg) translateY(-82px) rotate(-144deg);
+  transform: rotate(144deg) translateY(-82px) rotate(-144deg) rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(6) {
-  transform: rotate(180deg) translateY(-82px) rotate(-180deg);
+  transform: rotate(180deg) translateY(-82px) rotate(-180deg) rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(7) {
-  transform: rotate(216deg) translateY(-82px) rotate(-216deg);
+  transform: rotate(216deg) translateY(-82px) rotate(-216deg) rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(8) {
-  transform: rotate(252deg) translateY(-82px) rotate(-252deg);
+  transform: rotate(252deg) translateY(-82px) rotate(-252deg) rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(9) {
-  transform: rotate(288deg) translateY(-82px) rotate(-288deg);
+  transform: rotate(288deg) translateY(-82px) rotate(-288deg) rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(10) {
-  transform: rotate(324deg) translateY(-82px) rotate(-324deg);
+  transform: rotate(324deg) translateY(-82px) rotate(-324deg) rotate(var(--counter-rotation, 0deg));
 }
+
 
 .spin-button {
   width: 190px;
