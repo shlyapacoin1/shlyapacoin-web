@@ -486,6 +486,7 @@ const homeNav = $('homeNav');
 const settingsNav = $('settingsNav');
 const exchangeNav = $('exchangeNav');
 const tasksNav = $('tasksNav');
+
 function showScreen(screen) {
   homeScreen.hidden = screen !== 'home';
   wheelScreen.hidden = screen !== 'wheel';
@@ -494,16 +495,23 @@ function showScreen(screen) {
   exchangeScreen.hidden = screen !== 'exchange';
   giftsScreen.hidden = screen !== 'gifts';
   starsScreen.hidden = screen !== 'stars';
- if (valorScreen) {
-  valorScreen.hidden = screen !== 'valor';
-}
+
+  if (valorScreen) {
+    valorScreen.hidden = screen !== 'valor';
+  }
+
   if (tasksScreen) {
     tasksScreen.hidden = screen !== 'tasks';
   }
 
+  if (leaderboardScreen) {
+    leaderboardScreen.hidden = screen !== 'leaderboard';
+  }
+
   homeNav?.classList.toggle('active', screen === 'home');
   tasksNav?.classList.toggle('active', screen === 'tasks');
- valorNav?.classList.toggle('active', screen === 'valor');
+  valorNav?.classList.toggle('active', screen === 'valor');
+
   exchangeNav?.classList.toggle(
     'active',
     screen === 'exchange' ||
@@ -516,6 +524,7 @@ function showScreen(screen) {
     screen === 'settings' || screen === 'profile'
   );
 }
+
 
 
 
