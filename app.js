@@ -916,7 +916,9 @@ settingsBack?.addEventListener('click', () => showScreen('home'));
 leaderboardNav?.addEventListener('click', () => {
   showScreen('leaderboard');
 });
-
+clubNav?.addEventListener('click', () => {
+  showScreen('club');
+});
 leaderboardBack?.addEventListener('click', () => {
   showScreen('home');
 });
