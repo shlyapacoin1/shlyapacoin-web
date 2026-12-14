@@ -574,6 +574,7 @@ function valorEase(t) {
   return t * t * (3 - 2 * t);
 }
 
+
 function valorDraw(points, price) {
   const line = $('valorLine');
   const area = $('valorArea');
@@ -584,24 +585,18 @@ function valorDraw(points, price) {
 
   const width = 320;
   const height = 140;
-
-  const min = 0;
-const max = 100;
-const range = 100;
+  const range = 100;
 
   const coordinates = points.map((value, index) => ({
     x: index * (width / (points.length - 1)),
-    y: 128 - ((value - min) / range) * 116
+    y: 128 - (value / range) * 116
   }));
 
   let path = `M ${coordinates[0].x} ${coordinates[0].y}`;
 
   for (let i = 1; i < coordinates.length; i++) {
-    const previous = coordinates[i - 1];
     const current = coordinates[i];
-    const middle = (previous.x + current.x) / 2;
-
-    path += ` Q ${middle} ${previous.y} ${current.x} ${current.y}`;
+    path += ` L ${current.x} ${current.y}`;
   }
 
   line.setAttribute('d', path);
@@ -621,6 +616,7 @@ const range = 100;
   changeElement.style.color =
     percent < 0 ? '#e06b6b' : '#d9b45e';
 }
+
 
 function valorAnimate(targetPoints, targetPrice, duration = 1400) {
   if (valorAnimationFrame) {
