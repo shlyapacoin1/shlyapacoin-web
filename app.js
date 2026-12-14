@@ -899,7 +899,7 @@ const langRu = $('langRu');
 const langEn = $('langEn');
 
 
-
+const navLabels = document.querySelectorAll('nav button small');
 const translations = {
   ru: {
     join: 'ВСТУПИТЬ В СООБЩЕСТВО ↗',
