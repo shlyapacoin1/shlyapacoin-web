@@ -267,7 +267,14 @@ function render() {
 
 function updatePlayer(player) {
   playerData = player;
+const user = tg?.initDataUnsafe?.user;
+const myName = $('myLeaderboardName');
 
+if (myName) {
+  myName.textContent = user?.username
+    ? '@' + user.username
+    : user?.first_name || 'PLAYER';
+}
   state.balance = Number(player.crowns);
   state.energy = Number(player.energy);
   state.maxEnergy = Number(player.max_energy);
