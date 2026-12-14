@@ -585,9 +585,9 @@ function valorDraw(points, price) {
   const width = 320;
   const height = 140;
 
-  const min = Math.min(...points) - 5;
-  const max = Math.max(...points) + 5;
-  const range = Math.max(max - min, 1);
+  const min = 0;
+const max = 100;
+const range = 100;
 
   const coordinates = points.map((value, index) => ({
     x: index * (width / (points.length - 1)),
