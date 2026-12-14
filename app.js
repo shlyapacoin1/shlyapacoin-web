@@ -498,7 +498,26 @@ let wheelRotation = 0;
 let wheelIsSpinning = false;
 let wheelNextSpin = Number(localStorage.getItem('wheelNextSpin')) || 0;
 let wheelTimerInterval = null;
+function spinWheel() {
+  if (wheelIsSpinning || wheelNextSpin > Date.now()) return;
+  if (!wheelCircle) return;
 
+  wheelIsSpinning = true;
+  spinButton.disabled = true;
+
+  const fullTurns = 6;
+  const randomAngle = Math.floor(Math.random() * 360);
+
+  wheelRotation += fullTurns * 360 + randomAngle;
+
+  wheelCircle.style.transform = `rotate(${wheelRotation}deg)`;
+
+  setTimeout(() => {
+    wheelIsSpinning = false;
+    spinButton.disabled = false;
+    startWheelCooldown();
+  }, 5000);
+}
 function updateWheelTimer() {
   if (!wheelTimer || !wheelCountdown) return;
 
