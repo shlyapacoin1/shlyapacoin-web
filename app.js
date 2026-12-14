@@ -678,34 +678,69 @@ document.querySelectorAll('.valor-period').forEach(button => {
   });
 });
 
-// GENTLE INDEX MOVEMENT
+
+// GENTLE TIP MOVEMENT
 
 setInterval(() => {
   const data = valorData[valorActivePeriod];
-  if (!data) return;
+  if (!data || valorAnimationFrame) return;
 
-  const last = data.points[data.points.length - 1];
+  const lastIndex = valorDisplayPoints.length - 1;
+  const startTip = valorDisplayPoints[lastIndex];
 
-  const movement = (Math.random() - 0.5) * 0.7;
+  const movement = (Math.random() - 0.48) * 5;
 
-  const nextPoint = Math.max(
+  const targetTip = Math.max(
     15,
-    Math.min(85, last + movement)
+    Math.min(85, startTip + movement)
   );
 
-  data.points.push(nextPoint);
-  data.points.shift();
+  const startPrice = valorCurrent;
 
   const priceMovement = (Math.random() - 0.48) * 0.0008;
 
-  const nextPrice = Math.max(
+  const targetPrice = Math.max(
     0.950,
-    Math.min(1.100, valorCurrent * (1 + priceMovement))
+    Math.min(1.100, startPrice * (1 + priceMovement))
   );
 
-  valorAnimate(data.points, nextPrice, 9000);
+  const startTime = performance.now();
+  const duration = 9000;
+
+  function animateTip(now) {
+    const progress = Math.min(
+      (now - startTime) / duration,
+      1
+    );
+
+    const eased = valorEase(progress);
+
+    // Меняем только последнюю точку
+    valorDisplayPoints[lastIndex] =
+      startTip + (targetTip - startTip) * eased;
+
+    const currentPrice =
+      startPrice + (targetPrice - startPrice) * eased;
+
+    valorDraw(valorDisplayPoints, currentPrice);
+
+    if (progress < 1) {
+      valorAnimationFrame = requestAnimationFrame(animateTip);
+    } else {
+      valorDisplayPoints[lastIndex] = targetTip;
+      data.points[lastIndex] = targetTip;
+
+      valorCurrent = targetPrice;
+      valorAnimationFrame = null;
+
+      valorDraw(valorDisplayPoints, valorCurrent);
+    }
+  }
+
+  valorAnimationFrame = requestAnimationFrame(animateTip);
 
 }, 10000);
+
 
 valorDraw(valorDisplayPoints, valorCurrent);
 
