@@ -606,6 +606,7 @@ nav .active {
   white-space: nowrap;
   text-shadow: 0 1px 4px #000;
   transform-origin: center center;
+    transform: rotate(var(--counter-rotation, 0deg));
 }
 
 .wheel-sectors span:nth-child(1) {
