@@ -515,9 +515,12 @@ function spinWheel() {
 
   const labels = document.querySelectorAll('.wheel-sectors span');
 
-  labels.forEach(label => {
-    label.style.transform += ` rotate(${-wheelRotation}deg)`;
-  });
+labels.forEach(label => {
+  label.style.setProperty(
+    '--counter-rotation',
+    `${-wheelRotation}deg`
+  );
+});
 
   setTimeout(() => {
     wheelIsSpinning = false;
