@@ -2773,3 +2773,73 @@ nav small {
   letter-spacing: 1px;
   font-variant-numeric: tabular-nums;
 }
+/* =========================
+   CROWN STORE
+========================= */
+
+.store-screen {
+  padding: 20px 16px 110px;
+  color: #f5e8c5;
+}
+
+.store-screen .settings-heading {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.store-screen .settings-heading h2 {
+  color: #d9b45b;
+  letter-spacing: 3px;
+}
+
+.store-screen .settings-card {
+  background: linear-gradient(145deg, #191713, #0d0c0a);
+  border: 1px solid rgba(205, 166, 83, 0.35);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 28px;
+}
+
+.store-screen .settings-card strong {
+  display: block;
+  color: #e5bd68;
+  font-size: 22px;
+  margin-top: 8px;
+}
+
+.store-section {
+  margin-top: 30px;
+}
+
+.store-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(205, 166, 83, 0.3);
+  padding-bottom: 12px;
+}
+
+.store-section-heading h3 {
+  color: #e5bd68;
+  font-size: 17px;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.store-section-heading span {
+  color: #8d7443;
+  font-size: 13px;
+}
+
+.store-description {
+  color: #999080;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0 18px;
+}
+
+.store-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
