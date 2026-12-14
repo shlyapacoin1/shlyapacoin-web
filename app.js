@@ -601,7 +601,13 @@ function valorDraw(points, price) {
   }
 
   line.setAttribute('d', path);
+const lastPoint = coordinates[coordinates.length - 1];
+const previousPoint = coordinates[coordinates.length - 2];
 
+tip.setAttribute(
+  'd',
+  `M ${previousPoint.x} ${previousPoint.y} L ${lastPoint.x} ${lastPoint.y}`
+);
   area.setAttribute(
     'd',
     `${path} L ${width} ${height} L 0 ${height} Z`
