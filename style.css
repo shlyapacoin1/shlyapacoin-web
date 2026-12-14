@@ -2746,3 +2746,18 @@ nav small {
   font-size: 35px;
   box-shadow: 0 0 15px rgba(225, 188, 108, 0.3);
 }
+/* DAILY LOGIN COUNTDOWN */
+
+#dailyLoginClaim:disabled {
+  opacity: 1;
+  cursor: default;
+  color: #d9b45e;
+  border-color: #70552a;
+  background: rgba(217, 180, 94, 0.08);
+}
+
+#dailyLoginClaim.claimed {
+  color: #d9b45e;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
