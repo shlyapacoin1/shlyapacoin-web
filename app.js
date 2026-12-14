@@ -565,15 +565,10 @@ const profileOpen = $('profileOpen');
 const profileBack = $('profileBack');
 const wheelBanner = $('wheelBanner');
 const wheelBack = $('wheelBack');
-spinButton?.addEventListener('click', spinWheel);
 const spinButton = $('spinButton');
+spinButton?.addEventListener('click', spinWheel);
 const settingsBack = $('settingsBack');
 const exchangeBack = $('exchangeBack');
-
-const homeNav = $('homeNav');
-const settingsNav = $('settingsNav');
-const exchangeNav = $('exchangeNav');
-const tasksNav = $('tasksNav');
 
 function showScreen(screen) {
   homeScreen.hidden = screen !== 'home';
