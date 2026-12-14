@@ -148,6 +148,7 @@ function updateActivePlayerDisplay() {
   }
 
   if (activePlayerCount >= 100) {
+    activePlayerButton.classList.add('claimed');
     activePlayerButton.textContent = 'ПОЛУЧИТЬ';
     activePlayerButton.disabled = false;
   } else {
