@@ -600,7 +600,13 @@ function valorDraw(points, price) {
     path += ` L ${current.x} ${current.y}`;
   }
 
-  line.setAttribute('d', path);
+let historyPath = `M ${coordinates[0].x} ${coordinates[0].y}`;
+
+for (let i = 1; i < coordinates.length - 1; i++) {
+  historyPath += ` L ${coordinates[i].x} ${coordinates[i].y}`;
+}
+
+line.setAttribute('d', historyPath);
 const lastPoint = coordinates[coordinates.length - 1];
 const previousPoint = coordinates[coordinates.length - 2];
 
