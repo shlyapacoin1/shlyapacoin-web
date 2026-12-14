@@ -529,6 +529,7 @@ if (leaderboardScreen) {
   leaderboardScreen.hidden = screen !== 'leaderboard';
 }
   homeNav?.classList.toggle('active', screen === 'home');
+  clubNav?.classList.toggle('active', screen === 'club');
   tasksNav?.classList.toggle('active', screen === 'tasks');
   valorNav?.classList.toggle('active', screen === 'valor');
 
