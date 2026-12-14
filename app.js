@@ -491,6 +491,53 @@ const valorNav = $('valorNav');
 const leaderboardScreen = $('leaderboardScreen');
 const clubScreen = $('clubScreen');
 const clubNav = $('clubNav');
+const wheelTimer = $('wheelTimer');
+const wheelCountdown = $('wheelCountdown');
+
+let wheelNextSpin = Number(localStorage.getItem('wheelNextSpin')) || 0;
+let wheelTimerInterval = null;
+
+function updateWheelTimer() {
+  if (!wheelTimer || !wheelCountdown) return;
+
+  const remaining = Math.max(0, wheelNextSpin - Date.now());
+
+  if (remaining <= 0) {
+    wheelTimer.hidden = true;
+    if (wheelTimerInterval) {
+      clearInterval(wheelTimerInterval);
+      wheelTimerInterval = null;
+    }
+    return;
+  }
+
+  wheelTimer.hidden = false;
+
+  const hours = Math.floor(remaining / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+
+  wheelCountdown.textContent =
+    String(hours).padStart(2, '0') + ':' +
+    String(minutes).padStart(2, '0') + ':' +
+    String(seconds).padStart(2, '0');
+}
+
+function startWheelCooldown() {
+  wheelNextSpin = Date.now() + 24 * 60 * 60 * 1000;
+  localStorage.setItem('wheelNextSpin', String(wheelNextSpin));
+
+  updateWheelTimer();
+
+  if (wheelTimerInterval) clearInterval(wheelTimerInterval);
+  wheelTimerInterval = setInterval(updateWheelTimer, 1000);
+}
+
+updateWheelTimer();
+
+if (wheelNextSpin > Date.now()) {
+  wheelTimerInterval = setInterval(updateWheelTimer, 1000);
+}
 const leaderboardNav = $('leaderboardNav');
 const leaderboardBack = $('leaderboardBack');
 const profileOpen = $('profileOpen');
