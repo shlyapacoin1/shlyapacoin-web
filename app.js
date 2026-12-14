@@ -1176,48 +1176,46 @@ setInterval(render, 1000);
 
 loadPlayer();
 
+
 // VALOR LISTING COUNTDOWN
 
-function updateListingCountdown() {
+(function () {
   const targetDate = new Date('2027-11-27T00:00:00+03:00').getTime();
-  const now = Date.now();
 
-  let remaining = Math.max(0, targetDate - now);
+  function updateListingCountdown() {
+    const daysElement = document.getElementById('countDays');
+    const hoursElement = document.getElementById('countHours');
+    const minutesElement = document.getElementById('countMinutes');
+    const secondsElement = document.getElementById('countSeconds');
 
-  const days = Math.floor(remaining / 86400000);
-  remaining %= 86400000;
+    if (!daysElement || !hoursElement || !minutesElement || !secondsElement) {
+      return;
+    }
 
-  const hours = Math.floor(remaining / 3600000);
-  remaining %= 3600000;
+    let remaining = Math.max(0, targetDate - Date.now());
 
-  const minutes = Math.floor(remaining / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
+    const days = Math.floor(remaining / 86400000);
+    remaining %= 86400000;
 
-  const daysElement = document.getElementById('countDays');
-  const hoursElement = document.getElementById('countHours');
-  const minutesElement = document.getElementById('countMinutes');
-  const secondsElement = document.getElementById('countSeconds');
+    const hours = Math.floor(remaining / 3600000);
+    remaining %= 3600000;
 
-  if (!daysElement || !hoursElement || !minutesElement || !secondsElement) {
-    return;
+    const minutes = Math.floor(remaining / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+
+    daysElement.textContent = String(days).padStart(3, '0');
+    hoursElement.textContent = String(hours).padStart(2, '0');
+    minutesElement.textContent = String(minutes).padStart(2, '0');
+    secondsElement.textContent = String(seconds).padStart(2, '0');
   }
 
-  daysElement.textContent = String(days).padStart(3, '0');
-  hoursElement.textContent = String(hours).padStart(2, '0');
-  minutesElement.textContent = String(minutes).padStart(2, '0');
-  secondsElement.textContent = String(seconds).padStart(2, '0');
-}
-
-function startListingCountdown() {
   updateListingCountdown();
   setInterval(updateListingCountdown, 1000);
-}
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', startListingCountdown);
-} else {
-  startListingCountdown();
-}
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateListingCountdown();
+  });
+})();
 
 
 
