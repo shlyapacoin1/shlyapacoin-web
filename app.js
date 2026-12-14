@@ -1180,7 +1180,6 @@ setInterval(render, 1000);
   const targetDate = new Date('2027-11-27T00:00:00+03:00').getTime();
 
   function updateListingCountdown() {
-  document.querySelector('.valor-countdown > p').textContent = 'FUNCTION RUNNING';
     const daysElement = document.getElementById('countDays');
     const hoursElement = document.getElementById('countHours');
     const minutesElement = document.getElementById('countMinutes');
