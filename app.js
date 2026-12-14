@@ -47,7 +47,63 @@ function updateVoucherBalance() {
   $('starsBalance').textContent = formatted + ' CROWNS';
   $('tasksBalance').textContent = formatted + ' CROWNS';
 }
+// =========================
+// DAILY LOGIN — DEMO
+// =========================
 
+const dailyLoginButton = $('dailyLoginClaim');
+const dailyLoginStorageKey = 'shlyapa_daily_login_next';
+let dailyLoginNextClaimAt =
+  Number(localStorage.getItem(dailyLoginStorageKey)) || 0;
+
+function updateDailyLogin() {
+  if (!dailyLoginButton) return;
+
+  const remaining = dailyLoginNextClaimAt - Date.now();
+
+  if (remaining <= 0) {
+    dailyLoginButton.disabled = false;
+    dailyLoginButton.classList.remove('claimed');
+    dailyLoginButton.textContent = 'ПОЛУЧИТЬ';
+    return;
+  }
+
+  dailyLoginButton.disabled = true;
+  dailyLoginButton.classList.add('claimed');
+
+  const totalSeconds = Math.ceil(remaining / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  const format = n => String(n).padStart(2, '0');
+
+  dailyLoginButton.textContent =
+    format(hours) + ':' +
+    format(minutes) + ':' +
+    format(seconds);
+}
+
+dailyLoginButton?.addEventListener('click', () => {
+  if (Date.now() < dailyLoginNextClaimAt) return;
+
+  state.balance += 500;
+
+  dailyLoginNextClaimAt = Date.now() + 24 * 60 * 60 * 1000;
+
+  localStorage.setItem(
+    dailyLoginStorageKey,
+    String(dailyLoginNextClaimAt)
+  );
+
+  updateVoucherBalance();
+  updateDailyLogin();
+
+  alert('Начислено 500 CROWNS!');
+});
+
+updateDailyLogin();
+setInterval(updateDailyLogin, 1000);
 function updateVoucherDisplay() {
   const progress = (voucherDays / 30) * 100;
 
