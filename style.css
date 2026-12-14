@@ -2843,3 +2843,70 @@ nav small {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
+/* CROWN STORE PRODUCT CARDS */
+
+.store-product-card {
+  background: linear-gradient(145deg, #1b1915, #0d0c0a);
+  border: 1px solid rgba(205, 166, 83, 0.3);
+  border-radius: 15px;
+  overflow: hidden;
+  padding: 10px;
+  min-width: 0;
+}
+
+.store-product-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #11100e;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.store-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.store-product-info {
+  padding-top: 12px;
+}
+
+.store-product-info h4 {
+  color: #e5bd68;
+  font-size: 13px;
+  margin: 0 0 7px;
+}
+
+.store-product-info p {
+  color: #999080;
+  font-size: 11px;
+  margin: 0 0 10px;
+}
+
+.store-product-timer {
+  color: #d9b45b;
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+
+.store-product-action {
+  width: 100%;
+  border: 1px solid #b8944e;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #c49a49, #80602b);
+  color: #120f09;
+  padding: 10px 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.store-product-badge {
+  color: #d9b45b;
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
