@@ -2484,3 +2484,33 @@ nav small {
   font-size: 11px;
 }
 
+/* LEADERBOARD - YOUR ROW */
+
+.leaderboard-row.my-row {
+  background: linear-gradient(
+    90deg,
+    rgba(217, 180, 94, .13),
+    rgba(217, 180, 94, .025)
+  );
+  border: 1px solid rgba(217, 180, 94, .35);
+  border-radius: 9px;
+  padding: 13px 9px;
+  margin-top: 5px;
+}
+
+.leaderboard-row.my-row .leaderboard-rank {
+  color: #f0d28b;
+}
+
+.leaderboard-row.my-row .leaderboard-player b {
+  color: #f0d28b;
+}
+
+.leaderboard-row.my-row .leaderboard-player small {
+  color: #b99a55;
+}
+
+.leaderboard-row.my-row > strong {
+  color: #f0d28b;
+}
+
