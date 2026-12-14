@@ -2534,3 +2534,215 @@ nav small {
   font-size: 9px;
   letter-spacing: 1px;
 }
+/* =========================
+   THE CROWN CLUB
+========================= */
+
+.club-screen {
+  padding: 22px 16px 35px;
+  color: #e8dfc9;
+}
+
+.club-heading {
+  text-align: center;
+  margin: 15px 0 25px;
+}
+
+.club-heading small {
+  color: #a58b55;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.club-heading h2 {
+  color: #e5c77f;
+  font-size: 24px;
+  letter-spacing: 2px;
+  margin: 10px 0 7px;
+}
+
+.club-heading p {
+  color: #77736a;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* MEMBERSHIP CARD */
+
+.club-membership {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  min-height: 205px;
+  border-radius: 16px;
+  border: 1px solid rgba(217,180,94,.5);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(183,143,61,.2), transparent 55%),
+    linear-gradient(145deg,#292217,#100f0c 65%,#211b10);
+  box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  text-align: center;
+}
+
+.club-card-top,
+.club-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #b99a55;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.club-card-top span:last-child {
+  font-size: 20px;
+}
+
+.club-emblem {
+  margin-top: 20px;
+  color: #e5c77f;
+  font-size: 55px;
+  text-shadow: 0 0 25px rgba(217,180,94,.35);
+}
+
+.club-membership h3 {
+  color: #f0d28b;
+  font-size: 17px;
+  letter-spacing: 4px;
+  margin: 5px 0;
+}
+
+.club-membership > p {
+  color: #8f8060;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+
+.club-card-bottom {
+  border-top: 1px solid rgba(217,180,94,.2);
+  padding-top: 12px;
+}
+
+/* CLUB SECTIONS */
+
+.club-section {
+  margin-top: 27px;
+}
+
+.club-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 13px;
+}
+
+.club-section-heading h3 {
+  color: #e5c77f;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  margin: 0;
+}
+
+.club-section-heading span {
+  color: #75633f;
+  font-size: 10px;
+}
+
+/* FEATURE CARD */
+
+.club-feature-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px;
+  background: linear-gradient(145deg,#17150f,#0e0e0c);
+  border: 1px solid rgba(217,180,94,.22);
+  border-radius: 12px;
+}
+
+.club-feature-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(217,180,94,.1);
+  color: #e5c77f;
+  font-size: 25px;
+}
+
+.club-feature-card b,
+.club-benefit b {
+  color: #e5dfd0;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.club-feature-card p,
+.club-benefit p {
+  color: #817b6e;
+  font-size: 10px;
+  margin: 6px 0;
+}
+
+.club-feature-card div:last-child span {
+  color: #b99a55;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+}
+
+/* BENEFITS */
+
+.club-benefit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px;
+  background: #12110e;
+  border-bottom: 1px solid rgba(217,180,94,.1);
+}
+
+.club-benefit > span {
+  color: #d9b45e;
+  font-size: 22px;
+  width: 30px;
+  text-align: center;
+}
+
+.club-benefit:first-of-type {
+  border-radius: 10px 10px 0 0;
+}
+
+.club-benefit:last-of-type {
+  border-radius: 0 0 10px 10px;
+}
+
+/* ANNOUNCEMENTS */
+
+.club-announcement {
+  padding: 18px;
+  border-radius: 12px;
+  background: linear-gradient(145deg,#211b10,#11100d);
+  border: 1px solid rgba(217,180,94,.3);
+}
+
+.club-announcement small {
+  display: block;
+  color: #b99a55;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.club-announcement b {
+  color: #e5c77f;
+  font-size: 13px;
+}
+
+.club-announcement p {
+  color: #918a7c;
+  font-size: 11px;
+  margin-bottom: 0;
+}
