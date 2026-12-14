@@ -1213,7 +1213,7 @@ setInterval(render, 1000);
     if (!document.hidden) updateListingCountdown();
   });
 })();
-
+document.getElementById('countDays').textContent = 'OK';
 loadPlayer();
 
 
