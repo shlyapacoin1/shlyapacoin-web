@@ -1,4 +1,4 @@
-window.APP_JS_TEST = 'JS OK';
+
 const SUPABASE_URL = 'https://djhzcmaeygxbwkdyftxm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_THliToLHdXT1jnRInfaong_FaEBt_N8';
 
