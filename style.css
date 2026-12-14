@@ -592,36 +592,27 @@ nav .active {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 0;
-  height: 0;
-  transform-origin: 0 0;
-  color: #fff0c8;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.wheel-sectors span b {
-  position: absolute;
-  display: block;
   width: 65px;
+  margin-left: -32.5px;
+  margin-top: 0px;
+  color: #fff0c8;
+  font-size: 12px;
+  font-weight: bold;
   text-align: center;
-  left: -32px;
-  top: -75px;
-  transform: rotate(0deg);
+  transform-origin: 32.5px 75px;
   text-shadow: 0 1px 4px #000;
 }
 
-.wheel-sectors span:nth-child(1) { transform: rotate(0deg); }
-.wheel-sectors span:nth-child(2) { transform: rotate(36deg); }
-.wheel-sectors span:nth-child(3) { transform: rotate(72deg); }
-.wheel-sectors span:nth-child(4) { transform: rotate(108deg); }
-.wheel-sectors span:nth-child(5) { transform: rotate(144deg); }
-.wheel-sectors span:nth-child(6) { transform: rotate(180deg); }
-.wheel-sectors span:nth-child(7) { transform: rotate(216deg); }
-.wheel-sectors span:nth-child(8) { transform: rotate(252deg); }
-.wheel-sectors span:nth-child(9) { transform: rotate(288deg); }
-.wheel-sectors span:nth-child(10) { transform: rotate(324deg); }
-
+.wheel-sectors span:nth-child(1) { transform: rotate(0deg) translateY(-75px); }
+.wheel-sectors span:nth-child(2) { transform: rotate(36deg) translateY(-75px); }
+.wheel-sectors span:nth-child(3) { transform: rotate(72deg) translateY(-75px); }
+.wheel-sectors span:nth-child(4) { transform: rotate(108deg) translateY(-75px); }
+.wheel-sectors span:nth-child(5) { transform: rotate(144deg) translateY(-75px); }
+.wheel-sectors span:nth-child(6) { transform: rotate(180deg) translateY(-75px); }
+.wheel-sectors span:nth-child(7) { transform: rotate(216deg) translateY(-75px); }
+.wheel-sectors span:nth-child(8) { transform: rotate(252deg) translateY(-75px); }
+.wheel-sectors span:nth-child(9) { transform: rotate(288deg) translateY(-75px); }
+.wheel-sectors span:nth-child(10) { transform: rotate(324deg) translateY(-75px); }
 .wheel-pointer {
   position: absolute;
   z-index: 3;
