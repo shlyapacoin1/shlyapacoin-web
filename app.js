@@ -276,6 +276,12 @@ function updatePlayer(player) {
 
   render();
   renderProfile();
+  const myCrowns = $('myLeaderboardCrowns');
+
+if (myCrowns) {
+  myCrowns.textContent =
+    Number(state.balance).toLocaleString('ru-RU') + ' CW';
+}
 }
 function renderProfile() {
   const user = tg?.initDataUnsafe?.user;
