@@ -748,6 +748,9 @@ function showScreen(screen) {
 if (clubScreen) {
   clubScreen.hidden = screen !== 'club';
 }
+if (storeScreen) {
+  storeScreen.hidden = screen !== 'store';
+}
   homeNav?.classList.toggle('active', screen === 'home');
   clubNav?.classList.toggle('active', screen === 'club');
   tasksNav?.classList.toggle('active', screen === 'tasks');
