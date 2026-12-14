@@ -513,6 +513,12 @@ function spinWheel() {
 
   wheelCircle.style.transform = `rotate(${wheelRotation}deg)`;
 
+  const labels = document.querySelectorAll('.wheel-sectors span');
+
+  labels.forEach(label => {
+    label.style.transform += ` rotate(${-wheelRotation}deg)`;
+  });
+
   setTimeout(() => {
     wheelIsSpinning = false;
     spinButton.disabled = false;
