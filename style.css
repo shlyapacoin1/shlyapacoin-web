@@ -2755,7 +2755,19 @@ nav small {
   border-color: #70552a;
   background: rgba(217, 180, 94, 0.08);
 }
+#activePlayerClaim:disabled {
+  opacity: 1;
+  cursor: default;
+  color: #d9b45e;
+  border-color: #70552a;
+  background: rgba(217, 180, 94, 0.08);
+}
 
+#activePlayerClaim.claimed {
+  color: #d9b45e;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
 #dailyLoginClaim.claimed {
   color: #d9b45e;
   letter-spacing: 1px;
