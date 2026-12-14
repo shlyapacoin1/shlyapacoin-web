@@ -910,6 +910,20 @@ leaderboardBack?.addEventListener('click', () => {
   showScreen('home');
 });
 
+document.querySelectorAll('.leaderboard-period').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.leaderboard-period').forEach(item => {
+      item.classList.remove('active');
+    });
+
+    button.classList.add('active');
+
+    const period = button.dataset.period;
+
+    console.log('Leaderboard period:', period);
+  });
+});
+
 profileOpen?.addEventListener('click', () => {
   renderProfile();
   showScreen('profile');
