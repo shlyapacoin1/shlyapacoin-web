@@ -896,6 +896,14 @@ settingsNav?.addEventListener('click', () => showScreen('settings'));
 
 settingsBack?.addEventListener('click', () => showScreen('home'));
 
+leaderboardNav?.addEventListener('click', () => {
+  showScreen('leaderboard');
+});
+
+leaderboardBack?.addEventListener('click', () => {
+  showScreen('home');
+});
+
 profileOpen?.addEventListener('click', () => {
   renderProfile();
   showScreen('profile');
