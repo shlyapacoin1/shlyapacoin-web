@@ -493,7 +493,9 @@ const clubScreen = $('clubScreen');
 const clubNav = $('clubNav');
 const wheelTimer = $('wheelTimer');
 const wheelCountdown = $('wheelCountdown');
-
+const wheelCircle = document.querySelector('.wheel-circle');
+let wheelRotation = 0;
+let wheelIsSpinning = false;
 let wheelNextSpin = Number(localStorage.getItem('wheelNextSpin')) || 0;
 let wheelTimerInterval = null;
 
