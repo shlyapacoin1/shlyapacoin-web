@@ -45,6 +45,7 @@ function updateVoucherBalance() {
   $('profileBalance').textContent = formatted;
   $('giftsBalance').textContent = formatted + ' CROWNS';
   $('starsBalance').textContent = formatted + ' CROWNS';
+  $('storeBalance').textContent = formatted + ' CROWNS';
   $('tasksBalance').textContent = formatted + ' CROWNS';
 }
 // =========================
