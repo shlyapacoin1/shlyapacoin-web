@@ -618,26 +618,6 @@ nav .active {
     height: 65px;
   }
 }
-/* FIX — 10 WHEEL SECTORS */
-
-.wheel-circle {
-  background: repeating-conic-gradient(
-    from -18deg,
-    #b88a38 0deg 36deg,
-    #21180d 36deg 72deg
-  ) !important;
-}
-
-.wheel-sectors {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from -18deg,
-    transparent 0deg 35.5deg,
-    #e2bd70 35.5deg 36deg
-  );
-}
 
 /* SETTINGS SCREEN */
 
