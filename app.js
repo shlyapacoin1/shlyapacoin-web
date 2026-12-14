@@ -586,6 +586,16 @@ async function tapHat(event) {
     }
 
     showTapEffect(event);
+    if (activePlayerNextClaimAt <= Date.now()) {
+  activePlayerCount = Math.min(100, activePlayerCount + 1);
+
+  localStorage.setItem(
+    'shlyapa_active_count',
+    String(activePlayerCount)
+  );
+
+  updateActivePlayerDisplay();
+}
 
   } catch (error) {
     console.error('Ошибка нажатия:', error);
