@@ -1440,7 +1440,10 @@ document.querySelectorAll('.game-option').forEach(button => {
 
       packageButton.addEventListener('click', () => {
         selectedGamePackage = { amount, price };
+  document.querySelectorAll('#gamePackages .exchange-option')
+    .forEach(item => item.classList.remove('selected'));
 
+  packageButton.classList.add('selected');
         $('gameOrderSummary').textContent =
           `${amount} ${config.currency} за ${price.toLocaleString('en-US')} CROWNS`;
       });
