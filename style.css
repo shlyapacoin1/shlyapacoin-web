@@ -3281,4 +3281,122 @@ nav small {
   }
 }
 
+/* ABOUT SHLYAPACOIN */
+
+.about-screen {
+  padding: 18px 16px 110px;
+  animation: fadeIn .35s ease;
+}
+
+.about-heading {
+  text-align: center;
+  padding: 35px 10px 30px;
+}
+
+.about-emblem {
+  color: #d9b45e;
+  font-size: 55px;
+  margin-bottom: 12px;
+  text-shadow: 0 0 25px rgba(217,180,94,.25);
+}
+
+.about-heading small {
+  color: #b99a58;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.about-heading h2 {
+  color: #e4c477;
+  font-size: 27px;
+  letter-spacing: 3px;
+  margin: 12px 0 7px;
+}
+
+.about-heading p {
+  color: #777;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.about-card {
+  background: linear-gradient(145deg,#171717,#0d0d0d);
+  border: 1px solid rgba(217,180,94,.17);
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+
+.about-card > small {
+  display: block;
+  color: #b99a58;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+.about-card h3 {
+  color: #e4c477;
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  margin: 0 0 12px;
+}
+
+.about-card p {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.about-value {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.about-value:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.about-value b {
+  color: #dfc078;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.about-value span {
+  color: #999;
+  font-size: 11px;
+  text-align: right;
+}
+
+.about-footer {
+  text-align: center;
+  padding: 25px 10px;
+}
+
+.about-footer > span {
+  color: #d9b45e;
+  font-size: 30px;
+}
+
+.about-footer p {
+  color: #888;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 10px 0 6px;
+}
+
+.about-footer small {
+  color: #b99a58;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+
 
