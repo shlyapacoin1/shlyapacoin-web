@@ -947,7 +947,17 @@ const administrationScreen = $('administrationScreen');
 const supportOpen = $('supportOpen');
 const administrationBack = $('administrationBack');
 const memberCard = $('memberCard');
+const aboutScreen = $('aboutScreen');
 
+$('aboutOpen')?.addEventListener('click', () => {
+  settingsScreen.hidden = true;
+  aboutScreen.hidden = false;
+});
+
+$('aboutBack')?.addEventListener('click', () => {
+  aboutScreen.hidden = true;
+  settingsScreen.hidden = false;
+});
 memberCard?.addEventListener('click', (event) => {
   if (event.target.closest('#buyMemberCard')) return;
 
