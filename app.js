@@ -1366,6 +1366,11 @@ exchangeGames?.addEventListener('click', () => {
 gamesBack?.addEventListener('click', () => {
   showScreen('exchange');
 });
+const gamesRequestBack = $('gamesRequestBack');
+
+gamesRequestBack?.addEventListener('click', () => {
+  showScreen('games');
+});
 let selectedGame = '';
 let selectedGamePackage = null;
 
