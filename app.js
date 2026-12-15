@@ -627,13 +627,17 @@ container.appendChild(defaultCard);
 
 $('hatSkinProducts')?.addEventListener('click', event => {
   const button = event.target.closest('[data-skin-id]');
-  if (!button) return;
+  if (button.dataset.skinId === 'default') {
+  equippedHatSkin = '';
+  localStorage.removeItem('shlyapa_equipped_skin');
+  applyEquippedHatSkin();
+  renderHatSkins();
+  return;
+}
 
-  const skin = hatSkins.find(
-    item => item.id === button.dataset.skinId
-  );
+const skin = hatSkins.find(item => item.id === button.dataset.skinId);
+if (!skin) return;
 
-  if (!skin) return;
 
   const owned = ownedHatSkins.includes(skin.id);
 
