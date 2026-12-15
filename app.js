@@ -1366,10 +1366,61 @@ exchangeGames?.addEventListener('click', () => {
 gamesBack?.addEventListener('click', () => {
   showScreen('exchange');
 });
+let selectedGame = '';
+let selectedGamePackage = null;
+
+const gameConfigs = {
+  roblox: {
+    title: 'ROBLOX',
+    currency: 'ROBUX'
+  },
+  freefire: {
+    title: 'FREE FIRE',
+    currency: 'DIAMONDS'
+  },
+  standoff: {
+    title: 'STANDOFF 2',
+    currency: 'GOLD'
+  }
+};
+
 document.querySelectorAll('.game-option').forEach(button => {
   button.addEventListener('click', () => {
-    const game = button.dataset.game;
-    alert('Выбрана игра: ' + game.toUpperCase());
+    selectedGame = button.dataset.game;
+
+    const config = gameConfigs[selectedGame];
+    if (!config) return;
+
+    selectedGamePackage = null;
+
+    $('gamesRequestTitle').textContent = config.title;
+    $('gamesRequestBalance').textContent =
+      state.balance.toLocaleString('en-US') + ' CROWNS';
+
+    $('gamePlayerId').value = '';
+    $('gameOrderSummary').textContent = 'Выбери пакет';
+
+    $('gamePackages').innerHTML = '';
+
+    [100, 200, 500, 1000].forEach(amount => {
+      const price = amount * 1000;
+
+      const packageButton = document.createElement('button');
+      packageButton.className = 'exchange-option';
+      packageButton.textContent =
+        `${amount} ${config.currency} — ${price.toLocaleString('en-US')} CROWNS`;
+
+      packageButton.addEventListener('click', () => {
+        selectedGamePackage = { amount, price };
+
+        $('gameOrderSummary').textContent =
+          `${amount} ${config.currency} за ${price.toLocaleString('en-US')} CROWNS`;
+      });
+
+      $('gamePackages').appendChild(packageButton);
+    });
+
+    showScreen('gamesRequest');
   });
 });
 starsBack?.addEventListener('click', () => showScreen('exchange'));
