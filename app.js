@@ -1084,7 +1084,12 @@ if (storeScreen) {
 privateEventsButton?.addEventListener('click', () => {
   showScreen('store');
 });
+const clubChallengesButton = document.getElementById('clubChallengesButton');
+const clubChallengesScreen = document.getElementById('clubChallengesScreen');
 
+clubChallengesButton?.addEventListener('click', () => {
+  showScreen('clubChallenges');
+});
 storeBack?.addEventListener('click', () => {
   showScreen('club');
 });
