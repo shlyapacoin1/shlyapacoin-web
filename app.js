@@ -1058,6 +1058,9 @@ function showScreen(screen) {
 if (clubScreen) {
   clubScreen.hidden = screen !== 'club';
 }
+if (clubChallengesScreen) {
+  clubChallengesScreen.hidden = screen !== 'clubChallenges';
+}
 if (storeScreen) {
   storeScreen.hidden = screen !== 'store';
 }
