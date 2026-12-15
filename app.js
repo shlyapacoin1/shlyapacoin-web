@@ -1371,6 +1371,29 @@ const gamesRequestBack = $('gamesRequestBack');
 gamesRequestBack?.addEventListener('click', () => {
   showScreen('games');
 });
+$('gameRequestSubmit')?.addEventListener('click', () => {
+  const playerId = $('gamePlayerId').value.trim();
+
+  if (!selectedGamePackage) {
+    alert('Сначала выбери пакет!');
+    return;
+  }
+
+  if (!playerId) {
+    alert('Введи свой игровой ID!');
+    return;
+  }
+
+  const config = gameConfigs[selectedGame];
+
+  alert(
+    'Заявка подготовлена!\n\n' +
+    'Игра: ' + config.title + '\n' +
+    'Количество: ' + selectedGamePackage.amount + ' ' + config.currency + '\n' +
+    'Стоимость: ' + selectedGamePackage.price.toLocaleString('en-US') + ' CROWNS\n' +
+    'Игровой ID: ' + playerId
+  );
+});
 let selectedGame = '';
 let selectedGamePackage = null;
 
