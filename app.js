@@ -943,6 +943,13 @@ const valorScreen = $('valorScreen');
 const valorNav = $('valorNav');
 const leaderboardScreen = $('leaderboardScreen');
 const clubScreen = $('clubScreen');
+const memberCard = $('memberCard');
+
+memberCard?.addEventListener('click', (event) => {
+  if (event.target.closest('#buyMemberCard')) return;
+
+  memberCard.classList.toggle('flipped');
+});
 const storeScreen = $('storeScreen');
 const privateEventsButton = $('privateEventsButton');
 const storeBack = $('storeBack');
