@@ -1635,7 +1635,13 @@ document.querySelectorAll('.gift-level').forEach(button => {
 exchangeBack?.addEventListener('click', () => showScreen('home'));
 
 settingsNav?.addEventListener('click', () => showScreen('settings'));
+supportOpen?.addEventListener('click', () => {
+  showScreen('administration');
+});
 
+administrationBack?.addEventListener('click', () => {
+  showScreen('settings');
+});
 settingsBack?.addEventListener('click', () => showScreen('home'));
 
 leaderboardNav?.addEventListener('click', () => {
