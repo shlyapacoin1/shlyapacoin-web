@@ -1344,7 +1344,8 @@ const giftsBack = $('giftsBack');
 const exchangeGifts = $('exchangeGifts');
 const starsBack = $('starsBack');
 const exchangeStars = $('exchangeStars');
-
+const exchangeGames = $('exchangeGames');
+const gamesBack = $('gamesBack');
 exchangeStars?.addEventListener('click', () => {
   $('starsBalance').textContent =
     state.balance.toLocaleString('en-US') + ' CROWNS';
