@@ -3470,7 +3470,9 @@ nav small {
   overflow: hidden;
 }
 
-#first10000ProgressFill {
+#first10000ProgressFill,
+#first100000ProgressFill,
+#first500000ProgressFill {
   width: 0%;
   height: 100%;
   background: linear-gradient(90deg, #9d742d, #f0d38a);
