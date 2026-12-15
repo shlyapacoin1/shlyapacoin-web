@@ -1430,6 +1430,7 @@ gamesRequestBack?.addEventListener('click', () => {
   showScreen('games');
 });
 $('gameRequestSubmit')?.addEventListener('click', () => {
+    if (!requireMemberCard()) return;
   const playerId = $('gamePlayerId').value.trim();
 
   if (!selectedGamePackage) {
