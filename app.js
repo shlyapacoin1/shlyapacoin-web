@@ -1578,6 +1578,7 @@ exchangeGifts?.addEventListener('click', () => {
 giftsBack?.addEventListener('click', () => showScreen('exchange'));
 
 document.querySelectorAll('.gift-level').forEach(button => {
+      if (!requireMemberCard()) return;
   button.addEventListener('click', () => {
     const cost = Number(button.dataset.cost);
 
