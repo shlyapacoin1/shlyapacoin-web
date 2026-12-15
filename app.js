@@ -547,6 +547,29 @@ let ownedHatSkins = JSON.parse(
 let equippedHatSkin =
   localStorage.getItem('shlyapa_equipped_skin') || '';
 
+const mainHatImage = document.querySelector('#hat .hat-image');
+const defaultHatImage = mainHatImage?.getAttribute('src');
+
+function applyEquippedHatSkin() {
+  if (!mainHatImage) return;
+
+  const skin = hatSkins.find(
+    item => item.id === equippedHatSkin
+  );
+
+  if (!skin) {
+    mainHatImage.src = defaultHatImage;
+    return;
+  }
+
+  mainHatImage.onerror = () => {
+    mainHatImage.onerror = null;
+    mainHatImage.src = defaultHatImage;
+  };
+
+  mainHatImage.src = skin.image;
+}
+
 function renderHatSkins() {
   const container = $('hatSkinProducts');
   if (!container) return;
