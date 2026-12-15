@@ -648,7 +648,7 @@ $('hatSkinProducts')?.addEventListener('click', event => {
 });
 
 renderHatSkins();
-
+applyEquippedHatSkin();
 function getEnergy() {
   const elapsed = Math.max(0, Date.now() - state.updatedAt);
   const regenerated = Math.floor(elapsed / 60000);
