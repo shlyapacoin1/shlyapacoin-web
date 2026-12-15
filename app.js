@@ -61,6 +61,94 @@ $('first10000Claim')?.addEventListener('click', () => {
   render();
   renderFirst10000();
 });
+// FIRST 100,000 CROWNS
+
+const goal100000 = 100000;
+const reward100000 = 10000;
+
+let goal100000Claimed =
+  localStorage.getItem('first100000Claimed') === 'true';
+
+function renderFirst100000() {
+  const button = $('first100000Claim');
+  const fill = $('first100000ProgressFill');
+  const text = $('first100000ProgressText');
+
+  if (!button || !fill || !text) return;
+
+  const progress = Math.min(state.balance, goal100000);
+
+  fill.style.width = (progress / goal100000 * 100) + '%';
+  text.textContent =
+    `${progress.toLocaleString('ru-RU')} / 100 000 CROWNS`;
+
+  if (goal100000Claimed) {
+    button.disabled = true;
+    button.textContent = 'ПОЛУЧЕНО';
+  } else if (progress >= goal100000) {
+    button.disabled = false;
+    button.textContent = 'ПОЛУЧИТЬ +10 000';
+  } else {
+    button.disabled = true;
+    button.textContent = `${progress.toLocaleString('ru-RU')} / 100 000`;
+  }
+}
+
+$('first100000Claim')?.addEventListener('click', () => {
+  if (goal100000Claimed || state.balance < goal100000) return;
+
+  goal100000Claimed = true;
+  localStorage.setItem('first100000Claimed', 'true');
+
+  state.balance += reward100000;
+
+  render();
+});
+
+
+// FIRST 500,000 CROWNS
+
+const goal500000 = 500000;
+const reward500000 = 50000;
+
+let goal500000Claimed =
+  localStorage.getItem('first500000Claimed') === 'true';
+
+function renderFirst500000() {
+  const button = $('first500000Claim');
+  const fill = $('first500000ProgressFill');
+  const text = $('first500000ProgressText');
+
+  if (!button || !fill || !text) return;
+
+  const progress = Math.min(state.balance, goal500000);
+
+  fill.style.width = (progress / goal500000 * 100) + '%';
+  text.textContent =
+    `${progress.toLocaleString('ru-RU')} / 500 000 CROWNS`;
+
+  if (goal500000Claimed) {
+    button.disabled = true;
+    button.textContent = 'ПОЛУЧЕНО';
+  } else if (progress >= goal500000) {
+    button.disabled = false;
+    button.textContent = 'ПОЛУЧИТЬ +50 000';
+  } else {
+    button.disabled = true;
+    button.textContent = `${progress.toLocaleString('ru-RU')} / 500 000`;
+  }
+}
+
+$('first500000Claim')?.addEventListener('click', () => {
+  if (goal500000Claimed || state.balance < goal500000) return;
+
+  goal500000Claimed = true;
+  localStorage.setItem('first500000Claimed', 'true');
+
+  state.balance += reward500000;
+
+  render();
+});
 $('addTestCrowns')?.addEventListener('click', () => {
   state.balance += 1000000;
 
