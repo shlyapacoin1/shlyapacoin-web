@@ -2615,10 +2615,15 @@ nav small {
   display: flex;
   align-items: center;
   gap: 15px;
+  width: 100%;
+  min-height: 100px;
+  box-sizing: border-box;
   padding: 17px;
   background: linear-gradient(145deg,#17150f,#0e0e0c);
   border: 1px solid rgba(217,180,94,.22);
   border-radius: 12px;
+  text-align: left;
+  color: #e5dfd0;
 }
 
 .club-feature-icon {
