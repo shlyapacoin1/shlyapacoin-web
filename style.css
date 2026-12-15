@@ -3066,3 +3066,34 @@ nav small {
   transform: translateY(-2px);
 }
 
+/* GAME PACKAGES ANIMATION */
+
+.games-request-screen #gamePackages .exchange-option {
+  transition: all 0.2s ease;
+  animation: gamePackageAppear 0.35s ease both;
+}
+
+.games-request-screen #gamePackages .exchange-option:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.games-request-screen #gamePackages .exchange-option:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.games-request-screen #gamePackages .exchange-option:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+@keyframes gamePackageAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
