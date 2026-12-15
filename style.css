@@ -3427,6 +3427,75 @@ nav small {
   font-size: 13px;
   letter-spacing: 2px;
 }
+/* FIRST 10,000 — TASK CARD */
 
+.first-10000-card {
+  align-items: center;
+}
+
+.first-10000-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.first-10000-info b {
+  display: block;
+  color: #f2e7ca;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.first-10000-info p {
+  color: #999;
+  font-size: 11px;
+  line-height: 1.4;
+  margin: 0 0 9px;
+}
+
+.first-10000-info strong {
+  color: #dfb957;
+  font-size: 12px;
+}
+
+.first-10000-progress {
+  width: 100%;
+  margin-top: 13px;
+}
+
+.first-10000-progress-track {
+  width: 100%;
+  height: 5px;
+  background: #29251b;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#first10000ProgressFill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #9d742d, #f0d38a);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.first-10000-progress small {
+  display: block;
+  margin-top: 7px;
+  color: #a58a52;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+#first10000Claim {
+  flex-shrink: 0;
+  min-width: 108px;
+  max-width: 120px;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+#first10000Claim:disabled {
+  opacity: 1;
+}
 
 
