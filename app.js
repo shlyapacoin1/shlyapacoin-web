@@ -943,6 +943,9 @@ const valorScreen = $('valorScreen');
 const valorNav = $('valorNav');
 const leaderboardScreen = $('leaderboardScreen');
 const clubScreen = $('clubScreen');
+const administrationScreen = $('administrationScreen');
+const supportOpen = $('supportOpen');
+const administrationBack = $('administrationBack');
 const memberCard = $('memberCard');
 
 memberCard?.addEventListener('click', (event) => {
