@@ -1126,6 +1126,9 @@ function showScreen(screen) {
 if (clubScreen) {
   clubScreen.hidden = screen !== 'club';
 }
+if (administrationScreen) {
+  administrationScreen.hidden = screen !== 'administration';
+}
 if (clubChallengesScreen) {
   clubChallengesScreen.hidden = screen !== 'clubChallenges';
 }
