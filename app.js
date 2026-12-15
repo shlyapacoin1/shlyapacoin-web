@@ -950,6 +950,50 @@ memberCard?.addEventListener('click', (event) => {
 
   memberCard.classList.toggle('flipped');
 });
+// =========================
+// MEMBER CARD — DEMO PURCHASE
+// =========================
+
+const memberCardPrice = 500000;
+const memberCardStorageKey = 'shlyapa_member_card_active';
+const buyMemberCardButton = $('buyMemberCard');
+
+let memberCardActive =
+  localStorage.getItem(memberCardStorageKey) === 'true';
+
+function updateMemberCardButton() {
+  if (!buyMemberCardButton) return;
+
+  if (memberCardActive) {
+    buyMemberCardButton.textContent = '✓ MEMBERSHIP ACTIVE';
+    buyMemberCardButton.disabled = true;
+  } else {
+    buyMemberCardButton.textContent = 'PURCHASE MEMBERSHIP';
+    buyMemberCardButton.disabled = false;
+  }
+}
+
+buyMemberCardButton?.addEventListener('click', () => {
+  if (memberCardActive) return;
+
+  if (state.balance < memberCardPrice) {
+    alert('Недостаточно CROWNS! Нужно 500 000.');
+    return;
+  }
+
+  state.balance -= memberCardPrice;
+  memberCardActive = true;
+
+  localStorage.setItem(memberCardStorageKey, 'true');
+
+  updateVoucherBalance();
+  render();
+  updateMemberCardButton();
+
+  alert('Поздравляем! MEMBER CARD активирована.');
+});
+
+updateMemberCardButton();
 const storeScreen = $('storeScreen');
 const privateEventsButton = $('privateEventsButton');
 const storeBack = $('storeBack');
