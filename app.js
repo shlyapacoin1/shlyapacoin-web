@@ -21,8 +21,8 @@ let state = {
 const firstGoal = 10000;
 const firstReward = 5000;
 
-let firstGoalProgress = 0;
-let firstGoalClaimed = false;
+let firstGoalClaimed =
+  localStorage.getItem('first10000Claimed') === 'true';
 $('addTestCrowns')?.addEventListener('click', () => {
   state.balance += 1000000;
 
