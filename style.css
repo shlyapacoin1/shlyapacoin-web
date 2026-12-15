@@ -3055,3 +3055,14 @@ nav small {
   width: 100%;
   margin-top: 8px;
 }
+
+/* SELECTED GAME PACKAGE */
+
+.games-request-screen #gamePackages .exchange-option.selected {
+  background: linear-gradient(145deg, #30240c, #151009);
+  border: 1px solid #e8c45b;
+  box-shadow: 0 0 14px rgba(232, 196, 91, 0.22);
+  color: #ffe49a;
+  transform: translateY(-2px);
+}
+
