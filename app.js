@@ -638,11 +638,12 @@ $('hatSkinProducts')?.addEventListener('click', event => {
 
   equippedHatSkin = skin.id;
 
-  localStorage.setItem(
+    localStorage.setItem(
     'shlyapa_equipped_skin',
     equippedHatSkin
   );
 
+  applyEquippedHatSkin();
   renderHatSkins();
 });
 
