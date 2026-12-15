@@ -575,7 +575,26 @@ function renderHatSkins() {
   if (!container) return;
 
   container.innerHTML = '';
+const defaultEquipped = equippedHatSkin === '';
 
+const defaultCard = document.createElement('div');
+defaultCard.className = 'store-product-card';
+
+defaultCard.innerHTML = `
+  <div class="store-product-image">
+    <img src="assets/hat-3d.png" alt="CLASSIC BLACK">
+  </div>
+  <div class="store-product-info">
+    <h4>CLASSIC BLACK</h4>
+    <p>FREE · БАЗОВАЯ ШЛЯПА</p>
+    <div class="store-product-badge">OWNED</div>
+    <button class="store-product-action" data-skin-id="default" ${defaultEquipped ? 'disabled' : ''}>
+      ${defaultEquipped ? 'EQUIPPED' : 'USE'}
+    </button>
+  </div>
+`;
+
+container.appendChild(defaultCard);
   hatSkins.forEach(skin => {
     const owned = ownedHatSkins.includes(skin.id);
     const equipped = equippedHatSkin === skin.id;
