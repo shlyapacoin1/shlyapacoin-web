@@ -165,17 +165,27 @@
     </div>
 
     <div class="tasks-section">
-      <h3>SPECIAL TASKS</h3>
+  <h3>SPECIAL TASKS</h3>
 
-      <div class="task-card">
-        <div>
-          <b>Первые 10 000</b>
-          <p>Накопи 10 000 CROWNS</p>
-          <strong>+5 000 CROWNS</strong>
-        </div>
-        <button class="task-action">ЗАКРЫТО</button>
-      </div>
+  <div class="task-card first-10000-card">
+    <div>
+      <b>Первые 10 000</b>
+      <p>Заработай 10 000 CROWNS</p>
+      <strong>+5 000 CROWNS</strong>
     </div>
+
+    <button class="task-action" id="first10000Claim" disabled>
+      0 / 10 000
+    </button>
+
+    <div class="first-10000-progress">
+      <div class="first-10000-progress-track">
+        <div id="first10000ProgressFill"></div>
+      </div>
+      <small id="first10000ProgressText">0 / 10 000 CROWNS</small>
+    </div>
+  </div>
+</div>
     <!-- CROWN VOUCHER -->
     <div class="tasks-section voucher-section">
 
