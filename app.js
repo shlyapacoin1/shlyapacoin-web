@@ -496,6 +496,135 @@ function updateNftTimers() {
 renderNftProducts();
 setInterval(updateNftTimers, 1000);
 
+ // =========================
+ // CROWN STORE — HAT SKINS
+ // =========================
+
+const hatSkins = [
+  {
+    id: 'skin-001',
+    name: 'GOLDEN CLASSIC',
+    price: 100000,
+    image: 'assets/skin-classic.png',
+    days: 7
+  },
+  {
+    id: 'skin-002',
+    name: 'ROYAL BLACK',
+    price: 200000,
+    image: 'assets/skin-black.png',
+    days: 7
+  },
+  {
+    id: 'skin-003',
+    name: 'DIAMOND HAT',
+    price: 300000,
+    image: 'assets/skin-diamond.png',
+    days: 7
+  },
+  {
+    id: 'skin-004',
+    name: 'IMPERIAL GOLD',
+    price: 500000,
+    image: 'assets/skin-imperial.png',
+    days: 7
+  },
+  {
+    id: 'skin-005',
+    name: 'THE CROWN LEGEND',
+    price: 1000000,
+    image: 'assets/skin-legend.png',
+    days: 7
+  }
+];
+
+const hatSkinStorageKey = 'shlyapa_owned_skins';
+
+let ownedHatSkins = JSON.parse(
+  localStorage.getItem(hatSkinStorageKey) || '[]'
+);
+
+let equippedHatSkin =
+  localStorage.getItem('shlyapa_equipped_skin') || '';
+
+function renderHatSkins() {
+  const container = $('hatSkinProducts');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  hatSkins.forEach(skin => {
+    const owned = ownedHatSkins.includes(skin.id);
+    const equipped = equippedHatSkin === skin.id;
+
+    const card = document.createElement('div');
+    card.className = 'store-product-card';
+
+    card.innerHTML = `
+      <div class="store-product-image">
+        <img src="${skin.image}" alt="${skin.name}">
+      </div>
+
+      <div class="store-product-info">
+        <h4>${skin.name}</h4>
+        <p>${skin.price.toLocaleString('en-US')} CROWNS</p>
+
+        <button
+          class="store-product-action"
+          data-skin-id="${skin.id}"
+          ${equipped ? 'disabled' : ''}
+        >
+          ${equipped ? 'EQUIPPED' : owned ? 'EQUIP' : 'BUY'}
+        </button>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+$('hatSkinProducts')?.addEventListener('click', event => {
+  const button = event.target.closest('[data-skin-id]');
+  if (!button) return;
+
+  const skin = hatSkins.find(
+    item => item.id === button.dataset.skinId
+  );
+
+  if (!skin) return;
+
+  const owned = ownedHatSkins.includes(skin.id);
+
+  if (!owned) {
+    if (state.balance < skin.price) {
+      alert('NOT ENOUGH CROWNS');
+      return;
+    }
+
+    state.balance -= skin.price;
+
+    ownedHatSkins.push(skin.id);
+
+    localStorage.setItem(
+      hatSkinStorageKey,
+      JSON.stringify(ownedHatSkins)
+    );
+
+    render();
+  }
+
+  equippedHatSkin = skin.id;
+
+  localStorage.setItem(
+    'shlyapa_equipped_skin',
+    equippedHatSkin
+  );
+
+  renderHatSkins();
+});
+
+renderHatSkins();
+
 function getEnergy() {
   const elapsed = Math.max(0, Date.now() - state.updatedAt);
   const regenerated = Math.floor(elapsed / 60000);
