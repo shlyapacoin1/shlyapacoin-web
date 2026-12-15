@@ -1090,6 +1090,11 @@ const clubChallengesScreen = document.getElementById('clubChallengesScreen');
 clubChallengesButton?.addEventListener('click', () => {
   showScreen('clubChallenges');
 });
+const clubChallengesBack = document.getElementById('clubChallengesBack');
+
+clubChallengesBack?.addEventListener('click', () => {
+  showScreen('club');
+});
 storeBack?.addEventListener('click', () => {
   showScreen('club');
 });
