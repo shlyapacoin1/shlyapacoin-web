@@ -959,14 +959,7 @@ $('aboutBack')?.addEventListener('click', () => {
   settingsScreen.hidden = false;
 });
 $('tasksClubLink')?.addEventListener('click', () => {
-  tasksScreen.hidden = true;
-  clubScreen.hidden = false;
-
-  document.querySelectorAll('nav button').forEach(button => {
-    button.classList.remove('active');
-  });
-
-  $('clubNav')?.classList.add('active');
+  showScreen('club');
 });
 memberCard?.addEventListener('click', (event) => {
   if (event.target.closest('#buyMemberCard')) return;
