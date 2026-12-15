@@ -3496,8 +3496,13 @@ nav small {
   line-height: 1.4;
 }
 
-#first10000Claim:disabled {
+#first10000Claim:disabled,
+#first100000Claim:disabled,
+#first500000Claim:disabled {
   opacity: 1;
+  background: linear-gradient(145deg, #292216, #17130c);
+  color: #c9a653;
+  border: 1px solid #80652f;
 }
 
 
