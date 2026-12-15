@@ -2910,3 +2910,66 @@ nav small {
   letter-spacing: 1px;
   margin-bottom: 6px;
 }
+/* CLUB CHALLENGES */
+
+.club-challenges-screen {
+  padding: 20px 16px 110px;
+  color: #f5e7c2;
+}
+
+.club-challenges-screen .club-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.club-challenges-screen .club-heading small {
+  color: #c9a45c;
+  letter-spacing: 3px;
+  font-size: 10px;
+}
+
+.club-challenges-screen .club-heading h2 {
+  color: #e8c878;
+  font-size: 25px;
+  letter-spacing: 2px;
+  margin: 10px 0;
+}
+
+.club-challenges-screen .club-heading p {
+  color: #92846b;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.club-challenges-section {
+  margin-bottom: 22px;
+  padding: 18px;
+  background: linear-gradient(145deg, #17140f, #090909);
+  border: 1px solid rgba(201, 164, 92, 0.25);
+  border-radius: 16px;
+}
+
+.club-challenges-section h3 {
+  color: #d8b568;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  margin: 0 0 9px;
+}
+
+.club-challenges-section > p {
+  color: #96896f;
+  font-size: 12px;
+  margin: 0 0 16px;
+}
+
+.club-challenges-back {
+  display: block;
+  margin-bottom: 22px;
+  padding: 11px 15px;
+  background: #17130c;
+  border: 1px solid #9c7a3d;
+  border-radius: 9px;
+  color: #dfbd75;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
