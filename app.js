@@ -680,6 +680,8 @@ function getEnergy() {
 }
 
 function render() {
+  $('storeBalance').textContent =
+  state.balance.toLocaleString('en-US') + ' CROWNS';
   $('balance').textContent = state.balance.toLocaleString('en-US');
   $('exchangeBalance').textContent = state.balance.toLocaleString('en-US');
 
