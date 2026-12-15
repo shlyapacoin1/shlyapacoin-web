@@ -16,6 +16,13 @@ let state = {
   maxEnergy: 100,
   updatedAt: Date.now()
 };
+// FIRST 10,000 CROWNS — DEMO
+
+const firstGoal = 10000;
+const firstReward = 5000;
+
+let firstGoalProgress = 0;
+let firstGoalClaimed = false;
 $('addTestCrowns')?.addEventListener('click', () => {
   state.balance += 1000000;
 
