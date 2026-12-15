@@ -1352,7 +1352,16 @@ exchangeStars?.addEventListener('click', () => {
 
   showScreen('stars');
 });
+exchangeGames?.addEventListener('click', () => {
+  $('gamesBalance').textContent =
+    state.balance.toLocaleString('en-US') + ' CROWNS';
 
+  showScreen('games');
+});
+
+gamesBack?.addEventListener('click', () => {
+  showScreen('exchange');
+});
 starsBack?.addEventListener('click', () => showScreen('exchange'));
 const starsAmount = $('starsAmount');
 
