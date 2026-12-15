@@ -3100,7 +3100,7 @@ nav small {
 .member-card-scene {
   width: 100%;
   max-width: 360px;
-  height: 230px;
+  height: 280px;
   margin: 20px auto;
   perspective: 1000px;
   cursor: pointer;
