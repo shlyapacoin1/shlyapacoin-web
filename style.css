@@ -3213,5 +3213,11 @@ nav small {
   line-height: 1.6;
   letter-spacing: 0.2px;
 }
+#exchangeGameRate {
+  color: #d9b45e;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
 
 
