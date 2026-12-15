@@ -23,6 +23,44 @@ const firstReward = 5000;
 
 let firstGoalClaimed =
   localStorage.getItem('first10000Claimed') === 'true';
+  function renderFirst10000() {
+  const button = $('first10000Claim');
+  const fill = $('first10000ProgressFill');
+  const text = $('first10000ProgressText');
+
+  if (!button || !fill || !text) return;
+
+  const progress = Math.min(state.balance, firstGoal);
+  const percent = (progress / firstGoal) * 100;
+
+  fill.style.width = percent + '%';
+  text.textContent =
+    `${progress.toLocaleString('ru-RU')} / 10 000 CROWNS`;
+
+  if (firstGoalClaimed) {
+    button.disabled = true;
+    button.textContent = 'ПОЛУЧЕНО';
+  } else if (progress >= firstGoal) {
+    button.disabled = false;
+    button.textContent = 'ПОЛУЧИТЬ +5 000';
+  } else {
+    button.disabled = true;
+    button.textContent =
+      `${progress.toLocaleString('ru-RU')} / 10 000`;
+  }
+}
+
+$('first10000Claim')?.addEventListener('click', () => {
+  if (firstGoalClaimed || state.balance < firstGoal) return;
+
+  firstGoalClaimed = true;
+  localStorage.setItem('first10000Claimed', 'true');
+
+  state.balance += firstReward;
+
+  render();
+  renderFirst10000();
+});
 $('addTestCrowns')?.addEventListener('click', () => {
   state.balance += 1000000;
 
