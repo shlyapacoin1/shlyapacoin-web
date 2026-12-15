@@ -1523,6 +1523,7 @@ starsAmount?.addEventListener('input', () => {
     cost.toLocaleString('en-US') + ' CROWNS';
 });
 $('starsRequest')?.addEventListener('click', () => {
+    if (!requireMemberCard()) return;
   const amount = Math.floor(Number(starsAmount.value) || 0);
   const cost = amount * 1000;
 
