@@ -1042,7 +1042,9 @@ function showScreen(screen) {
   exchangeScreen.hidden = screen !== 'exchange';
   giftsScreen.hidden = screen !== 'gifts';
   starsScreen.hidden = screen !== 'stars';
-
+  if (gamesScreen) {
+    gamesScreen.hidden = screen !== 'games';
+  }
   if (valorScreen) {
     valorScreen.hidden = screen !== 'valor';
   }
