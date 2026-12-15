@@ -994,6 +994,13 @@ buyMemberCardButton?.addEventListener('click', () => {
 });
 
 updateMemberCardButton();
+function requireMemberCard() {
+  if (memberCardActive) return true;
+
+  alert('Для обмена необходимо приобрести MEMBER CARD за 500 000 CROWNS.');
+  showScreen('club');
+  return false;
+}
 const storeScreen = $('storeScreen');
 const privateEventsButton = $('privateEventsButton');
 const storeBack = $('storeBack');
