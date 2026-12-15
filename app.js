@@ -938,6 +938,7 @@ async function tapHat(event) {
     if (result.player) {
       updatePlayer(result.player);
     }
+    renderFirst10000();
 
     showTapEffect(event);
     if (activePlayerNextClaimAt <= Date.now()) {
