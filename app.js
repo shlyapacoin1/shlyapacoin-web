@@ -60,6 +60,8 @@ $('first10000Claim')?.addEventListener('click', () => {
 
   render();
   renderFirst10000();
+  renderFirst100000();
+renderFirst500000();
 });
 // FIRST 100,000 CROWNS
 
