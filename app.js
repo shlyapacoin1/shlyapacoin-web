@@ -1362,6 +1362,12 @@ exchangeGames?.addEventListener('click', () => {
 gamesBack?.addEventListener('click', () => {
   showScreen('exchange');
 });
+document.querySelectorAll('.game-option').forEach(button => {
+  button.addEventListener('click', () => {
+    const game = button.dataset.game;
+    alert('Выбрана игра: ' + game.toUpperCase());
+  });
+});
 starsBack?.addEventListener('click', () => showScreen('exchange'));
 const starsAmount = $('starsAmount');
 
