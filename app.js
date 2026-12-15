@@ -936,6 +936,7 @@ const profileScreen = $('profileScreen');
 const exchangeScreen = $('exchangeScreen');
 const giftsScreen = $('giftsScreen');
 const starsScreen = $('starsScreen');
+const gamesScreen = $('gamesScreen');
 const tasksScreen = $('tasksScreen');
 const valorScreen = $('valorScreen');
 const valorNav = $('valorNav');
