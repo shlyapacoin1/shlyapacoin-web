@@ -749,6 +749,7 @@ function render() {
   if (bar) {
     bar.style.width = `${state.maxEnergy > 0 ? energy / state.maxEnergy * 100 : 0}%`;
   }
+  renderFirst10000();
 }
 
 function updatePlayer(player) {
