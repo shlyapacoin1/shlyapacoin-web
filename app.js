@@ -511,7 +511,7 @@ const nftProducts = [
     name: 'GOLDEN CROWN',
     rarity: 'LEGENDARY',
     price: 50000,
-    image: 'assets/nft-crown.png',
+    image: 'assets/nft-crown.png.PNG',
     days: 3
   },
   {
@@ -519,7 +519,7 @@ const nftProducts = [
     name: 'ROYAL EMBLEM',
     rarity: 'EPIC',
     price: 100000,
-    image: 'assets/nft-emblem.png',
+    image: 'assets/nft-emblem.png.PNG',
     days: 5
   },
   {
@@ -527,7 +527,7 @@ const nftProducts = [
     name: 'BLACK DIAMOND',
     rarity: 'RARE',
     price: 200000,
-    image: 'assets/nft-diamond.png',
+    image: 'assets/nft-diamond.png.PNG',
     days: 7
   },
   {
@@ -535,7 +535,7 @@ const nftProducts = [
     name: 'GOLDEN TICKET',
     rarity: 'RARE',
     price: 300000,
-    image: 'assets/nft-ticket.png',
+    image: 'assets/nft-ticket.png.PMG',
     days: 10
   },
   {
@@ -543,7 +543,7 @@ const nftProducts = [
     name: 'ROYAL SEAL',
     rarity: 'COMMON',
     price: 500000,
-    image: 'assets/nft-seal.png',
+    image: 'assets/nft-seal.png.PNG',
     days: 14
   }
 ];
