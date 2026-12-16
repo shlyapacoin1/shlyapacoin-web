@@ -4102,5 +4102,263 @@ nav.premium-nav small {
   overflow-wrap: anywhere;
 }
 
+/* SHLYAPACOIN — PREMIUM ADVERTISING CENTER */
+
+#adminAdvertisingScreen {
+  padding-bottom: 120px;
+}
+
+#adminAdvertisingScreen .settings-heading {
+  margin: 22px 0;
+}
+
+#adminAdvertisingScreen .settings-heading h2 {
+  color: #e5c47d;
+  letter-spacing: 4px;
+  font-size: 25px;
+  text-shadow: 0 0 20px rgba(217,180,94,.2);
+}
+
+#adminAdvertisingScreen .settings-heading p {
+  color: #91836a;
+  font-size: 12px;
+}
+
+.ad-dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px;
+  margin-bottom: 17px;
+  border: 1px solid rgba(217,180,94,.25);
+  border-radius: 17px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(217,180,94,.16), transparent 45%),
+    linear-gradient(145deg, #211c13, #0b0b0b);
+}
+
+.ad-dashboard-header span {
+  color: #b69a60;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.ad-dashboard-header h3 {
+  color: #f0d99f;
+  font-size: 21px;
+  margin: 9px 0 5px;
+}
+
+.ad-dashboard-header p {
+  color: #938875;
+  font-size: 11px;
+  margin: 0;
+}
+
+.ad-dashboard-icon {
+  color: #d9b45e;
+  font-size: 38px;
+  text-shadow: 0 0 20px rgba(217,180,94,.4);
+}
+
+.ad-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ad-stat-card {
+  padding: 16px;
+  min-height: 95px;
+  border: 1px solid rgba(217,180,94,.15);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #191713, #0b0b0b);
+}
+
+.ad-stat-card small {
+  display: block;
+  color: #9c895f;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.ad-stat-card b {
+  display: block;
+  color: #e5c47d;
+  font-size: 25px;
+  margin: 9px 0 4px;
+}
+
+.ad-stat-card span {
+  color: #817968;
+  font-size: 10px;
+}
+
+.ad-create-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 55px;
+  margin: 18px 0;
+  border: 1px solid rgba(217,180,94,.5);
+  border-radius: 13px;
+  background: linear-gradient(135deg, #3a2d18, #171109);
+  color: #f0d99f;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.ad-create-button span {
+  font-size: 22px;
+}
+
+.ad-create-card {
+  display: none;
+  padding: 20px !important;
+}
+
+.ad-create-card.ad-form-open {
+  display: block;
+  animation: adCardAppear .3s ease;
+}
+
+@keyframes adCardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ad-section-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 20px;
+}
+
+.ad-section-title > span {
+  color: #d9b45e;
+  font-size: 25px;
+}
+
+.ad-section-title b {
+  display: block;
+  color: #e5c47d;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.ad-section-title small {
+  display: block;
+  margin-top: 5px;
+  color: #8d806b;
+  font-size: 10px;
+}
+
+#adminAdvertisingScreen label {
+  display: block;
+  margin: 16px 0 7px;
+  color: #b6a98f;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+#adminAdvertisingScreen input,
+#adminAdvertisingScreen textarea,
+#adminAdvertisingScreen select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 47px;
+  padding: 13px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(217,180,94,.2);
+  border-radius: 10px;
+  outline: none;
+  background: #090909;
+  color: #e5c47d;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+#adminAdvertisingScreen textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+#adminAdvertisingScreen input:focus,
+#adminAdvertisingScreen textarea:focus,
+#adminAdvertisingScreen select:focus {
+  border-color: #d9b45e;
+  box-shadow: 0 0 13px rgba(217,180,94,.12);
+}
+
+#adminAdvertisingScreen select option {
+  background: #111;
+  color: #e5c47d;
+}
+
+#adminAdvertisingScreen .administration-write {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 18px;
+  border: 1px solid rgba(217,180,94,.45);
+  border-radius: 11px;
+  background: linear-gradient(135deg, #3a2d18, #171109);
+  color: #e5c47d;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.ad-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 30px 2px 15px;
+}
+
+.ad-list-heading h3 {
+  color: #e5c47d;
+  font-size: 15px;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.ad-list-heading p {
+  color: #827864;
+  font-size: 10px;
+  margin: 6px 0 0;
+}
+
+.ad-list-heading > span {
+  color: #d9b45e;
+  font-size: 23px;
+}
+
+#adminAdvertisingScreen #adCampaignList .settings-card {
+  padding: 17px;
+  margin: 12px 0;
+  border: 1px solid rgba(217,180,94,.2);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #191713, #0b0b0b);
+}
+
+#adminAdvertisingScreen #adCampaignList p {
+  color: #a99d88;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+
 
 
