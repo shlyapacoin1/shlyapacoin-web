@@ -1441,6 +1441,21 @@ adminEconomyOpen?.addEventListener('click', () => {
 adminTasksOpen?.addEventListener('click', () => {
   showScreen('adminTasks');
 });
+// ADMIN ADVERTISING NAVIGATION
+
+const adminAdvertisingOpen =
+  document.getElementById('adminAdvertisingOpen');
+
+const adminAdvertisingBack =
+  document.getElementById('adminAdvertisingBack');
+
+adminAdvertisingOpen?.addEventListener('click', () => {
+  showScreen('adminAdvertising');
+});
+
+adminAdvertisingBack?.addEventListener('click', () => {
+  showScreen('adminPanel');
+});
 
 adminPlayersBack?.addEventListener('click', () => {
   showScreen('adminPanel');
