@@ -2763,7 +2763,7 @@ document.addEventListener('click', event => {
       ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 });
-
+alert('REACHED CAMPAIGN RENDER');
 adRenderCampaigns();
 alert('REACHED FORM TOGGLE');
 // ADVERTISING FORM TOGGLE — FINAL
