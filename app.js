@@ -2780,9 +2780,7 @@ function adRenderPartnerMissions() {
     adRenderPartnerMissions();
   });
 
-  media.play().catch(() => {
-    console.log('Mission video autoplay was blocked');
-  });
+  window.adVideoObserver.observe(media);
 } else {
   media.alt = campaign.name;
 }
