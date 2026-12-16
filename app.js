@@ -2324,7 +2324,7 @@ function adSaveCampaigns() {
     JSON.stringify(adCampaigns)
   );
 }
-// ADVERTISING CAMPAIGNS — LOCAL DEMO STORAGE
+// ADVERTISING CAMPAIGNS — STATS
 
 function adUpdateStats() {
   const total = adCampaigns.length;
@@ -2334,7 +2334,7 @@ function adUpdateStats() {
   ).length;
 
   const paused = adCampaigns.filter(
-    item => item.status !== 'active'
+    item => item.status === 'paused'
   ).length;
 
   const impressions = adCampaigns.reduce(
@@ -2342,15 +2342,22 @@ function adUpdateStats() {
     0
   );
 
+  const clicks = adCampaigns.reduce(
+    (sum, item) => sum + Number(item.clicks || 0),
+    0
+  );
+
   const totalElement = document.getElementById('adTotalCampaigns');
   const activeElement = document.getElementById('adActiveCampaigns');
   const pausedElement = document.getElementById('adPausedCampaigns');
   const impressionsElement = document.getElementById('adTotalImpressions');
+  const clicksElement = document.getElementById('adTotalClicks');
 
   if (totalElement) totalElement.textContent = total;
   if (activeElement) activeElement.textContent = active;
   if (pausedElement) pausedElement.textContent = paused;
   if (impressionsElement) impressionsElement.textContent = impressions;
+  if (clicksElement) clicksElement.textContent = clicks;
 }
 // ADVERTISING CAMPAIGNS STORAGE
 
