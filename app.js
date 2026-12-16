@@ -2767,7 +2767,7 @@ document.addEventListener('click', event => {
 
 adRenderCampaigns();
 
- // ADVERTISING FORM TOGGLE
+// ADVERTISING FORM TOGGLE — FIX
 
 document.addEventListener('click', event => {
   const toggle = event.target.closest('#adCreateToggle');
@@ -2777,15 +2777,19 @@ document.addEventListener('click', event => {
   const form = document.getElementById('adCreateCard');
 
   if (!form) {
-    alert('Форма создания кампании не найдена.');
+    alert('CAMPAIGN FORM NOT FOUND');
     return;
   }
 
-  const isOpen = form.classList.toggle('ad-form-open');
+  const isOpen = form.classList.contains('ad-form-open');
 
-  toggle.innerHTML = isOpen
-    ? '<span>−</span> CLOSE CAMPAIGN FORM'
-    : '<span>＋</span> CREATE NEW CAMPAIGN';
+  if (isOpen) {
+    form.classList.remove('ad-form-open');
+    toggle.innerHTML = '<span>＋</span> CREATE NEW CAMPAIGN';
+  } else {
+    form.classList.add('ad-form-open');
+    toggle.innerHTML = '<span>−</span> CLOSE CAMPAIGN FORM';
+  }
 });
 
 loadPlayer();
