@@ -1075,6 +1075,26 @@
       <option value="challenges">CLUB CHALLENGES</option>
       <option value="store">STORE</option>
     </select>
+    <label>Дата начала кампании</label>
+<input id="adCampaignStart" type="datetime-local">
+
+<label>Дата окончания кампании</label>
+<input id="adCampaignEnd" type="datetime-local">
+
+<label>Лимит показов</label>
+<input
+  id="adCampaignImpressionLimit"
+  type="number"
+  min="0"
+  placeholder="0 — без ограничения"
+>
+
+<label>Название рекламодателя / партнёра</label>
+<input
+  id="adCampaignAdvertiser"
+  type="text"
+  placeholder="Название партнёра"
+>
 
     <button class="administration-write" id="adCampaignCreate">
       CREATE CAMPAIGN
