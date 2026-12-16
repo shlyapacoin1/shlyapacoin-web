@@ -2449,7 +2449,109 @@ function adRenderCampaigns() {
 
 // HOME ADVERTISING RENDERER
 
-// HOME ADVERTISING RENDERER
+function adRenderHome() {
+  const wrapper = document.getElementById('homeAdvertising');
+  const content = document.getElementById('homeAdContent');
+
+  if (!wrapper || !content) return;
+
+  content.replaceChildren();
+
+  const now = Date.now();
+
+  const campaigns = adCampaigns.filter(campaign => {
+    if (campaign.status !== 'active') return false;
+
+    if (String(campaign.placement || '').toLowerCase() !== 'home') {
+      return false;
+    }
+
+    if (campaign.start && now < new Date(campaign.start).getTime()) {
+      return false;
+    }
+
+    if (campaign.end && now > new Date(campaign.end).getTime()) {
+      return false;
+    }
+
+    const limit = Number(campaign.limit) || 0;
+
+    if (limit > 0 && Number(campaign.impressions || 0) >= limit) {
+      return false;
+    }
+
+    return true;
+  });
+
+  if (!campaigns.length) {
+    wrapper.hidden = true;
+    return;
+  }
+
+  campaigns.forEach(campaign => {
+    const card = document.createElement('div');
+    card.className = 'settings-card home-ad-card';
+
+    const sponsor = document.createElement('small');
+    sponsor.textContent =
+      'SPONSORED · ' + (campaign.advertiser || 'PARTNER');
+
+    const title = document.createElement('h3');
+    title.textContent = campaign.name || 'PARTNER OFFER';
+
+    const description = document.createElement('p');
+    description.textContent = campaign.description || '';
+
+    card.append(sponsor, title, description);
+
+    if (campaign.media) {
+      const isVideo =
+        String(campaign.type || '').toLowerCase() === 'video';
+
+      const media = document.createElement(isVideo ? 'video' : 'img');
+
+      media.className = 'home-ad-media';
+      media.src = campaign.media;
+
+      if (isVideo) {
+        media.controls = true;
+        media.playsInline = true;
+        media.preload = 'metadata';
+      } else {
+        media.alt = campaign.name || 'Advertisement';
+      }
+
+      card.append(media);
+    }
+
+    if (campaign.link) {
+      const link = document.createElement('a');
+
+      link.className = 'home-ad-link';
+      link.href = campaign.link;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'LEARN MORE ↗';
+
+      link.addEventListener('click', () => {
+        campaign.clicks = Number(campaign.clicks || 0) + 1;
+        adSaveCampaigns();
+        adUpdateStats();
+      });
+
+      card.append(link);
+    }
+
+    campaign.impressions = Number(campaign.impressions || 0) + 1;
+
+    content.append(card);
+  });
+
+  wrapper.hidden = false;
+
+  adSaveCampaigns();
+  adUpdateStats();
+}
 
 
 function adRenderPartnerMissions() {
