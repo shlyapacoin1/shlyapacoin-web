@@ -2776,7 +2776,7 @@ const reward =
     : 'Кампания добавлена в черновики.');
 });
 
-// CAMPAIGN ACTIONS
+// CAMPAIGN ACTIONS — FIXED
 
 document.addEventListener('click', event => {
   const button = event.target.closest(
@@ -2785,11 +2785,11 @@ document.addEventListener('click', event => {
 
   if (!button) return;
 
-  const campaign = adCampaigns.find(
-    item => item.id === button.dataset.id
-  );
+  const index = Number(button.dataset.index);
 
-  if (!campaign) return;
+  if (!Number.isInteger(index) || !adCampaigns[index]) return;
+
+  const campaign = adCampaigns[index];
 
   if (button.dataset.action === 'toggle') {
     campaign.status =
@@ -2801,7 +2801,7 @@ document.addEventListener('click', event => {
   if (button.dataset.action === 'delete') {
     if (!confirm('Удалить эту рекламную кампанию?')) return;
 
-    adCampaigns.splice(adCampaigns.indexOf(campaign), 1);
+    adCampaigns.splice(index, 1);
     adRenderCampaigns();
   }
 
@@ -2816,12 +2816,13 @@ document.addEventListener('click', event => {
       ['adCampaignStart', campaign.start],
       ['adCampaignEnd', campaign.end],
       ['adCampaignImpressionLimit', campaign.limit],
-['adCampaignAdvertiser', campaign.advertiser],
-['adCampaignMissionDetails', campaign.missionDetails],
-['adCampaignReward', campaign.reward]
+      ['adCampaignAdvertiser', campaign.advertiser],
+      ['adCampaignMissionDetails', campaign.missionDetails],
+      ['adCampaignReward', campaign.reward]
     ].forEach(([id, value]) => adSetValue(id, value));
 
-    const createButton = document.getElementById('adCampaignCreate');
+    const createButton =
+      document.getElementById('adCampaignCreate');
 
     if (createButton) {
       createButton.dataset.editingId = campaign.id;
