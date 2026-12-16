@@ -2786,14 +2786,7 @@ document.addEventListener('click', event => {
   }
 });
 
-try {
-  adRenderCampaigns();
-  alert('CAMPAIGN RENDER FINISHED');
-} catch (error) {
-  alert('CAMPAIGN ERROR: ' + error.message);
-}
-
-alert('REACHED FORM TOGGLE');
+adRenderCampaigns();
 // ADVERTISING FORM TOGGLE — FINAL
 
 document.addEventListener('click', function(event) {
