@@ -2851,7 +2851,7 @@ document.addEventListener('click', event => {
 
 adRenderCampaigns();
 
-// ADVERTISING FORM TOGGLE — FIX 2
+// ADVERTISING FORM TOGGLE — FINAL
 
 document.addEventListener('click', function(event) {
   const toggle = event.target.closest('#adCreateToggle');
@@ -2863,19 +2863,19 @@ document.addEventListener('click', function(event) {
   const form = document.getElementById('adCreateCard');
 
   if (!form) {
-    alert('ERROR: adCreateCard not found');
+    alert('CAMPAIGN FORM NOT FOUND');
     return;
   }
 
-  form.hidden = false;
+  const isOpen = !form.classList.contains('ad-form-open');
 
-  const isOpen = form.classList.toggle('ad-form-open');
+  form.classList.toggle('ad-form-open', isOpen);
 
   toggle.innerHTML = isOpen
     ? '<span>−</span> CLOSE CAMPAIGN FORM'
     : '<span>＋</span> CREATE NEW CAMPAIGN';
 
-  console.log('Campaign form:', isOpen);
+  console.log('FORM OPEN:', isOpen);
 });
 
 loadPlayer();
