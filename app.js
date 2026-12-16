@@ -2629,10 +2629,11 @@ const reward =
     start,
     end,
     limit,
-    advertiser,
-missionDetails,
-reward,
-status: existing?.status || 'paused'
+        advertiser,
+    missionDetails,
+    reward,
+    status: existing?.status || 'paused'
+  };
 
   if (existing) {
     Object.assign(existing, campaign);
