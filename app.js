@@ -1361,6 +1361,17 @@ function showScreen(screen) {
 if (clubScreen) {
   clubScreen.hidden = screen !== 'club';
 }
+if (exclusiveStatusScreen) {
+  exclusiveStatusScreen.hidden = screen !== 'exclusiveStatus';
+}
+
+if (privateAccessScreen) {
+  privateAccessScreen.hidden = screen !== 'privateAccess';
+}
+
+if (secretRewardsScreen) {
+  secretRewardsScreen.hidden = screen !== 'secretRewards';
+}
 if (administrationScreen) {
   administrationScreen.hidden = screen !== 'administration';
 }
