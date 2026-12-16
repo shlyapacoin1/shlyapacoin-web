@@ -2616,6 +2616,8 @@ document.addEventListener('click', event => {
       ['adCampaignEnd', campaign.end],
       ['adCampaignImpressionLimit', campaign.limit],
       ['adCampaignAdvertiser', campaign.advertiser]
+      ['adCampaignMissionDetails', campaign.missionDetails],
+['adCampaignReward', campaign.reward]
     ].forEach(([id, value]) => adSetValue(id, value));
 
     const createButton = document.getElementById('adCampaignCreate');
