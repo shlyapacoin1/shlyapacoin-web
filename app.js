@@ -2315,6 +2315,12 @@ function adSetValue(id, value) {
 
   element.value = value ?? '';
 }
+function adSaveCampaigns() {
+  localStorage.setItem(
+    'shlyapa_ad_campaigns',
+    JSON.stringify(adCampaigns)
+  );
+}
 // ADVERTISING CAMPAIGNS — LOCAL DEMO STORAGE
 
 function adUpdateStats() {
