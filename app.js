@@ -2459,7 +2459,9 @@ window.adImpressionsTracked =
   window.adImpressionsTracked || new WeakSet();
 
 window.adVideoObserver =
-  window.adVideoObserver || new IntersectionObserver(entries => {
+  window.adVideoObserver || (
+    'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
 
     entries.forEach(entry => {
       const element = entry.target;
