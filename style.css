@@ -3754,5 +3754,82 @@ nav.premium-nav small {
     letter-spacing: .3px;
   }
 }
+/* SHLYAPACOIN — ADMIN PANEL */
+
+.admin-panel-screen {
+  padding-bottom: 110px;
+}
+
+.admin-panel-screen .settings-heading {
+  margin-bottom: 25px;
+}
+
+.admin-panel-screen .settings-heading h2 {
+  color: #e5c47d;
+  letter-spacing: 3px;
+  text-shadow: 0 0 18px rgba(217,180,94,.2);
+}
+
+.admin-panel-screen .administration-card {
+  background:
+    radial-gradient(circle at top, rgba(217,180,94,.12), transparent 65%),
+    linear-gradient(145deg, #191713, #0b0b0b);
+  border: 1px solid rgba(217,180,94,.28);
+  box-shadow: 0 12px 35px rgba(0,0,0,.35);
+  border-radius: 18px;
+  padding: 27px 18px;
+  text-align: center;
+}
+
+.admin-panel-screen .administration-avatar {
+  color: #e5c47d;
+  font-size: 38px;
+  text-shadow: 0 0 20px rgba(217,180,94,.45);
+}
+
+.admin-panel-screen .administration-card h3 {
+  color: #e5c47d;
+  letter-spacing: 2px;
+}
+
+.admin-panel-screen .settings-card {
+  margin-top: 20px;
+  background: linear-gradient(145deg, #171614, #0d0d0d);
+  border: 1px solid rgba(217,180,94,.15);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.admin-panel-screen .settings-card > small {
+  display: block;
+  padding: 17px 16px 10px;
+  color: #b99a5c;
+  letter-spacing: 2px;
+}
+
+.admin-panel-screen .settings-item {
+  min-height: 72px;
+  border-bottom: 1px solid rgba(217,180,94,.09);
+  padding: 14px 16px;
+  transition: background .25s ease;
+}
+
+.admin-panel-screen .settings-item:last-child {
+  border-bottom: none;
+}
+
+.admin-panel-screen .settings-item b {
+  color: #e8dfcd;
+  letter-spacing: 1px;
+}
+
+.admin-panel-screen .settings-item p {
+  color: #898276;
+}
+
+.admin-panel-screen .settings-item strong {
+  color: #d9b45e;
+  font-size: 23px;
+}
 
 
