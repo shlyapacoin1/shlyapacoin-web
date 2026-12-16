@@ -2305,55 +2305,31 @@ setInterval(render, 1000);
 
 // ADVERTISING CAMPAIGNS — LOCAL DEMO STORAGE
 
-const AD_CAMPAIGNS_STORAGE_KEY = 'shlyapa_ad_campaigns';
-
-let adCampaigns = [];
-
-try {
-  const savedCampaigns = localStorage.getItem(
-    AD_CAMPAIGNS_STORAGE_KEY
-  );
-
-  adCampaigns = savedCampaigns
-    ? JSON.parse(savedCampaigns)
-    : [];
-
-  if (!Array.isArray(adCampaigns)) {
-    adCampaigns = [];
-  }
-} catch (error) {
-  console.error('Campaign storage error:', error);
-  adCampaigns = [];
-}
-
-function adSaveCampaigns() {
-  localStorage.setItem(
-    AD_CAMPAIGNS_STORAGE_KEY,
-    JSON.stringify(adCampaigns)
-  );
-}
-
-function adGetValue(id) {
-  const field = document.getElementById(id);
-  return field ? field.value.trim() : '';
-}
-
-function adSetValue(id, value) {
-  const field = document.getElementById(id);
-  if (field) field.value = value || '';
-}
-
 function adUpdateStats() {
   const total = adCampaigns.length;
+
   const active = adCampaigns.filter(
     item => item.status === 'active'
   ).length;
 
+  const paused = adCampaigns.filter(
+    item => item.status !== 'active'
+  ).length;
+
+  const impressions = adCampaigns.reduce(
+    (sum, item) => sum + Number(item.impressions || 0),
+    0
+  );
+
   const totalElement = document.getElementById('adTotalCampaigns');
   const activeElement = document.getElementById('adActiveCampaigns');
+  const pausedElement = document.getElementById('adPausedCampaigns');
+  const impressionsElement = document.getElementById('adTotalImpressions');
 
   if (totalElement) totalElement.textContent = total;
   if (activeElement) activeElement.textContent = active;
+  if (pausedElement) pausedElement.textContent = paused;
+  if (impressionsElement) impressionsElement.textContent = impressions;
 }
 // ADMIN ADVERTISING — RENDER CAMPAIGNS
 
