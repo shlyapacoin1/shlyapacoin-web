@@ -2504,7 +2504,11 @@ document.addEventListener('click', event => {
   const end = adGetValue('adCampaignEnd');
   const limit = adGetValue('adCampaignImpressionLimit');
   const advertiser = adGetValue('adCampaignAdvertiser');
+const missionDetails =
+  adGetValue('adCampaignMissionDetails');
 
+const reward =
+  Number(adGetValue('adCampaignReward')) || 0;
   if (start && end && new Date(end) <= new Date(start)) {
     alert('Дата окончания должна быть позже даты начала.');
     return;
