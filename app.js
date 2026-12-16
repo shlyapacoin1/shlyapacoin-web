@@ -2542,7 +2542,35 @@ function adRenderHome() {
       card.append(link);
     }
 
-    campaign.impressions = Number(campaign.impressions || 0) + 1;
+    if (!window.adImpressionsTracked) {
+  window.adImpressionsTracked = new WeakSet();
+}
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (
+        entry.isIntersecting &&
+        entry.intersectionRatio >= 0.5 &&
+        !window.adImpressionsTracked.has(campaign)
+      ) {
+        window.adImpressionsTracked.add(campaign);
+
+        campaign.impressions =
+          Number(campaign.impressions || 0) + 1;
+
+        adSaveCampaigns();
+        adUpdateStats();
+
+        observer.unobserve(card);
+      }
+    });
+  }, {
+    threshold: 0.5
+  });
+
+  observer.observe(card);
+}
 
     content.append(card);
   });
