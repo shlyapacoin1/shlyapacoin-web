@@ -1884,9 +1884,11 @@ exchangeGifts?.addEventListener('click', () => {
 
 giftsBack?.addEventListener('click', () => showScreen('exchange'));
 
+
 document.querySelectorAll('.gift-level').forEach(button => {
-      if (!requireMemberCard()) return;
   button.addEventListener('click', () => {
+    if (!requireMemberCard()) return;
+
     const cost = Number(button.dataset.cost);
 
     if (state.balance < cost) {
@@ -1933,6 +1935,7 @@ document.querySelectorAll('.gift-level').forEach(button => {
     });
   });
 });
+
 exchangeBack?.addEventListener('click', () => showScreen('home'));
 
 settingsNav?.addEventListener('click', () => showScreen('settings'));
