@@ -2441,6 +2441,13 @@ function adRenderCampaigns() {
   if (typeof adRenderPartnerMissions === 'function') {
     adRenderPartnerMissions();
   }
+    if (typeof adRenderClub === 'function') {
+    adRenderClub();
+  }
+
+  if (typeof adRenderStore === 'function') {
+    adRenderStore();
+  }
   if (typeof adSaveCampaigns === 'function') {
   adSaveCampaigns();
 }
