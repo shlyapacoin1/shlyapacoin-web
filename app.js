@@ -2475,7 +2475,8 @@ function adRenderCampaigns() {
     list.append(card);
   });
 
-  adUpdateStats();
+    adUpdateStats();
+  adRenderHome();
 }
 
 // CREATE CAMPAIGN — EVENT DELEGATION
