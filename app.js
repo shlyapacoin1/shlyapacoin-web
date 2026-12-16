@@ -2839,29 +2839,31 @@ document.addEventListener('click', event => {
 
 adRenderCampaigns();
 
-// ADVERTISING FORM TOGGLE — FIX
+// ADVERTISING FORM TOGGLE — FIX 2
 
-document.addEventListener('click', event => {
+document.addEventListener('click', function(event) {
   const toggle = event.target.closest('#adCreateToggle');
 
   if (!toggle) return;
 
+  event.preventDefault();
+
   const form = document.getElementById('adCreateCard');
 
   if (!form) {
-    alert('CAMPAIGN FORM NOT FOUND');
+    alert('ERROR: adCreateCard not found');
     return;
   }
 
-  const isOpen = form.classList.contains('ad-form-open');
+  form.hidden = false;
 
-  if (isOpen) {
-    form.classList.remove('ad-form-open');
-    toggle.innerHTML = '<span>＋</span> CREATE NEW CAMPAIGN';
-  } else {
-    form.classList.add('ad-form-open');
-    toggle.innerHTML = '<span>−</span> CLOSE CAMPAIGN FORM';
-  }
+  const isOpen = form.classList.toggle('ad-form-open');
+
+  toggle.innerHTML = isOpen
+    ? '<span>−</span> CLOSE CAMPAIGN FORM'
+    : '<span>＋</span> CREATE NEW CAMPAIGN';
+
+  console.log('Campaign form:', isOpen);
 });
 
 loadPlayer();
