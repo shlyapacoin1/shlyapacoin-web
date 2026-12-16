@@ -2303,7 +2303,35 @@ setInterval(render, 1000);
 
 // ADMIN ADVERTISING — CAMPAIGN MANAGER
 
-const adCampaigns = [];
+// ADVERTISING CAMPAIGNS — LOCAL DEMO STORAGE
+
+const AD_CAMPAIGNS_STORAGE_KEY = 'shlyapa_ad_campaigns';
+
+let adCampaigns = [];
+
+try {
+  const savedCampaigns = localStorage.getItem(
+    AD_CAMPAIGNS_STORAGE_KEY
+  );
+
+  adCampaigns = savedCampaigns
+    ? JSON.parse(savedCampaigns)
+    : [];
+
+  if (!Array.isArray(adCampaigns)) {
+    adCampaigns = [];
+  }
+} catch (error) {
+  console.error('Campaign storage error:', error);
+  adCampaigns = [];
+}
+
+function adSaveCampaigns() {
+  localStorage.setItem(
+    AD_CAMPAIGNS_STORAGE_KEY,
+    JSON.stringify(adCampaigns)
+  );
+}
 
 function adGetValue(id) {
   const field = document.getElementById(id);
