@@ -2298,6 +2298,61 @@ setInterval(render, 1000);
     if (!document.hidden) updateListingCountdown();
   });
 })();
+// ADMIN ADVERTISING — CREATE CAMPAIGN
+
+const adCampaignCreate =
+  document.getElementById('adCampaignCreate');
+
+const adCampaignList =
+  document.getElementById('adCampaignList');
+
+adCampaignCreate?.addEventListener('click', () => {
+  const name = document.getElementById('adCampaignName')?.value.trim();
+  const description = document.getElementById('adCampaignDescription')?.value.trim();
+  const type = document.getElementById('adCampaignType')?.value;
+  const media = document.getElementById('adCampaignMedia')?.value.trim();
+  const link = document.getElementById('adCampaignLink')?.value.trim();
+  const placement = document.getElementById('adCampaignPlacement')?.value;
+
+  if (!name) {
+    alert('Введите название рекламной кампании.');
+    return;
+  }
+
+  const campaign = document.createElement('div');
+  campaign.className = 'settings-card';
+
+  const title = document.createElement('b');
+  title.textContent = name;
+
+  const details = document.createElement('p');
+  details.textContent =
+    `${type} · ${placement} · ЧЕРНОВИК`;
+
+  const descriptionText = document.createElement('p');
+  descriptionText.textContent = description || 'Без описания';
+
+  campaign.append(title, details, descriptionText);
+
+  if (media) {
+    const mediaText = document.createElement('p');
+    mediaText.textContent = `Медиа: ${media}`;
+    campaign.append(mediaText);
+  }
+
+  if (link) {
+    const linkText = document.createElement('p');
+    linkText.textContent = `Ссылка: ${link}`;
+    campaign.append(linkText);
+  }
+
+  adCampaignList?.prepend(campaign);
+
+  document.getElementById('adCampaignName').value = '';
+  document.getElementById('adCampaignDescription').value = '';
+  document.getElementById('adCampaignMedia').value = '';
+  document.getElementById('adCampaignLink').value = '';
+});
 loadPlayer();
 
 
