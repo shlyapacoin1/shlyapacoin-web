@@ -2745,120 +2745,46 @@ function adRenderPartnerMissions() {
       media.src = campaign.media;
 
       if (isVideo) {
-        media.controls = true;
-        media.playsInline = true;
-        media.preload = 'metadata';
+  media.controls = false;
+  media.autoplay = true;
+  media.muted = true;
+  media.defaultMuted = true;
+  media.loop = false;
+  media.playsInline = true;
+  media.preload = 'auto';
 
-        media.addEventListener('ended', () => {
-          const currentViews =
-            Number(localStorage.getItem(storageKey)) || 0;
+  media.setAttribute('autoplay', '');
+  media.setAttribute('muted', '');
+  media.setAttribute('playsinline', '');
 
-          if (currentViews >= goal) return;
-          if (localStorage.getItem(claimedKey) === 'true') return;
+  media.style.pointerEvents = 'none';
 
-          localStorage.setItem(
-            storageKey,
-            String(currentViews + 1)
-          );
-
-          adRenderPartnerMissions();
-        });
-      } else {
-        media.alt = campaign.name;
-      }
-
-      card.append(media);
-    }
-
-    const reward = document.createElement('div');
-    reward.className = 'home-ad-title';
-    reward.textContent =
-      '+' + (Number(campaign.reward) || 0).toLocaleString('ru-RU') +
-      ' CROWNS';
-
-    card.append(reward);
-
-    if (isVideo) {
-      const progressLabel = document.createElement('p');
-      progressLabel.className = 'mission-progress-label';
-      progressLabel.textContent =
-        'COMPLETED VIEWS: ' + progress + ' / ' + goal;
-
-      card.append(progressLabel);
-
-      const progressBar = document.createElement('div');
-      progressBar.style.cssText =
-        'height:8px;background:#29251d;border-radius:20px;overflow:hidden;margin:10px 0 16px;';
-
-      const fill = document.createElement('div');
-      fill.style.cssText =
-        'height:100%;width:' + (progress / goal * 100) +
-        '%;background:linear-gradient(90deg,#b68b3d,#f0d28b);transition:width .4s ease;';
-
-      progressBar.append(fill);
-      card.append(progressBar);
-
-      const status = document.createElement('p');
-      status.className = 'mission-status';
-
-      if (isClaimed) {
-        status.textContent = 'REWARD CLAIMED — DEMO ONLY';
-      } else if (isCompleted) {
-        status.textContent = 'MISSION COMPLETED — REWARD READY';
-      } else {
-        status.textContent =
-          'Посмотри видео до конца, чтобы засчитать просмотр.';
-      }
-
-      card.append(status);
-
-      const claimButton = document.createElement('button');
-      claimButton.className = 'home-ad-link mission-claim-button';
-      claimButton.type = 'button';
-
-      if (isClaimed) {
-        claimButton.textContent = 'REWARD CLAIMED';
-        claimButton.disabled = true;
-      } else if (isCompleted) {
-        claimButton.textContent = 'CLAIM REWARD';
-        claimButton.addEventListener('click', () => {
-          localStorage.setItem(claimedKey, 'true');
-          adRenderPartnerMissions();
-        });
-      } else {
-        claimButton.textContent = 'WATCH VIDEO · ' + progress + '/' + goal;
-        claimButton.disabled = true;
-      }
-
-      card.append(claimButton);
-
-      const demoNote = document.createElement('small');
-      demoNote.className = 'mission-demo-note';
-      demoNote.textContent =
-        'DEMO MODE · CROWNS are not credited yet.';
-
-      card.append(demoNote);
-
-    } else {
-      const notice = document.createElement('p');
-      notice.textContent =
-        'Для задания с подсчётом просмотров необходимо рекламное видео.';
-      card.append(notice);
-    }
-
-    if (campaign.link) {
-      const link = document.createElement('a');
-      link.className = 'home-ad-link';
-      link.href = campaign.link;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'OPEN PARTNER ↗';
-
-      card.append(link);
-    }
-
-    list.append(card);
+  media.addEventListener('contextmenu', event => {
+    event.preventDefault();
   });
+
+  media.addEventListener('ended', () => {
+    const currentViews =
+      Number(localStorage.getItem(storageKey)) || 0;
+
+    if (
+      currentViews >= goal ||
+      localStorage.getItem(claimedKey) === 'true'
+    ) return;
+
+    localStorage.setItem(
+      storageKey,
+      String(currentViews + 1)
+    );
+
+    adRenderPartnerMissions();
+  });
+
+  media.play().catch(() => {
+    console.log('Mission video autoplay was blocked');
+  });
+} else {
+  media.alt = campaign.name;
 }
 
 
