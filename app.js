@@ -2302,7 +2302,19 @@ setInterval(render, 1000);
 
 
 // ADMIN ADVERTISING — CAMPAIGN MANAGER
+// ADVERTISING FORM HELPERS
 
+function adGetValue(id) {
+  const element = document.getElementById(id);
+  return element ? element.value.trim() : '';
+}
+
+function adSetValue(id, value) {
+  const element = document.getElementById(id);
+  if (!element) return;
+
+  element.value = value ?? '';
+}
 // ADVERTISING CAMPAIGNS — LOCAL DEMO STORAGE
 
 function adUpdateStats() {
