@@ -2298,7 +2298,8 @@ setInterval(render, 1000);
     if (!document.hidden) updateListingCountdown();
   });
 })();
-// ADMIN ADVERTISING — CREATE CAMPAIGN
+
+// ADMIN ADVERTISING — CAMPAIGN MANAGER
 
 const adCampaignCreate =
   document.getElementById('adCampaignCreate');
@@ -2307,15 +2308,32 @@ const adCampaignList =
   document.getElementById('adCampaignList');
 
 adCampaignCreate?.addEventListener('click', () => {
-  const name = document.getElementById('adCampaignName')?.value.trim();
-  const description = document.getElementById('adCampaignDescription')?.value.trim();
-  const type = document.getElementById('adCampaignType')?.value;
-  const media = document.getElementById('adCampaignMedia')?.value.trim();
-  const link = document.getElementById('adCampaignLink')?.value.trim();
-  const placement = document.getElementById('adCampaignPlacement')?.value;
+  const getValue = id =>
+    document.getElementById(id)?.value.trim() || '';
+
+  const name = getValue('adCampaignName');
+  const description = getValue('adCampaignDescription');
+  const type = getValue('adCampaignType');
+  const media = getValue('adCampaignMedia');
+  const link = getValue('adCampaignLink');
+  const placement = getValue('adCampaignPlacement');
+  const start = getValue('adCampaignStart');
+  const end = getValue('adCampaignEnd');
+  const impressionLimit = getValue('adCampaignImpressionLimit');
+  const advertiser = getValue('adCampaignAdvertiser');
 
   if (!name) {
     alert('Введите название рекламной кампании.');
+    return;
+  }
+
+  if (start && end && new Date(end) <= new Date(start)) {
+    alert('Дата окончания должна быть позже даты начала.');
+    return;
+  }
+
+  if (Number(impressionLimit) < 0) {
+    alert('Лимит показов не может быть отрицательным.');
     return;
   }
 
@@ -2329,31 +2347,50 @@ adCampaignCreate?.addEventListener('click', () => {
   details.textContent =
     `${type} · ${placement} · ЧЕРНОВИК`;
 
-  const descriptionText = document.createElement('p');
-  descriptionText.textContent = description || 'Без описания';
+  campaign.append(title, details);
 
-  campaign.append(title, details, descriptionText);
+  const addInfo = (label, value) => {
+    if (!value) return;
 
-  if (media) {
-    const mediaText = document.createElement('p');
-    mediaText.textContent = `Медиа: ${media}`;
-    campaign.append(mediaText);
-  }
+    const item = document.createElement('p');
+    item.textContent = `${label}: ${value}`;
+    campaign.append(item);
+  };
 
-  if (link) {
-    const linkText = document.createElement('p');
-    linkText.textContent = `Ссылка: ${link}`;
-    campaign.append(linkText);
-  }
+  addInfo('Описание', description || 'Без описания');
+  addInfo('Медиа', media);
+  addInfo('Ссылка', link);
+  addInfo('Рекламодатель', advertiser);
+  addInfo('Начало', start);
+  addInfo('Окончание', end);
+  addInfo(
+    'Лимит показов',
+    impressionLimit === '0' || !impressionLimit
+      ? 'Без ограничения'
+      : impressionLimit
+  );
 
   adCampaignList?.prepend(campaign);
 
-  document.getElementById('adCampaignName').value = '';
-  document.getElementById('adCampaignDescription').value = '';
-  document.getElementById('adCampaignMedia').value = '';
-  document.getElementById('adCampaignLink').value = '';
+  [
+    'adCampaignName',
+    'adCampaignDescription',
+    'adCampaignMedia',
+    'adCampaignLink',
+    'adCampaignStart',
+    'adCampaignEnd',
+    'adCampaignImpressionLimit',
+    'adCampaignAdvertiser'
+  ].forEach(id => {
+    const field = document.getElementById(id);
+    if (field) field.value = '';
+  });
+
+  alert('Кампания добавлена в черновики.');
 });
+
 loadPlayer();
+
 
 
 
