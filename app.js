@@ -2418,8 +2418,10 @@ function adRenderCampaigns() {
   if (typeof adRenderPartnerMissions === 'function') {
     adRenderPartnerMissions();
   }
+  if (typeof adSaveCampaigns === 'function') {
   adSaveCampaigns();
 }
+
 // HOME ADVERTISING RENDERER
 
 
