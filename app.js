@@ -1138,6 +1138,57 @@ memberCard?.addEventListener('click', (event) => {
   memberCard.classList.toggle('flipped');
 });
 // =========================
+// ELITE PLAYER — DEMO PURCHASE
+// =========================
+
+const eliteStatusPrice = 1000000;
+const eliteStatusStorageKey = 'shlyapa_elite_player';
+
+let eliteStatusActive =
+  localStorage.getItem(eliteStatusStorageKey) === 'true';
+
+function updateEliteStatus() {
+  const badge = $('elitePlayerBadge');
+  const button = $('buyEliteStatus');
+
+  if (badge) {
+    badge.hidden = !eliteStatusActive;
+  }
+
+  if (button) {
+    if (eliteStatusActive) {
+      button.textContent = '✓ ELITE STATUS ACTIVE';
+      button.disabled = true;
+    } else {
+      button.textContent = 'PURCHASE ELITE STATUS';
+      button.disabled = false;
+    }
+  }
+}
+
+$('buyEliteStatus')?.addEventListener('click', () => {
+  if (eliteStatusActive) return;
+
+  if (state.balance < eliteStatusPrice) {
+    alert('Недостаточно CROWNS! Нужно 1 000 000.');
+    return;
+  }
+
+  state.balance -= eliteStatusPrice;
+  eliteStatusActive = true;
+
+  localStorage.setItem(eliteStatusStorageKey, 'true');
+
+  updateVoucherBalance();
+  render();
+  renderProfile();
+  updateEliteStatus();
+
+  alert('Поздравляем! Вы получили статус ELITE PLAYER!');
+});
+
+updateEliteStatus();
+// =========================
 // MEMBER CARD — DEMO PURCHASE
 // =========================
 
