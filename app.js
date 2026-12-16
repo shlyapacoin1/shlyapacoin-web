@@ -1414,7 +1414,49 @@ adminPanelOpen?.addEventListener('click', () => {
 adminPanelBack?.addEventListener('click', () => {
   showScreen('settings');
 });
+// ADMIN PANEL — SECTION NAVIGATION
 
+const adminPlayersOpen = document.getElementById('adminPlayersOpen');
+const adminRequestsOpen = document.getElementById('adminRequestsOpen');
+const adminEconomyOpen = document.getElementById('adminEconomyOpen');
+const adminTasksOpen = document.getElementById('adminTasksOpen');
+
+const adminPlayersBack = document.getElementById('adminPlayersBack');
+const adminRequestsBack = document.getElementById('adminRequestsBack');
+const adminEconomyBack = document.getElementById('adminEconomyBack');
+const adminTasksBack = document.getElementById('adminTasksBack');
+
+adminPlayersOpen?.addEventListener('click', () => {
+  showScreen('adminPlayers');
+});
+
+adminRequestsOpen?.addEventListener('click', () => {
+  showScreen('adminRequests');
+});
+
+adminEconomyOpen?.addEventListener('click', () => {
+  showScreen('adminEconomy');
+});
+
+adminTasksOpen?.addEventListener('click', () => {
+  showScreen('adminTasks');
+});
+
+adminPlayersBack?.addEventListener('click', () => {
+  showScreen('adminPanel');
+});
+
+adminRequestsBack?.addEventListener('click', () => {
+  showScreen('adminPanel');
+});
+
+adminEconomyBack?.addEventListener('click', () => {
+  showScreen('adminPanel');
+});
+
+adminTasksBack?.addEventListener('click', () => {
+  showScreen('adminPanel');
+});
 
 
 // SCREEN NAVIGATION
