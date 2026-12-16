@@ -2785,7 +2785,6 @@ document.addEventListener('click', event => {
       ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 });
-alert('REACHED CAMPAIGN RENDER');
 
 try {
   adRenderCampaigns();
