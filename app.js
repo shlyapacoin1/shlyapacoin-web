@@ -1402,7 +1402,18 @@ clubChallengesBack?.addEventListener('click', () => {
 storeBack?.addEventListener('click', () => {
   showScreen('club');
 });
+// ADMIN PANEL NAVIGATION
 
+const adminPanelOpen = document.getElementById('adminPanelOpen');
+const adminPanelBack = document.getElementById('adminPanelBack');
+
+adminPanelOpen?.addEventListener('click', () => {
+  showScreen('adminPanel');
+});
+
+adminPanelBack?.addEventListener('click', () => {
+  showScreen('settings');
+});
 
 
 
