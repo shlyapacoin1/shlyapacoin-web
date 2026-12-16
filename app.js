@@ -2770,7 +2770,14 @@ document.addEventListener('click', event => {
   }
 });
 alert('REACHED CAMPAIGN RENDER');
-adRenderCampaigns();
+
+try {
+  adRenderCampaigns();
+  alert('CAMPAIGN RENDER FINISHED');
+} catch (error) {
+  alert('CAMPAIGN ERROR: ' + error.message);
+}
+
 alert('REACHED FORM TOGGLE');
 // ADVERTISING FORM TOGGLE — FINAL
 
