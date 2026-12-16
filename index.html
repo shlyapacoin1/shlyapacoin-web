@@ -1019,28 +1019,66 @@
   </div>
 </section>
 
-<!-- ADMIN ADVERTISING -->
-<section class="admin-panel-screen" id="adminAdvertisingScreen" hidden>
 
-  <button class="wheel-back" id="adminAdvertisingBack">
-    ← BACK
-  </button>
+<div id="adminAdvertisingScreen" hidden>
 
   <div class="settings-heading">
-    <small>SHLYAPACOIN CONTROL</small>
-    <h2>ADVERTISING</h2>
-    <p>Рекламный центр THE CROWN CLUB</p>
+    <button class="back-button" id="adminAdvertisingBack">←</button>
+    <div>
+      <h2>ADVERTISING CENTER</h2>
+      <p>THE CROWN CLUB · MEDIA CONTROL</p>
+    </div>
   </div>
 
-  <div class="administration-card">
-    <div class="administration-avatar">♛</div>
-    <small>ADVERTISING MANAGEMENT</small>
-    <h3>CAMPAIGN CENTER</h3>
-    <p>Создание и управление рекламными кампаниями</p>
+  <div class="ad-dashboard-header">
+    <div>
+      <span>CAMPAIGN MANAGEMENT</span>
+      <h3>Advertising Hub</h3>
+      <p>Управление рекламными кампаниями</p>
+    </div>
+    <div class="ad-dashboard-icon">✦</div>
   </div>
 
-  <div class="settings-card">
-    <small>CREATE CAMPAIGN</small>
+  <div class="ad-stats-grid">
+    <div class="ad-stat-card">
+      <small>CAMPAIGNS</small>
+      <b id="adTotalCampaigns">0</b>
+      <span>Всего кампаний</span>
+    </div>
+
+    <div class="ad-stat-card">
+      <small>ACTIVE</small>
+      <b id="adActiveCampaigns">0</b>
+      <span>Активные</span>
+    </div>
+
+    <div class="ad-stat-card">
+      <small>IMPRESSIONS</small>
+      <b id="adTotalImpressions">0</b>
+      <span>Показы</span>
+    </div>
+
+    <div class="ad-stat-card">
+      <small>CLICKS</small>
+      <b id="adTotalClicks">0</b>
+      <span>Переходы</span>
+    </div>
+  </div>
+
+  <button class="ad-create-button" id="adCreateToggle">
+    <span>＋</span>
+    CREATE NEW CAMPAIGN
+  </button>
+
+  <div class="settings-card ad-create-card" id="adCreateCard">
+
+    <div class="ad-section-title">
+      <span>✦</span>
+      <div>
+        <b>NEW CAMPAIGN</b>
+        <small>Настройка рекламной кампании</small>
+      </div>
+    </div>
 
     <label>Название кампании</label>
     <input id="adCampaignName" type="text"
@@ -1075,40 +1113,40 @@
       <option value="challenges">CLUB CHALLENGES</option>
       <option value="store">STORE</option>
     </select>
+
     <label>Дата начала кампании</label>
-<input id="adCampaignStart" type="datetime-local">
+    <input id="adCampaignStart" type="datetime-local">
 
-<label>Дата окончания кампании</label>
-<input id="adCampaignEnd" type="datetime-local">
+    <label>Дата окончания кампании</label>
+    <input id="adCampaignEnd" type="datetime-local">
 
-<label>Лимит показов</label>
-<input
-  id="adCampaignImpressionLimit"
-  type="number"
-  min="0"
-  placeholder="0 — без ограничения"
->
+    <label>Лимит показов</label>
+    <input id="adCampaignImpressionLimit"
+      type="number" min="0"
+      placeholder="0 — без ограничения">
 
-<label>Название рекламодателя / партнёра</label>
-<input
-  id="adCampaignAdvertiser"
-  type="text"
-  placeholder="Название партнёра"
->
+    <label>Рекламодатель / партнёр</label>
+    <input id="adCampaignAdvertiser"
+      type="text" placeholder="Название партнёра">
 
     <button class="administration-write" id="adCampaignCreate">
       CREATE CAMPAIGN
     </button>
+
   </div>
 
-  <div class="settings-card">
-    <small>CAMPAIGN MANAGEMENT</small>
-    <div id="adCampaignList">
-      <p>Рекламные кампании пока не созданы.</p>
+  <div class="ad-list-heading">
+    <div>
+      <h3>CAMPAIGNS</h3>
+      <p>Управление рекламными материалами</p>
     </div>
+    <span>✦</span>
   </div>
 
-</section>
+  <div id="adCampaignList"></div>
+
+</div>
+
 <!-- ADMIN PLAYERS -->
 <section class="admin-panel-screen" id="adminPlayersScreen" hidden>
 
