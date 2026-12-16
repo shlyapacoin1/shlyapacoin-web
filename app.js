@@ -2637,7 +2637,7 @@ function adRenderPlacement(placement, wrapperId, contentId) {
 if (!window.adVideoVisibilityHandler) {
   window.adVideoVisibilityHandler = () => {
     document.querySelectorAll(
-      '#homeAdContent video, #clubAdContent video, #storeAdContent video'
+      '#homeAdContent video, #clubAdContent video, #storeAdContent video, #partnerMissionsList video'
     ).forEach(video => {
       if (document.hidden) {
         video.pause();
