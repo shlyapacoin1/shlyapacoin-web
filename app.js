@@ -1536,7 +1536,7 @@ function valorDraw(points, price) {
   const priceElement = $('valorPrice');
   const changeElement = $('valorChange');
 
-  if (!line || !area || !priceElement || !changeElement) return;
+  if (!line || !tip || !area || !priceElement || !changeElement) return;
 
   const width = 320;
   const height = 140;
