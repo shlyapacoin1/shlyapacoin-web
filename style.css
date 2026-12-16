@@ -3619,5 +3619,45 @@ nav small {
   letter-spacing: 1.5px;
   box-shadow: 0 0 18px rgba(217,180,94,.12);
 }
+/* SHLYAPACOIN — PREMIUM BOTTOM NAVIGATION */
+
+nav {
+  background: rgba(8, 8, 8, .97);
+  border-top: 1px solid rgba(217,180,94,.55);
+  box-shadow: 0 -5px 25px rgba(0,0,0,.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 11px 4px 17px;
+}
+
+nav button {
+  position: relative;
+  color: #8f805f;
+  transition: color .25s ease, transform .25s ease;
+}
+
+nav button:active {
+  transform: scale(.90);
+}
+
+nav button.active {
+  color: #f3d58a;
+  text-shadow: 0 0 12px rgba(217,180,94,.65);
+}
+
+nav button.active::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 28px;
+  height: 2px;
+  border-radius: 50%;
+  background: #e5c47d;
+  box-shadow: 0 0 10px rgba(229,196,125,.8);
+}
+
+nav button.active small {
+  color: #e5c47d;
+}
 
 
