@@ -2330,155 +2330,141 @@ function adUpdateStats() {
 
 // HOME ADVERTISING RENDERER
 
-function adRenderHome() {
-  const wrapper = document.getElementById('homeAdvertising');
-  const content = document.getElementById('homeAdContent');
-
-  if (!wrapper || !content) return;
-
-  const now = Date.now();
-
-  const campaign = adCampaigns.find(item => {
-    if (item.status !== 'active') return false;
-    if (item.placement !== 'home') return false;
-
-    if (item.start && now < new Date(item.start).getTime()) {
-      return false;
-    }
-
-    if (item.end && now > new Date(item.end).getTime()) {
-      return false;
-    }
-
-    return true;
-  });
-
-  content.replaceChildren();
-
-  if (!campaign) {
-    wrapper.hidden = true;
-    return;
-  }
-
-  const label = document.createElement('span');
-  label.className = 'home-ad-label';
-  label.textContent = 'SPONSORED';
-
-  const title = document.createElement('div');
-  title.className = 'home-ad-title';
-  title.textContent = campaign.name;
-
-  const description = document.createElement('div');
-  description.className = 'home-ad-description';
-  description.textContent = campaign.description || '';
-
-  content.append(label, title);
-
-  if (campaign.description) {
-    content.append(description);
-  }
-
-  if (campaign.media) {
-    const media = document.createElement(
-      campaign.type === 'video' ? 'video' : 'img'
-    );
-
-    media.className = 'home-ad-media';
-    media.src = campaign.media;
-
-    if (campaign.type === 'video') {
-      media.controls = true;
-      media.playsInline = true;
-      media.preload = 'metadata';
-    } else {
-      media.alt = campaign.name;
-    }
-
-    content.append(media);
-  }
-
-  if (campaign.link) {
-    const link = document.createElement('a');
-    link.className = 'home-ad-link';
-    link.href = campaign.link;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = 'LEARN MORE ↗';
-
-    content.append(link);
-  }
-
-  wrapper.hidden = false;
-}
-
-function adRenderCampaigns() {
-  const list = document.getElementById('adCampaignList');
+function adRenderPartnerMissions() {
+  const list = document.getElementById('partnerMissionsList');
   if (!list) return;
 
   list.replaceChildren();
 
-  if (!adCampaigns.length) {
-    const empty = document.createElement('p');
-    empty.textContent = 'Рекламные кампании пока не созданы.';
-    list.append(empty);
-  }
+  const now = Date.now();
 
-  adCampaigns.forEach(campaign => {
-    const card = document.createElement('div');
-    card.className = 'settings-card';
+  const missions = adCampaigns.filter(campaign => {
+    if (campaign.status !== 'active') return false;
+    if (String(campaign.placement || '').toLowerCase() !== 'challenges') {
+      return false;
+    }
 
-    const title = document.createElement('b');
-    title.textContent = campaign.name;
+    if (campaign.start && now < new Date(campaign.start).getTime()) return false;
+    if (campaign.end && now > new Date(campaign.end).getTime()) return false;
 
-    const status = document.createElement('p');
-    status.className = 'ad-campaign-status';
-    status.textContent =
-      campaign.status === 'active' ? '● ACTIVE' : '● PAUSED';
-
-    const details = document.createElement('p');
-    details.textContent = `${campaign.type} · ${campaign.placement}`;
-
-    const description = document.createElement('p');
-    description.textContent = campaign.description || 'Без описания';
-
-    const advertiser = document.createElement('p');
-    advertiser.textContent =
-      `Рекламодатель: ${campaign.advertiser || 'Не указан'}`;
-
-    const dates = document.createElement('p');
-    dates.textContent =
-      `Период: ${campaign.start || 'Не задано'} — ${campaign.end || 'Не задано'}`;
-
-    const limit = document.createElement('p');
-    limit.textContent =
-      `Лимит показов: ${campaign.limit || 'Без ограничения'}`;
-
-    card.append(title, status, details, description, advertiser, dates, limit);
-
-    const actions = document.createElement('div');
-    actions.className = 'ad-campaign-actions';
-
-    [
-      [campaign.status === 'active' ? 'PAUSE' : 'ACTIVATE', 'toggle'],
-      ['EDIT', 'edit'],
-      ['DELETE', 'delete']
-    ].forEach(([label, action]) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = label;
-      button.dataset.action = action;
-      button.dataset.id = campaign.id;
-      actions.append(button);
-    });
-
-    card.append(actions);
-    list.append(card);
+    return true;
   });
 
-    adUpdateStats();
-adRenderHome();
-adRenderPartnerMissions();
+  if (!missions.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Новых партнёрских заданий пока нет.';
+    list.append(empty);
+    return;
+  }
+
+  missions.forEach(campaign => {
+    const card = document.createElement('div');
+    card.className = 'settings-card partner-mission-card';
+
+    const storageKey = 'shlyapa_mission_views_' + campaign.id;
+    const views = Number(localStorage.getItem(storageKey)) || 0;
+    const goal = 10;
+    const progress = Math.min(views, goal);
+    const isVideo = String(campaign.type).toLowerCase() === 'video';
+
+    const title = document.createElement('h3');
+    title.textContent = campaign.name;
+
+    const sponsor = document.createElement('small');
+    sponsor.textContent =
+      'PARTNER · ' + (campaign.advertiser || 'SHLYAPACOIN');
+
+    const description = document.createElement('p');
+    description.textContent = campaign.description || '';
+
+    const requirements = document.createElement('p');
+    requirements.textContent =
+      campaign.missionDetails || 'Посмотри рекламное видео полностью 10 раз.';
+
+    card.append(sponsor, title, description, requirements);
+
+    if (campaign.media) {
+      const media = document.createElement(isVideo ? 'video' : 'img');
+
+      media.className = 'home-ad-media';
+      media.src = campaign.media;
+
+      if (isVideo) {
+        media.controls = true;
+        media.playsInline = true;
+        media.preload = 'metadata';
+
+        media.addEventListener('ended', () => {
+          const currentViews =
+            Number(localStorage.getItem(storageKey)) || 0;
+
+          if (currentViews >= goal) return;
+
+          localStorage.setItem(storageKey, String(currentViews + 1));
+          adRenderPartnerMissions();
+        });
+      } else {
+        media.alt = campaign.name;
+      }
+
+      card.append(media);
+    }
+
+    const reward = document.createElement('div');
+    reward.className = 'home-ad-title';
+    reward.textContent =
+      '+' + (Number(campaign.reward) || 0).toLocaleString('ru-RU') +
+      ' CROWNS';
+
+    card.append(reward);
+
+    if (isVideo) {
+      const progressLabel = document.createElement('p');
+      progressLabel.textContent =
+        'COMPLETED VIEWS: ' + progress + ' / ' + goal;
+
+      card.append(progressLabel);
+
+      const progressBar = document.createElement('div');
+      progressBar.style.cssText =
+        'height:8px;background:#29251d;border-radius:20px;overflow:hidden;margin:10px 0 16px;';
+
+      const fill = document.createElement('div');
+      fill.style.cssText =
+        'height:100%;width:' + (progress / goal * 100) +
+        '%;background:linear-gradient(90deg,#b68b3d,#f0d28b);transition:width .3s ease;';
+
+      progressBar.append(fill);
+      card.append(progressBar);
+
+      const status = document.createElement('p');
+      status.textContent = progress >= goal
+        ? 'MISSION COMPLETED — REWARD READY'
+        : 'Посмотри видео до конца, чтобы засчитать просмотр.';
+
+      card.append(status);
+    } else {
+      const notice = document.createElement('p');
+      notice.textContent =
+        'Для задания с подсчётом просмотров необходимо рекламное видео.';
+      card.append(notice);
+    }
+
+    if (campaign.link) {
+      const link = document.createElement('a');
+      link.className = 'home-ad-link';
+      link.href = campaign.link;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'OPEN PARTNER ↗';
+
+      card.append(link);
+    }
+
+    list.append(card);
+  });
 }
+
 // CLUB CHALLENGES — PARTNER MISSIONS
 
 function adRenderPartnerMissions() {
