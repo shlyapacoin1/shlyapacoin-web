@@ -957,12 +957,10 @@
         <strong>♛</strong>
       </button>
   </section>
-  <!-- ADMIN PANEL SCREEN -->
+  <!-- ADMIN PANEL -->
 <section class="admin-panel-screen" id="adminPanelScreen" hidden>
 
-  <button class="wheel-back" id="adminPanelBack">
-    ← BACK
-  </button>
+  <button class="wheel-back" id="adminPanelBack">← BACK</button>
 
   <div class="settings-heading">
     <small>THE CROWN CLUB</small>
@@ -980,37 +978,182 @@
   <div class="settings-card">
     <small>MANAGEMENT</small>
 
-    <div class="settings-item">
+    <button class="settings-item" id="adminPlayersOpen" type="button">
       <div>
         <b>PLAYERS</b>
         <p>Пользователи и балансы</p>
       </div>
       <strong>›</strong>
-    </div>
+    </button>
 
-    <div class="settings-item">
+    <button class="settings-item" id="adminRequestsOpen" type="button">
       <div>
         <b>REQUESTS</b>
         <p>Заявки на обмен и вывод</p>
       </div>
       <strong>›</strong>
-    </div>
+    </button>
 
-    <div class="settings-item">
+    <button class="settings-item" id="adminEconomyOpen" type="button">
       <div>
         <b>ECONOMY</b>
         <p>Настройки валюты и наград</p>
       </div>
       <strong>›</strong>
-    </div>
+    </button>
 
-    <div class="settings-item">
+    <button class="settings-item" id="adminTasksOpen" type="button">
       <div>
         <b>TASKS</b>
         <p>Управление игровыми заданиями</p>
       </div>
       <strong>›</strong>
+    </button>
+  </div>
+</section>
+
+
+<!-- ADMIN PLAYERS -->
+<section class="admin-panel-screen" id="adminPlayersScreen" hidden>
+
+  <button class="wheel-back" id="adminPlayersBack">← BACK</button>
+
+  <div class="settings-heading">
+    <small>ADMIN CONTROL</small>
+    <h2>PLAYERS</h2>
+    <p>Управление участниками</p>
+  </div>
+
+  <div class="settings-card">
+    <small>PLAYER SEARCH</small>
+    <input id="adminPlayerSearch" type="text"
+      placeholder="Telegram ID игрока">
+    <button class="administration-write" id="adminPlayerSearchButton">
+      SEARCH PLAYER
+    </button>
+  </div>
+
+  <div class="settings-card" id="adminPlayerResult">
+    <small>PLAYER PROFILE</small>
+    <p>Найди игрока, чтобы просмотреть его профиль.</p>
+  </div>
+
+</section>
+
+
+<!-- ADMIN REQUESTS -->
+<section class="admin-panel-screen" id="adminRequestsScreen" hidden>
+
+  <button class="wheel-back" id="adminRequestsBack">← BACK</button>
+
+  <div class="settings-heading">
+    <small>ADMIN CONTROL</small>
+    <h2>REQUESTS</h2>
+    <p>Управление заявками игроков</p>
+  </div>
+
+  <div class="settings-card">
+    <small>REQUEST CATEGORIES</small>
+
+    <div class="settings-item">
+      <b>TELEGRAM STARS</b>
+      <strong>›</strong>
     </div>
+
+    <div class="settings-item">
+      <b>TELEGRAM GIFTS</b>
+      <strong>›</strong>
+    </div>
+
+    <div class="settings-item">
+      <b>GAME CURRENCY</b>
+      <strong>›</strong>
+    </div>
+  </div>
+
+  <div class="settings-card" id="adminRequestsList">
+    <small>REQUEST LIST</small>
+    <p>Здесь будут отображаться заявки игроков.</p>
+  </div>
+
+</section>
+
+
+<!-- ADMIN ECONOMY -->
+<section class="admin-panel-screen" id="adminEconomyScreen" hidden>
+
+  <button class="wheel-back" id="adminEconomyBack">← BACK</button>
+
+  <div class="settings-heading">
+    <small>ADMIN CONTROL</small>
+    <h2>ECONOMY</h2>
+    <p>Экономика CROWNS</p>
+  </div>
+
+  <div class="settings-card">
+    <small>REWARD SETTINGS</small>
+
+    <label>Награда за нажатие</label>
+    <input id="adminTapReward" type="number" min="0">
+
+    <label>Награда Daily Login</label>
+    <input id="adminDailyReward" type="number" min="0">
+
+    <label>Награда Active Player</label>
+    <input id="adminActiveReward" type="number" min="0">
+  </div>
+
+  <div class="settings-card">
+    <small>MEMBERSHIP</small>
+
+    <label>MEMBER CARD — CROWNS</label>
+    <input id="adminMemberPrice" type="number" min="0">
+
+    <label>ELITE PLAYER — CROWNS</label>
+    <input id="adminElitePrice" type="number" min="0">
+  </div>
+
+  <button class="administration-write" id="adminEconomySave">
+    SAVE ECONOMY SETTINGS
+  </button>
+
+</section>
+
+
+<!-- ADMIN TASKS -->
+<section class="admin-panel-screen" id="adminTasksScreen" hidden>
+
+  <button class="wheel-back" id="adminTasksBack">← BACK</button>
+
+  <div class="settings-heading">
+    <small>ADMIN CONTROL</small>
+    <h2>TASKS</h2>
+    <p>Управление заданиями</p>
+  </div>
+
+  <div class="settings-card">
+    <small>CREATE TASK</small>
+
+    <label>Название задания</label>
+    <input id="adminTaskTitle" type="text"
+      placeholder="Название задания">
+
+    <label>Условие</label>
+    <input id="adminTaskGoal" type="number" min="1"
+      placeholder="Количество">
+
+    <label>Награда CROWNS</label>
+    <input id="adminTaskReward" type="number" min="0"
+      placeholder="Награда">
+
+    <button class="administration-write" id="adminTaskCreate">
+      CREATE TASK
+    </button>
+  </div>
+
+  <div class="settings-card" id="adminTasksList">
+    <small>ACTIVE TASKS</small>
+    <p>Здесь будут отображаться задания.</p>
   </div>
 
 </section>
