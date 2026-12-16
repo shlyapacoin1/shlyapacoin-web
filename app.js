@@ -1085,6 +1085,40 @@ const supportOpen = $('supportOpen');
 const administrationBack = $('administrationBack');
 const memberCard = $('memberCard');
 const aboutScreen = $('aboutScreen');
+// MEMBER BENEFITS SCREENS
+const exclusiveStatusScreen = $('exclusiveStatusScreen');
+const privateAccessScreen = $('privateAccessScreen');
+const secretRewardsScreen = $('secretRewardsScreen');
+
+$('exclusiveStatusOpen')?.addEventListener('click', () => {
+  clubScreen.hidden = true;
+  exclusiveStatusScreen.hidden = false;
+});
+
+$('privateAccessOpen')?.addEventListener('click', () => {
+  clubScreen.hidden = true;
+  privateAccessScreen.hidden = false;
+});
+
+$('secretRewardsOpen')?.addEventListener('click', () => {
+  clubScreen.hidden = true;
+  secretRewardsScreen.hidden = false;
+});
+
+$('exclusiveStatusBack')?.addEventListener('click', () => {
+  exclusiveStatusScreen.hidden = true;
+  clubScreen.hidden = false;
+});
+
+$('privateAccessBack')?.addEventListener('click', () => {
+  privateAccessScreen.hidden = true;
+  clubScreen.hidden = false;
+});
+
+$('secretRewardsBack')?.addEventListener('click', () => {
+  secretRewardsScreen.hidden = true;
+  clubScreen.hidden = false;
+});
 
 $('aboutOpen')?.addEventListener('click', () => {
   settingsScreen.hidden = true;
