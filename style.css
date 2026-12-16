@@ -2665,24 +2665,34 @@ nav small {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 15px;
-  background: #12110e;
-  border-bottom: 1px solid rgba(217,180,94,.1);
+  padding: 16px;
+  margin-bottom: 10px;
+  background: linear-gradient(145deg, #19160f, #0d0d0d);
+  border: 1px solid rgba(217,180,94,.45);
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(217,180,94,.06);
+  transition: .25s ease;
 }
 
 .club-benefit > span {
-  color: #d9b45e;
+  color: #e4c477;
   font-size: 22px;
   width: 30px;
   text-align: center;
+  text-shadow: 0 0 10px rgba(217,180,94,.3);
 }
 
-.club-benefit:first-of-type {
-  border-radius: 10px 10px 0 0;
+.club-benefit b {
+  color: #e4c477;
 }
 
-.club-benefit:last-of-type {
-  border-radius: 0 0 10px 10px;
+.club-benefit p {
+  color: #918a7c;
+}
+
+.club-benefit:active {
+  border-color: #e4c477;
+  box-shadow: 0 0 16px rgba(217,180,94,.18);
 }
 
 /* ANNOUNCEMENTS */
