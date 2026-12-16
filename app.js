@@ -2769,6 +2769,7 @@ adRenderCampaigns();
 // ADVERTISING FORM TOGGLE — FINAL
 
 document.addEventListener('click', function(event) {
+  alert('CLICK HANDLER WORKS');
   const toggle = event.target.closest('#adCreateToggle');
 
   if (!toggle) return;
