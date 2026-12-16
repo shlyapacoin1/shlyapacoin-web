@@ -2330,6 +2330,7 @@ function adUpdateStats() {
 
 // HOME ADVERTISING RENDERER
 
+
 function adRenderPartnerMissions() {
   const list = document.getElementById('partnerMissionsList');
   if (!list) return;
@@ -2337,6 +2338,7 @@ function adRenderPartnerMissions() {
   list.replaceChildren();
 
   const now = Date.now();
+  const goal = 10;
 
   const missions = adCampaigns.filter(campaign => {
     if (campaign.status !== 'active') return false;
@@ -2362,17 +2364,20 @@ function adRenderPartnerMissions() {
     card.className = 'settings-card partner-mission-card';
 
     const storageKey = 'shlyapa_mission_views_' + campaign.id;
+    const claimedKey = 'shlyapa_mission_claimed_' + campaign.id;
+
     const views = Number(localStorage.getItem(storageKey)) || 0;
-    const goal = 10;
     const progress = Math.min(views, goal);
     const isVideo = String(campaign.type).toLowerCase() === 'video';
-
-    const title = document.createElement('h3');
-    title.textContent = campaign.name;
+    const isClaimed = localStorage.getItem(claimedKey) === 'true';
+    const isCompleted = progress >= goal;
 
     const sponsor = document.createElement('small');
     sponsor.textContent =
       'PARTNER · ' + (campaign.advertiser || 'SHLYAPACOIN');
+
+    const title = document.createElement('h3');
+    title.textContent = campaign.name;
 
     const description = document.createElement('p');
     description.textContent = campaign.description || '';
@@ -2384,7 +2389,9 @@ function adRenderPartnerMissions() {
     card.append(sponsor, title, description, requirements);
 
     if (campaign.media) {
-      const media = document.createElement(isVideo ? 'video' : 'img');
+      const media = document.createElement(
+        isVideo ? 'video' : 'img'
+      );
 
       media.className = 'home-ad-media';
       media.src = campaign.media;
@@ -2399,8 +2406,13 @@ function adRenderPartnerMissions() {
             Number(localStorage.getItem(storageKey)) || 0;
 
           if (currentViews >= goal) return;
+          if (localStorage.getItem(claimedKey) === 'true') return;
 
-          localStorage.setItem(storageKey, String(currentViews + 1));
+          localStorage.setItem(
+            storageKey,
+            String(currentViews + 1)
+          );
+
           adRenderPartnerMissions();
         });
       } else {
@@ -2420,6 +2432,7 @@ function adRenderPartnerMissions() {
 
     if (isVideo) {
       const progressLabel = document.createElement('p');
+      progressLabel.className = 'mission-progress-label';
       progressLabel.textContent =
         'COMPLETED VIEWS: ' + progress + ' / ' + goal;
 
@@ -2432,17 +2445,52 @@ function adRenderPartnerMissions() {
       const fill = document.createElement('div');
       fill.style.cssText =
         'height:100%;width:' + (progress / goal * 100) +
-        '%;background:linear-gradient(90deg,#b68b3d,#f0d28b);transition:width .3s ease;';
+        '%;background:linear-gradient(90deg,#b68b3d,#f0d28b);transition:width .4s ease;';
 
       progressBar.append(fill);
       card.append(progressBar);
 
       const status = document.createElement('p');
-      status.textContent = progress >= goal
-        ? 'MISSION COMPLETED — REWARD READY'
-        : 'Посмотри видео до конца, чтобы засчитать просмотр.';
+      status.className = 'mission-status';
+
+      if (isClaimed) {
+        status.textContent = 'REWARD CLAIMED — DEMO ONLY';
+      } else if (isCompleted) {
+        status.textContent = 'MISSION COMPLETED — REWARD READY';
+      } else {
+        status.textContent =
+          'Посмотри видео до конца, чтобы засчитать просмотр.';
+      }
 
       card.append(status);
+
+      const claimButton = document.createElement('button');
+      claimButton.className = 'home-ad-link mission-claim-button';
+      claimButton.type = 'button';
+
+      if (isClaimed) {
+        claimButton.textContent = 'REWARD CLAIMED';
+        claimButton.disabled = true;
+      } else if (isCompleted) {
+        claimButton.textContent = 'CLAIM REWARD';
+        claimButton.addEventListener('click', () => {
+          localStorage.setItem(claimedKey, 'true');
+          adRenderPartnerMissions();
+        });
+      } else {
+        claimButton.textContent = 'WATCH VIDEO · ' + progress + '/' + goal;
+        claimButton.disabled = true;
+      }
+
+      card.append(claimButton);
+
+      const demoNote = document.createElement('small');
+      demoNote.className = 'mission-demo-note';
+      demoNote.textContent =
+        'DEMO MODE · CROWNS are not credited yet.';
+
+      card.append(demoNote);
+
     } else {
       const notice = document.createElement('p');
       notice.textContent =
@@ -2464,6 +2512,7 @@ function adRenderPartnerMissions() {
     list.append(card);
   });
 }
+
 
 // CLUB CHALLENGES — PARTNER MISSIONS
 
