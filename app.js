@@ -2681,21 +2681,27 @@ const reward =
     : null;
 
   const campaign = {
-    id: editingId || String(Date.now()),
-    name,
-    description,
-    type,
-    media,
-    link,
-    placement,
-    start,
-    end,
-    limit,
-        advertiser,
-    missionDetails,
-    reward,
-    status: existing?.status || 'paused'
-  };
+  id: editingId || String(Date.now()),
+  name,
+  description,
+  type,
+  media,
+  link,
+  placement,
+  start,
+  end,
+  limit,
+  advertiser,
+  missionDetails,
+  reward,
+  impressions: existing
+    ? Number(existing.impressions || 0)
+    : 0,
+  clicks: existing
+    ? Number(existing.clicks || 0)
+    : 0,
+  status: existing?.status || 'paused'
+};
 
   if (existing) {
     Object.assign(existing, campaign);
