@@ -535,7 +535,7 @@ const nftProducts = [
     name: 'GOLDEN TICKET',
     rarity: 'RARE',
     price: 300000,
-    image: 'assets/nft-ticket.png.PMG',
+    image: 'assets/nft-ticket.png.PNG',
     days: 10
   },
   {
