@@ -3831,5 +3831,44 @@ nav.premium-nav small {
   color: #d9b45e;
   font-size: 23px;
 }
+/* ADMIN PANEL — INTERACTION */
+
+.admin-panel-screen .settings-item {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background .25s ease,
+    padding-left .25s ease,
+    border-color .25s ease;
+}
+
+.admin-panel-screen .settings-item:active {
+  background: rgba(217,180,94,.08);
+  padding-left: 21px;
+}
+
+.admin-panel-screen .settings-item strong {
+  transition: transform .25s ease, text-shadow .25s ease;
+}
+
+.admin-panel-screen .settings-item:active strong {
+  transform: translateX(3px);
+  text-shadow: 0 0 12px rgba(217,180,94,.7);
+}
+
+.admin-panel-screen .administration-card {
+  animation: adminCardAppear .55s ease both;
+}
+
+@keyframes adminCardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 
