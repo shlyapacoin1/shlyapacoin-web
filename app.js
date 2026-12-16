@@ -2446,7 +2446,206 @@ function adRenderCampaigns() {
 }
 
 }
+// UNIVERSAL ADVERTISING ENGINE
 
+window.adImpressionsTracked =
+  window.adImpressionsTracked || new WeakSet();
+
+window.adVideoObserver =
+  window.adVideoObserver || new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+      const element = entry.target;
+
+      if (element.classList.contains('home-ad-card')) {
+        const campaign = element._adCampaign;
+
+        if (
+          entry.isIntersecting &&
+          entry.intersectionRatio >= 0.5 &&
+          campaign &&
+          !window.adImpressionsTracked.has(campaign)
+        ) {
+          window.adImpressionsTracked.add(campaign);
+
+          campaign.impressions =
+            Number(campaign.impressions || 0) + 1;
+
+          adSaveCampaigns();
+          adUpdateStats();
+        }
+      }
+
+      if (element.tagName === 'VIDEO') {
+        if (
+          entry.isIntersecting &&
+          entry.intersectionRatio >= 0.5 &&
+          !document.hidden
+        ) {
+          element.play().catch(() => {});
+        } else {
+          element.pause();
+        }
+      }
+    });
+
+  }, {
+    threshold: 0.5
+  });
+
+
+function adRenderPlacement(placement, wrapperId, contentId) {
+  const wrapper = document.getElementById(wrapperId);
+  const content = document.getElementById(contentId);
+
+  if (!wrapper || !content) return;
+
+  content.querySelectorAll('video').forEach(video => {
+    video.pause();
+    window.adVideoObserver.unobserve(video);
+  });
+
+  content.querySelectorAll('.home-ad-card').forEach(card => {
+    window.adVideoObserver.unobserve(card);
+  });
+
+  content.replaceChildren();
+
+  const now = Date.now();
+
+  const campaigns = adCampaigns.filter(campaign => {
+    if (campaign.status !== 'active') return false;
+
+    if (
+      String(campaign.placement || '').toLowerCase() !== placement
+    ) return false;
+
+    if (campaign.start && now < new Date(campaign.start).getTime()) {
+      return false;
+    }
+
+    if (campaign.end && now > new Date(campaign.end).getTime()) {
+      return false;
+    }
+
+    const limit = Number(campaign.limit) || 0;
+
+    if (limit > 0 &&
+        Number(campaign.impressions || 0) >= limit) {
+      return false;
+    }
+
+    return true;
+  });
+
+  if (!campaigns.length) {
+    wrapper.hidden = true;
+    return;
+  }
+
+  campaigns.forEach(campaign => {
+    const card = document.createElement('div');
+    card.className = 'settings-card home-ad-card';
+    card._adCampaign = campaign;
+
+    const sponsor = document.createElement('small');
+    sponsor.textContent =
+      'SPONSORED · ' + (campaign.advertiser || 'PARTNER');
+
+    const title = document.createElement('h3');
+    title.textContent = campaign.name || 'PARTNER OFFER';
+
+    const description = document.createElement('p');
+    description.textContent = campaign.description || '';
+
+    card.append(sponsor, title, description);
+
+    if (campaign.media) {
+      const isVideo =
+        String(campaign.type || '').toLowerCase() === 'video';
+
+      const media = document.createElement(
+        isVideo ? 'video' : 'img'
+      );
+
+      media.className = 'home-ad-media';
+      media.src = campaign.media;
+
+      if (isVideo) {
+        media.controls = false;
+        media.autoplay = true;
+        media.muted = true;
+        media.defaultMuted = true;
+        media.loop = true;
+        media.playsInline = true;
+        media.preload = 'auto';
+
+        media.setAttribute('autoplay', '');
+        media.setAttribute('muted', '');
+        media.setAttribute('loop', '');
+        media.setAttribute('playsinline', '');
+
+        media.style.pointerEvents = 'none';
+
+        media.addEventListener('contextmenu', event => {
+          event.preventDefault();
+        });
+
+        window.adVideoObserver.observe(media);
+      } else {
+        media.alt = campaign.name || 'Advertisement';
+      }
+
+      card.append(media);
+    }
+
+    if (campaign.link) {
+      const link = document.createElement('a');
+
+      link.className = 'home-ad-link';
+      link.href = campaign.link;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'LEARN MORE ↗';
+
+      link.addEventListener('click', () => {
+        campaign.clicks = Number(campaign.clicks || 0) + 1;
+        adSaveCampaigns();
+        adUpdateStats();
+      });
+
+      card.append(link);
+    }
+
+    content.append(card);
+    window.adVideoObserver.observe(card);
+  });
+
+  wrapper.hidden = false;
+}
+
+
+// UNIVERSAL VIDEO VISIBILITY CONTROL
+
+if (!window.adVideoVisibilityHandler) {
+  window.adVideoVisibilityHandler = () => {
+    document.querySelectorAll(
+      '#homeAdContent video, #clubAdContent video, #storeAdContent video'
+    ).forEach(video => {
+      if (document.hidden) {
+        video.pause();
+      } else {
+        window.adVideoObserver.unobserve(video);
+        window.adVideoObserver.observe(video);
+      }
+    });
+  };
+
+  document.addEventListener(
+    'visibilitychange',
+    window.adVideoVisibilityHandler
+  );
+}
 // HOME ADVERTISING RENDERER
 
 function adRenderHome() {
