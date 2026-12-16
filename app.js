@@ -2655,6 +2655,21 @@ function adRenderHome() {
     'homeAdContent'
   );
 }
+function adRenderClub() {
+  adRenderPlacement(
+    'club',
+    'clubAdvertising',
+    'clubAdContent'
+  );
+}
+
+function adRenderStore() {
+  adRenderPlacement(
+    'store',
+    'storeAdvertising',
+    'storeAdContent'
+  );
+}
 
 
 function adRenderPartnerMissions() {
