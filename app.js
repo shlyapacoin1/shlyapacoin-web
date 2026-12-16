@@ -2476,7 +2476,8 @@ function adRenderCampaigns() {
   });
 
     adUpdateStats();
-  adRenderHome();
+adRenderHome();
+adRenderPartnerMissions();
 }
 // CLUB CHALLENGES — PARTNER MISSIONS
 
