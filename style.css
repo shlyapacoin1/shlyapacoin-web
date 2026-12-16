@@ -4579,6 +4579,43 @@ nav.premium-nav small {
     transform: translateY(0);
   }
 }
+/* PARTNER MISSION — CLAIM BUTTON */
+
+.mission-claim-button {
+  width: 100%;
+  margin-top: 12px;
+  border: 1px solid rgba(240,210,139,.65);
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.mission-claim-button:not(:disabled) {
+  background: linear-gradient(135deg,#f0d28b,#b68b3d);
+  color: #100e09;
+  font-weight: 800;
+  box-shadow: 0 4px 18px rgba(217,180,94,.18);
+}
+
+.mission-claim-button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  filter: grayscale(.5);
+}
+
+.mission-demo-note {
+  display: block;
+  margin-top: 12px;
+  color: #8e805f;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-align: center;
+}
+
+.mission-status {
+  color: #d8b568;
+  font-size: 11px;
+  letter-spacing: .7px;
+}
 
 
 
