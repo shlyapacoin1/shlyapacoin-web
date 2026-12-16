@@ -3681,5 +3681,27 @@ nav button.active small {
     animation: none;
   }
 }
+/* SHLYAPACOIN — SCREEN EXIT ANIMATION */
+
+@keyframes screenExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.app [id$="Screen"].screen-exit {
+  animation: screenExit .18s ease forwards !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app [id$="Screen"].screen-exit {
+    animation: none !important;
+  }
+}
 
 
