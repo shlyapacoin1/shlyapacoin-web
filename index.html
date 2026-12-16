@@ -1019,7 +1019,76 @@
   </div>
 </section>
 
+<!-- ADMIN ADVERTISING -->
+<section class="admin-panel-screen" id="adminAdvertisingScreen" hidden>
 
+  <button class="wheel-back" id="adminAdvertisingBack">
+    ← BACK
+  </button>
+
+  <div class="settings-heading">
+    <small>SHLYAPACOIN CONTROL</small>
+    <h2>ADVERTISING</h2>
+    <p>Рекламный центр THE CROWN CLUB</p>
+  </div>
+
+  <div class="administration-card">
+    <div class="administration-avatar">♛</div>
+    <small>ADVERTISING MANAGEMENT</small>
+    <h3>CAMPAIGN CENTER</h3>
+    <p>Создание и управление рекламными кампаниями</p>
+  </div>
+
+  <div class="settings-card">
+    <small>CREATE CAMPAIGN</small>
+
+    <label>Название кампании</label>
+    <input id="adCampaignName" type="text"
+      placeholder="Название рекламы">
+
+    <label>Описание</label>
+    <textarea id="adCampaignDescription"
+      placeholder="Описание рекламной кампании"></textarea>
+
+    <label>Формат рекламы</label>
+    <select id="adCampaignType">
+      <option value="banner">IMAGE BANNER</option>
+      <option value="video">VIDEO AD</option>
+      <option value="link">LINK AD</option>
+      <option value="card">SPONSORED CARD</option>
+      <option value="carousel">IMAGE CAROUSEL</option>
+      <option value="article">SPONSORED ARTICLE</option>
+    </select>
+
+    <label>Ссылка на изображение или видео</label>
+    <input id="adCampaignMedia" type="url"
+      placeholder="https://...">
+
+    <label>Ссылка назначения</label>
+    <input id="adCampaignLink" type="url"
+      placeholder="https://...">
+
+    <label>Место размещения</label>
+    <select id="adCampaignPlacement">
+      <option value="home">HOME</option>
+      <option value="club">CLUB</option>
+      <option value="challenges">CLUB CHALLENGES</option>
+      <option value="store">STORE</option>
+    </select>
+
+    <button class="administration-write" id="adCampaignCreate">
+      CREATE CAMPAIGN
+    </button>
+  </div>
+
+  <div class="settings-card">
+    <small>CAMPAIGN MANAGEMENT</small>
+    <div id="adCampaignList">
+      <p>Рекламные кампании пока не созданы.</p>
+    </div>
+  </div>
+
+</section>
 <!-- ADMIN PLAYERS -->
 <section class="admin-panel-screen" id="adminPlayersScreen" hidden>
 
