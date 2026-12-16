@@ -2514,10 +2514,14 @@ function adRenderHome() {
       media.src = campaign.media;
 
       if (isVideo) {
-        media.controls = true;
-        media.playsInline = true;
-        media.preload = 'metadata';
-      } else {
+  media.controls = true;
+  media.playsInline = true;
+  media.autoplay = true;
+  media.muted = true;
+  media.loop = true;
+  media.preload = 'auto';
+}
+      else {
         media.alt = campaign.name || 'Advertisement';
       }
 
