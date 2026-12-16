@@ -3659,5 +3659,27 @@ nav button.active::before {
 nav button.active small {
   color: #e5c47d;
 }
+/* SHLYAPACOIN — SMOOTH SCREEN TRANSITIONS */
+
+@keyframes screenEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app > div:not([hidden]) {
+  animation: screenEnter .32s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app > div:not([hidden]) {
+    animation: none;
+  }
+}
 
 
