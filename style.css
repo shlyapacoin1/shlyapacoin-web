@@ -3596,5 +3596,18 @@ nav small {
   font-weight: bold;
   letter-spacing: 1.5px;
 }
+.elite-player-badge {
+  display: inline-block;
+  margin: 9px auto 12px;
+  padding: 7px 14px;
+  border: 1px solid rgba(217,180,94,.65);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(217,180,94,.18), rgba(20,16,8,.95));
+  color: #e4c477;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  box-shadow: 0 0 18px rgba(217,180,94,.12);
+}
 
 
