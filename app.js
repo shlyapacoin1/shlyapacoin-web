@@ -2792,6 +2792,7 @@ document.addEventListener('click', function(event) {
 
   console.log('FORM OPEN:', isOpen);
 });
+alert('FORM OPEN: ' + isOpen);
 
 loadPlayer();
 
