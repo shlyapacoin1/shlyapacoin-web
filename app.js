@@ -2719,8 +2719,10 @@ const reward =
     'adCampaignLink',
     'adCampaignStart',
     'adCampaignEnd',
-    'adCampaignImpressionLimit',
-    'adCampaignAdvertiser'
+        'adCampaignImpressionLimit',
+    'adCampaignAdvertiser',
+    'adCampaignMissionDetails',
+    'adCampaignReward'
   ].forEach(id => adSetValue(id, ''));
 
   adRenderCampaigns();
