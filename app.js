@@ -2498,9 +2498,22 @@ window.adVideoObserver =
       }
     });
 
-  }, {
-    threshold: 0.5
-  });
+        }, {
+          threshold: 0.5
+        })
+      : {
+          observe: element => {
+            if (element.tagName === 'VIDEO' && !document.hidden) {
+              element.play().catch(() => {});
+            }
+          },
+          unobserve: element => {
+            if (element.tagName === 'VIDEO') {
+              element.pause();
+            }
+          }
+        }
+  );
 
 
 function adRenderPlacement(placement, wrapperId, contentId) {
