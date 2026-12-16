@@ -2546,6 +2546,27 @@ document.addEventListener('click', event => {
 
 adRenderCampaigns();
 
+ // ADVERTISING FORM TOGGLE
+
+document.addEventListener('click', event => {
+  const toggle = event.target.closest('#adCreateToggle');
+
+  if (!toggle) return;
+
+  const form = document.getElementById('adCreateCard');
+
+  if (!form) {
+    alert('Форма создания кампании не найдена.');
+    return;
+  }
+
+  const isOpen = form.classList.toggle('ad-form-open');
+
+  toggle.innerHTML = isOpen
+    ? '<span>−</span> CLOSE CAMPAIGN FORM'
+    : '<span>＋</span> CREATE NEW CAMPAIGN';
+});
+
 loadPlayer();
 
 
