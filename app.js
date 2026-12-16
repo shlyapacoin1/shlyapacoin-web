@@ -2389,6 +2389,24 @@ adCampaignCreate?.addEventListener('click', () => {
   alert('Кампания добавлена в черновики.');
 });
 
+// ADVERTISING FORM TOGGLE
+
+const adCreateToggle =
+  document.getElementById('adCreateToggle');
+
+const adCreateCard =
+  document.getElementById('adCreateCard');
+
+adCreateToggle?.addEventListener('click', () => {
+  const isOpen =
+    adCreateCard?.classList.toggle('ad-form-open');
+
+  adCreateToggle.innerHTML = isOpen
+    ? '<span>−</span> CLOSE CAMPAIGN FORM'
+    : '<span>＋</span> CREATE NEW CAMPAIGN';
+});
+
+
 loadPlayer();
 
 
