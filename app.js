@@ -2536,8 +2536,9 @@ const reward =
     end,
     limit,
     advertiser,
-    status: existing?.status || 'paused'
-  };
+missionDetails,
+reward,
+status: existing?.status || 'paused'
 
   if (existing) {
     Object.assign(existing, campaign);
