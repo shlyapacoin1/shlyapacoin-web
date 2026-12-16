@@ -2422,6 +2422,10 @@ function adRenderCampaigns() {
   adSaveCampaigns();
 }
 
+}
+
+// HOME ADVERTISING RENDERER
+
 // HOME ADVERTISING RENDERER
 
 
