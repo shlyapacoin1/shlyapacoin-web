@@ -2421,6 +2421,7 @@ function adRenderCampaigns() {
   if (typeof adRenderPartnerMissions === 'function') {
     adRenderPartnerMissions();
   }
+  adSaveCampaigns();
 }
 // HOME ADVERTISING RENDERER
 
