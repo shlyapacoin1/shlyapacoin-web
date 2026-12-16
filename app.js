@@ -2299,6 +2299,7 @@ setInterval(render, 1000);
   });
 })();
 
+
 // ADMIN ADVERTISING — CAMPAIGN MANAGER
 
 const adCampaignCreate =
@@ -2307,20 +2308,124 @@ const adCampaignCreate =
 const adCampaignList =
   document.getElementById('adCampaignList');
 
-adCampaignCreate?.addEventListener('click', () => {
-  const getValue = id =>
-    document.getElementById(id)?.value.trim() || '';
+const adCampaigns = [];
 
-  const name = getValue('adCampaignName');
-  const description = getValue('adCampaignDescription');
-  const type = getValue('adCampaignType');
-  const media = getValue('adCampaignMedia');
-  const link = getValue('adCampaignLink');
-  const placement = getValue('adCampaignPlacement');
-  const start = getValue('adCampaignStart');
-  const end = getValue('adCampaignEnd');
-  const impressionLimit = getValue('adCampaignImpressionLimit');
-  const advertiser = getValue('adCampaignAdvertiser');
+function adGetValue(id) {
+  return document.getElementById(id)?.value.trim() || '';
+}
+
+function adSetValue(id, value) {
+  const field = document.getElementById(id);
+  if (field) field.value = value || '';
+}
+
+function adUpdateStats() {
+  const total = adCampaigns.length;
+  const active = adCampaigns.filter(
+    item => item.status === 'active'
+  ).length;
+
+  const totalElement =
+    document.getElementById('adTotalCampaigns');
+
+  const activeElement =
+    document.getElementById('adActiveCampaigns');
+
+  if (totalElement) totalElement.textContent = total;
+  if (activeElement) activeElement.textContent = active;
+}
+
+function adRenderCampaigns() {
+  if (!adCampaignList) return;
+
+  adCampaignList.replaceChildren();
+
+  if (!adCampaigns.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Рекламные кампании пока не созданы.';
+    adCampaignList.append(empty);
+  }
+
+  adCampaigns.forEach(campaign => {
+    const card = document.createElement('div');
+    card.className = 'settings-card';
+
+    const title = document.createElement('b');
+    title.textContent = campaign.name;
+
+    const status = document.createElement('p');
+    status.className = 'ad-campaign-status';
+    status.textContent =
+      campaign.status === 'active' ? '● ACTIVE' : '● PAUSED';
+
+    const details = document.createElement('p');
+    details.textContent =
+      `${campaign.type} · ${campaign.placement}`;
+
+    const description = document.createElement('p');
+    description.textContent =
+      campaign.description || 'Без описания';
+
+    const advertiser = document.createElement('p');
+    advertiser.textContent =
+      `Рекламодатель: ${campaign.advertiser || 'Не указан'}`;
+
+    const dates = document.createElement('p');
+    dates.textContent =
+      `Период: ${campaign.start || 'Не задано'} — ${campaign.end || 'Не задано'}`;
+
+    const limit = document.createElement('p');
+    limit.textContent =
+      `Лимит показов: ${campaign.limit || 'Без ограничения'}`;
+
+    card.append(
+      title,
+      status,
+      details,
+      description,
+      advertiser,
+      dates,
+      limit
+    );
+
+    const actions = document.createElement('div');
+    actions.className = 'ad-campaign-actions';
+
+    const createButton = (label, action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.dataset.action = action;
+      button.dataset.id = campaign.id;
+      actions.append(button);
+    };
+
+    createButton(
+      campaign.status === 'active' ? 'PAUSE' : 'ACTIVATE',
+      'toggle'
+    );
+
+    createButton('EDIT', 'edit');
+    createButton('DELETE', 'delete');
+
+    card.append(actions);
+    adCampaignList.append(card);
+  });
+
+  adUpdateStats();
+}
+
+adCampaignCreate?.addEventListener('click', () => {
+  const name = adGetValue('adCampaignName');
+  const description = adGetValue('adCampaignDescription');
+  const type = adGetValue('adCampaignType');
+  const media = adGetValue('adCampaignMedia');
+  const link = adGetValue('adCampaignLink');
+  const placement = adGetValue('adCampaignPlacement');
+  const start = adGetValue('adCampaignStart');
+  const end = adGetValue('adCampaignEnd');
+  const limit = adGetValue('adCampaignImpressionLimit');
+  const advertiser = adGetValue('adCampaignAdvertiser');
 
   if (!name) {
     alert('Введите название рекламной кампании.');
@@ -2332,45 +2437,41 @@ adCampaignCreate?.addEventListener('click', () => {
     return;
   }
 
-  if (Number(impressionLimit) < 0) {
+  if (limit && Number(limit) < 0) {
     alert('Лимит показов не может быть отрицательным.');
     return;
   }
 
-  const campaign = document.createElement('div');
-  campaign.className = 'settings-card';
+  const editingId = adCampaignCreate.dataset.editingId;
 
-  const title = document.createElement('b');
-  title.textContent = name;
+  const existing = editingId
+    ? adCampaigns.find(item => item.id === editingId)
+    : null;
 
-  const details = document.createElement('p');
-  details.textContent =
-    `${type} · ${placement} · ЧЕРНОВИК`;
-
-  campaign.append(title, details);
-
-  const addInfo = (label, value) => {
-    if (!value) return;
-
-    const item = document.createElement('p');
-    item.textContent = `${label}: ${value}`;
-    campaign.append(item);
+  const campaign = {
+    id: editingId || String(Date.now()),
+    name,
+    description,
+    type,
+    media,
+    link,
+    placement,
+    start,
+    end,
+    limit,
+    advertiser,
+    status: existing?.status || 'paused'
   };
 
-  addInfo('Описание', description || 'Без описания');
-  addInfo('Медиа', media);
-  addInfo('Ссылка', link);
-  addInfo('Рекламодатель', advertiser);
-  addInfo('Начало', start);
-  addInfo('Окончание', end);
-  addInfo(
-    'Лимит показов',
-    impressionLimit === '0' || !impressionLimit
-      ? 'Без ограничения'
-      : impressionLimit
-  );
+  if (existing) {
+    Object.assign(existing, campaign);
+  } else {
+    adCampaigns.unshift(campaign);
+  }
 
-  adCampaignList?.prepend(campaign);
+  delete adCampaignCreate.dataset.editingId;
+
+  adCampaignCreate.textContent = 'CREATE CAMPAIGN';
 
   [
     'adCampaignName',
@@ -2381,30 +2482,75 @@ adCampaignCreate?.addEventListener('click', () => {
     'adCampaignEnd',
     'adCampaignImpressionLimit',
     'adCampaignAdvertiser'
-  ].forEach(id => {
-    const field = document.getElementById(id);
-    if (field) field.value = '';
-  });
+  ].forEach(id => adSetValue(id, ''));
 
-  alert('Кампания добавлена в черновики.');
+  adRenderCampaigns();
+
+  document.getElementById('adCreateCard')
+    ?.classList.remove('ad-form-open');
+
+  const toggle = document.getElementById('adCreateToggle');
+  if (toggle) {
+    toggle.innerHTML =
+      '<span>＋</span> CREATE NEW CAMPAIGN';
+  }
+
+  alert(existing
+    ? 'Кампания обновлена.'
+    : 'Кампания добавлена в черновики.');
 });
 
-// ADVERTISING FORM TOGGLE
+adCampaignList?.addEventListener('click', event => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
 
-const adCreateToggle =
-  document.getElementById('adCreateToggle');
+  const campaign = adCampaigns.find(
+    item => item.id === button.dataset.id
+  );
 
-const adCreateCard =
-  document.getElementById('adCreateCard');
+  if (!campaign) return;
 
-adCreateToggle?.addEventListener('click', () => {
-  const isOpen =
-    adCreateCard?.classList.toggle('ad-form-open');
+  if (button.dataset.action === 'toggle') {
+    campaign.status =
+      campaign.status === 'active' ? 'paused' : 'active';
 
-  adCreateToggle.innerHTML = isOpen
-    ? '<span>−</span> CLOSE CAMPAIGN FORM'
-    : '<span>＋</span> CREATE NEW CAMPAIGN';
+    adRenderCampaigns();
+  }
+
+  if (button.dataset.action === 'delete') {
+    if (!confirm('Удалить эту рекламную кампанию?')) return;
+
+    const index = adCampaigns.indexOf(campaign);
+    adCampaigns.splice(index, 1);
+
+    adRenderCampaigns();
+  }
+
+  if (button.dataset.action === 'edit') {
+    adSetValue('adCampaignName', campaign.name);
+    adSetValue('adCampaignDescription', campaign.description);
+    adSetValue('adCampaignType', campaign.type);
+    adSetValue('adCampaignMedia', campaign.media);
+    adSetValue('adCampaignLink', campaign.link);
+    adSetValue('adCampaignPlacement', campaign.placement);
+    adSetValue('adCampaignStart', campaign.start);
+    adSetValue('adCampaignEnd', campaign.end);
+    adSetValue('adCampaignImpressionLimit', campaign.limit);
+    adSetValue('adCampaignAdvertiser', campaign.advertiser);
+
+    adCampaignCreate.dataset.editingId = campaign.id;
+    adCampaignCreate.textContent = 'SAVE CHANGES';
+
+    document.getElementById('adCreateCard')
+      ?.classList.add('ad-form-open');
+
+    document.getElementById('adCreateToggle')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 });
+
+adRenderCampaigns();
+
 
 
 loadPlayer();
