@@ -4359,6 +4359,77 @@ nav.premium-nav small {
   overflow-wrap: anywhere;
 }
 
+/* ADVERTISING — CAMPAIGN MANAGEMENT */
+
+#adminAdvertisingScreen #adCampaignList .settings-card {
+  position: relative;
+  padding: 19px;
+  margin: 14px 0;
+  overflow: hidden;
+  border: 1px solid rgba(217,180,94,.22);
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at top right, rgba(217,180,94,.1), transparent 55%),
+    linear-gradient(145deg, #191713, #0b0b0b);
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+
+#adminAdvertisingScreen #adCampaignList b {
+  display: block;
+  margin-bottom: 10px;
+  color: #e5c47d;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+#adminAdvertisingScreen #adCampaignList p {
+  color: #a99d88;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#adminAdvertisingScreen #adCampaignList .ad-campaign-status {
+  color: #d9b45e;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.ad-campaign-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 17px;
+}
+
+.ad-campaign-actions button {
+  min-height: 39px;
+  padding: 7px 3px;
+  border: 1px solid rgba(217,180,94,.28);
+  border-radius: 8px;
+  background: linear-gradient(145deg, #292116, #100e0a);
+  color: #d9b45e;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: .5px;
+}
+
+.ad-campaign-actions button:active {
+  transform: scale(.97);
+  background: #332817;
+}
+
+.ad-campaign-actions button[data-action="delete"] {
+  border-color: rgba(190,85,85,.35);
+  color: #d88787;
+}
+
+.ad-campaign-actions button[data-action="edit"] {
+  color: #e5c47d;
+}
+
+
 
 
 
