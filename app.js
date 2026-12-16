@@ -2352,6 +2352,22 @@ function adUpdateStats() {
   if (pausedElement) pausedElement.textContent = paused;
   if (impressionsElement) impressionsElement.textContent = impressions;
 }
+// ADVERTISING CAMPAIGNS STORAGE
+
+let adCampaigns = [];
+
+try {
+  const savedCampaigns = JSON.parse(
+    localStorage.getItem('shlyapa_ad_campaigns') || '[]'
+  );
+
+  adCampaigns = Array.isArray(savedCampaigns)
+    ? savedCampaigns
+    : [];
+
+} catch (error) {
+  adCampaigns = [];
+}
 // ADMIN ADVERTISING — RENDER CAMPAIGNS
 
 function adRenderCampaigns() {
