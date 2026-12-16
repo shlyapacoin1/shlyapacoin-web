@@ -2327,7 +2327,73 @@ function adUpdateStats() {
   if (totalElement) totalElement.textContent = total;
   if (activeElement) activeElement.textContent = active;
 }
+// ADMIN ADVERTISING — RENDER CAMPAIGNS
 
+function adRenderCampaigns() {
+  const list = document.getElementById('adCampaignList');
+
+  if (!list) return;
+
+  list.replaceChildren();
+
+  adCampaigns.forEach((campaign, index) => {
+    const card = document.createElement('div');
+    card.className = 'settings-card ad-campaign-card';
+
+    const title = document.createElement('h3');
+    title.textContent = campaign.name || 'UNTITLED CAMPAIGN';
+
+    const description = document.createElement('p');
+    description.textContent = campaign.description || '';
+
+    const status = document.createElement('p');
+    status.textContent = `STATUS: ${campaign.status || 'paused'}`;
+
+    const type = document.createElement('p');
+    type.textContent = `TYPE: ${(campaign.type || 'banner').toUpperCase()}`;
+
+    const placement = document.createElement('p');
+    placement.textContent = `PLACEMENT: ${(campaign.placement || 'home').toUpperCase()}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'ad-campaign-actions';
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.dataset.action = 'toggle';
+    toggle.dataset.index = index;
+    toggle.textContent =
+      campaign.status === 'active' ? 'PAUSE' : 'ACTIVATE';
+
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.dataset.action = 'edit';
+    edit.dataset.index = index;
+    edit.textContent = 'EDIT';
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.dataset.action = 'delete';
+    remove.dataset.index = index;
+    remove.textContent = 'DELETE';
+
+    actions.append(toggle, edit, remove);
+    card.append(title, description, status, type, placement, actions);
+    list.appendChild(card);
+  });
+
+  if (typeof adUpdateStats === 'function') {
+    adUpdateStats();
+  }
+
+  if (typeof adRenderHome === 'function') {
+    adRenderHome();
+  }
+
+  if (typeof adRenderPartnerMissions === 'function') {
+    adRenderPartnerMissions();
+  }
+}
 // HOME ADVERTISING RENDERER
 
 
