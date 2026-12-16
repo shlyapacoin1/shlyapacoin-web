@@ -4616,6 +4616,15 @@ nav.premium-nav small {
   font-size: 11px;
   letter-spacing: .7px;
 }
+/* ADVERTISING FORM VISIBILITY FIX */
+
+.ad-create-card {
+  display: none !important;
+}
+
+.ad-create-card.ad-form-open {
+  display: block !important;
+}
 
 
 
