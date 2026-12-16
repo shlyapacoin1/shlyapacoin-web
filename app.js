@@ -2514,12 +2514,26 @@ function adRenderHome() {
       media.src = campaign.media;
 
       if (isVideo) {
-  media.controls = true;
-  media.playsInline = true;
+  media.controls = false;
   media.autoplay = true;
   media.muted = true;
+  media.defaultMuted = true;
   media.loop = true;
+  media.playsInline = true;
   media.preload = 'auto';
+
+  media.setAttribute('autoplay', '');
+  media.setAttribute('muted', '');
+  media.setAttribute('loop', '');
+  media.setAttribute('playsinline', '');
+
+  media.addEventListener('contextmenu', event => {
+    event.preventDefault();
+  });
+
+  media.play().catch(() => {
+    console.log('Advertisement autoplay was blocked');
+  });
 }
       else {
         media.alt = campaign.name || 'Advertisement';
