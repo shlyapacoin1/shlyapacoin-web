@@ -2328,6 +2328,89 @@ function adUpdateStats() {
   if (activeElement) activeElement.textContent = active;
 }
 
+// HOME ADVERTISING RENDERER
+
+function adRenderHome() {
+  const wrapper = document.getElementById('homeAdvertising');
+  const content = document.getElementById('homeAdContent');
+
+  if (!wrapper || !content) return;
+
+  const now = Date.now();
+
+  const campaign = adCampaigns.find(item => {
+    if (item.status !== 'active') return false;
+    if (item.placement !== 'home') return false;
+
+    if (item.start && now < new Date(item.start).getTime()) {
+      return false;
+    }
+
+    if (item.end && now > new Date(item.end).getTime()) {
+      return false;
+    }
+
+    return true;
+  });
+
+  content.replaceChildren();
+
+  if (!campaign) {
+    wrapper.hidden = true;
+    return;
+  }
+
+  const label = document.createElement('span');
+  label.className = 'home-ad-label';
+  label.textContent = 'SPONSORED';
+
+  const title = document.createElement('div');
+  title.className = 'home-ad-title';
+  title.textContent = campaign.name;
+
+  const description = document.createElement('div');
+  description.className = 'home-ad-description';
+  description.textContent = campaign.description || '';
+
+  content.append(label, title);
+
+  if (campaign.description) {
+    content.append(description);
+  }
+
+  if (campaign.media) {
+    const media = document.createElement(
+      campaign.type === 'video' ? 'video' : 'img'
+    );
+
+    media.className = 'home-ad-media';
+    media.src = campaign.media;
+
+    if (campaign.type === 'video') {
+      media.controls = true;
+      media.playsInline = true;
+      media.preload = 'metadata';
+    } else {
+      media.alt = campaign.name;
+    }
+
+    content.append(media);
+  }
+
+  if (campaign.link) {
+    const link = document.createElement('a');
+    link.className = 'home-ad-link';
+    link.href = campaign.link;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'LEARN MORE ↗';
+
+    content.append(link);
+  }
+
+  wrapper.hidden = false;
+}
+
 function adRenderCampaigns() {
   const list = document.getElementById('adCampaignList');
   if (!list) return;
