@@ -4492,6 +4492,93 @@ nav.premium-nav small {
   text-decoration: none;
   letter-spacing: 1px;
 }
+/* SHLYAPACOIN — PREMIUM PARTNER MISSIONS */
+
+.partner-mission-card {
+  position: relative;
+  overflow: hidden;
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px solid rgba(217,180,94,.32);
+  border-radius: 17px;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(217,180,94,.13),
+      transparent 55%
+    ),
+    linear-gradient(145deg,#191713,#090909);
+  box-shadow: 0 9px 28px rgba(0,0,0,.4);
+  animation: partnerMissionAppear .4s ease both;
+}
+
+.partner-mission-card > small {
+  display: block;
+  margin-bottom: 12px;
+  color: #b99a58;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.partner-mission-card h3 {
+  color: #f0d99f;
+  font-size: 17px;
+  letter-spacing: 1px;
+  margin: 0 0 12px;
+}
+
+.partner-mission-card p {
+  color: #aaa18f;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.partner-mission-card .home-ad-media {
+  width: 100%;
+  max-height: 220px;
+  margin-top: 15px;
+  border-radius: 12px;
+  background: #050505;
+  object-fit: cover;
+}
+
+.partner-mission-card .home-ad-title {
+  margin-top: 17px;
+  padding: 13px;
+  border: 1px solid rgba(217,180,94,.28);
+  border-radius: 10px;
+  background: rgba(217,180,94,.07);
+  color: #f0d28b;
+  font-size: 16px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.partner-mission-card .home-ad-link {
+  display: block;
+  padding: 14px;
+  border: 1px solid rgba(217,180,94,.5);
+  border-radius: 10px;
+  background: linear-gradient(135deg,#e8c879,#b68b3d);
+  color: #100e09;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+}
+
+@keyframes partnerMissionAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 
 
