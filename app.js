@@ -2765,7 +2765,7 @@ document.addEventListener('click', event => {
 });
 
 adRenderCampaigns();
-
+alert('REACHED FORM TOGGLE');
 // ADVERTISING FORM TOGGLE — FINAL
 
 document.addEventListener('click', function(event) {
