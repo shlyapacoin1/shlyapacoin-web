@@ -1332,55 +1332,41 @@ spinButton?.addEventListener('click', spinWheel);
 const settingsBack = $('settingsBack');
 const exchangeBack = $('exchangeBack');
 
+
+let screenTransitionTimer = null;
+
 function showScreen(screen) {
-  homeScreen.hidden = screen !== 'home';
-  wheelScreen.hidden = screen !== 'wheel';
-  settingsScreen.hidden = screen !== 'settings';
-  profileScreen.hidden = screen !== 'profile';
-  exchangeScreen.hidden = screen !== 'exchange';
-  giftsScreen.hidden = screen !== 'gifts';
-  starsScreen.hidden = screen !== 'stars';
-  if (gamesRequestScreen) {
-  gamesRequestScreen.hidden = screen !== 'gamesRequest';
-}
-  if (gamesScreen) {
-    gamesScreen.hidden = screen !== 'games';
-  }
-  if (valorScreen) {
-    valorScreen.hidden = screen !== 'valor';
+  const screens = document.querySelectorAll(
+    '.app [id$="Screen"]'
+  );
+
+  const target = document.getElementById(screen + 'Screen');
+
+  if (!target) return;
+
+  clearTimeout(screenTransitionTimer);
+
+  screens.forEach(item => {
+    item.classList.remove('screen-exit');
+  });
+
+  const current = Array.from(screens).find(
+    item => !item.hidden && item !== target
+  );
+
+  if (current) {
+    current.classList.add('screen-exit');
   }
 
-  if (tasksScreen) {
-    tasksScreen.hidden = screen !== 'tasks';
-  }
+  screenTransitionTimer = setTimeout(() => {
+    screens.forEach(item => {
+      item.hidden = item !== target;
+      item.classList.remove('screen-exit');
+    });
 
-  if (leaderboardScreen) {
-    leaderboardScreen.hidden = screen !== 'leaderboard';
-  }
-  
-if (clubScreen) {
-  clubScreen.hidden = screen !== 'club';
-}
-if (exclusiveStatusScreen) {
-  exclusiveStatusScreen.hidden = screen !== 'exclusiveStatus';
-}
+    target.hidden = false;
+  }, current ? 180 : 0);
 
-if (privateAccessScreen) {
-  privateAccessScreen.hidden = screen !== 'privateAccess';
-}
-
-if (secretRewardsScreen) {
-  secretRewardsScreen.hidden = screen !== 'secretRewards';
-}
-if (administrationScreen) {
-  administrationScreen.hidden = screen !== 'administration';
-}
-if (clubChallengesScreen) {
-  clubChallengesScreen.hidden = screen !== 'clubChallenges';
-}
-if (storeScreen) {
-  storeScreen.hidden = screen !== 'store';
-}
   homeNav?.classList.toggle('active', screen === 'home');
   clubNav?.classList.toggle('active', screen === 'club');
   tasksNav?.classList.toggle('active', screen === 'tasks');
@@ -1398,6 +1384,7 @@ if (storeScreen) {
     screen === 'settings' || screen === 'profile'
   );
 }
+
 privateEventsButton?.addEventListener('click', () => {
   showScreen('store');
 });
