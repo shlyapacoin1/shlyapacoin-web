@@ -2771,6 +2771,9 @@ function adRenderCampaigns() {
   if (typeof adRenderStore === 'function') {
     adRenderStore();
   }
+  if (typeof adRenderSpecialChallenges === 'function') {
+  adRenderSpecialChallenges();
+}
   if (typeof adSaveCampaigns === 'function') {
   adSaveCampaigns();
 }
