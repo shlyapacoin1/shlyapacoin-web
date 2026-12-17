@@ -1147,17 +1147,18 @@ const clubScreen = $('clubScreen');
 const administrationScreen = $('administrationScreen');
 // ADMIN ECONOMY NAVIGATION
 
-$('adminEconomyBack')?.addEventListener('click', () => {
-  adminEconomyScreen.hidden = true;
-  administrationScreen.hidden = false;
-});
-
+const adminPanelScreen = $('adminPanelScreen');
 const adminEconomyScreen = $('adminEconomyScreen');
 
 $('adminEconomyOpen')?.addEventListener('click', () => {
-  administrationScreen.hidden = true;
+  adminPanelScreen.hidden = true;
   adminEconomyScreen.hidden = false;
   adminEconomyLoad();
+});
+
+$('adminEconomyBack')?.addEventListener('click', () => {
+  adminEconomyScreen.hidden = true;
+  adminPanelScreen.hidden = false;
 });
 const supportOpen = $('supportOpen');
 const administrationBack = $('administrationBack');
