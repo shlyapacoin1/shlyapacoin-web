@@ -1016,10 +1016,14 @@ async function loadPlayer() {
   }
 }
 
+
 async function tapHat(event) {
   if (tapping) return;
 
   tapping = true;
+
+  // Мгновенный визуальный отклик
+  showTapEffect(event);
 
   try {
     const result = await gameRequest('tap');
@@ -1027,21 +1031,21 @@ async function tapHat(event) {
     if (result.player) {
       updatePlayer(result.player);
     }
+
     renderFirst10000();
-renderFirst100000();
-renderFirst500000();
+    renderFirst100000();
+    renderFirst500000();
 
-    showTapEffect(event);
     if (activePlayerNextClaimAt <= Date.now()) {
-  activePlayerCount = Math.min(100, activePlayerCount + 1);
+      activePlayerCount = Math.min(100, activePlayerCount + 1);
 
-  localStorage.setItem(
-    'shlyapa_active_count',
-    String(activePlayerCount)
-  );
+      localStorage.setItem(
+        'shlyapa_active_count',
+        String(activePlayerCount)
+      );
 
-  updateActivePlayerDisplay();
-}
+      updateActivePlayerDisplay();
+    }
 
   } catch (error) {
     console.error('Ошибка нажатия:', error);
