@@ -231,7 +231,7 @@ $('first10000Claim')?.addEventListener('click', () => {
 
   firstGoalClaimed = true;
   localStorage.setItem('first10000Claimed', 'true');
-
+missionHistoryAdd('first10000', 'FIRST 10,000 CROWNS', firstReward);
   state.balance += firstReward;
 
   render();
@@ -275,7 +275,7 @@ $('first100000Claim')?.addEventListener('click', () => {
 
   goal100000Claimed = true;
   localStorage.setItem('first100000Claimed', 'true');
-
+missionHistoryAdd('first100000', 'FIRST 100,000 CROWNS', reward100000);
   state.balance += reward100000;
 
   render();
@@ -320,7 +320,7 @@ $('first500000Claim')?.addEventListener('click', () => {
 
   goal500000Claimed = true;
   localStorage.setItem('first500000Claimed', 'true');
-
+missionHistoryAdd('first500000', 'FIRST 500,000 CROWNS', reward500000);
   state.balance += reward500000;
 
   render();
