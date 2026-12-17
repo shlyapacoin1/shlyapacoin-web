@@ -16,6 +16,32 @@ let state = {
   maxEnergy: 100,
   updatedAt: Date.now()
 };
+// =========================
+// ADMIN ECONOMY SETTINGS
+// =========================
+
+const economyStorageKey = 'shlyapa_economy_settings';
+
+const defaultEconomySettings = {
+  tapReward: 1,
+  dailyReward: 500,
+  activeReward: 1000,
+  memberPrice: 500000,
+  elitePrice: 1000000
+};
+
+let economySettings;
+
+try {
+  economySettings = {
+    ...defaultEconomySettings,
+    ...JSON.parse(
+      localStorage.getItem(economyStorageKey) || '{}'
+    )
+  };
+} catch (error) {
+  economySettings = { ...defaultEconomySettings };
+}
 // FIRST 10,000 CROWNS — DEMO
 
 const firstGoal = 10000;
