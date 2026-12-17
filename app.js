@@ -16,6 +16,47 @@ let state = {
   maxEnergy: 100,
   updatedAt: Date.now()
 };
+
+/* REFERRAL LINK */
+
+const referralLinkInput = $('referralLink');
+const referralCopyButton = $('referralCopyButton');
+
+function updateReferralLink() {
+  const user = tg?.initDataUnsafe?.user;
+
+  if (!referralLinkInput || !user?.id) return;
+
+  const referralCode = `ref_${user.id}`;
+
+  referralLinkInput.value =
+    `https://t.me/ShlyapaCoin_GameBot?start=${referralCode}`;
+}
+
+updateReferralLink();
+
+referralCopyButton?.addEventListener('click', async () => {
+  const link = referralLinkInput?.value;
+
+  if (!link) {
+    alert('Открой приложение через Telegram.');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(link);
+
+    referralCopyButton.textContent = 'LINK COPIED ✓';
+
+    setTimeout(() => {
+      referralCopyButton.textContent = 'COPY LINK';
+    }, 2000);
+
+  } catch (error) {
+    alert('Не удалось скопировать ссылку. Попробуй ещё раз.');
+  }
+});
+
 // =========================
 // ADMIN ECONOMY SETTINGS
 // =========================
