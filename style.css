@@ -507,6 +507,9 @@ nav .active {
   background: #17120a;
   border: 1px solid #d0a64f;
   font-size: 20px;
+  position: relative;
+left: 2px;
+line-height: 1;
 }
 
 /* =================================
