@@ -5116,6 +5116,36 @@ nav.premium-nav small {
   justify-content: center;
   pointer-events: none;
 }
+/* LUCKY WHEEL BANNER — PERFECT ALIGNMENT */
+
+.wheel-banner-icon {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.wheel-banner-icon span {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: 33px;
+  height: 33px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
 
 
 
