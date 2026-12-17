@@ -1172,6 +1172,7 @@
 
 </div>
 
+
 <!-- ADMIN PLAYERS -->
 <section class="admin-panel-screen" id="adminPlayersScreen" hidden>
 
@@ -1183,21 +1184,84 @@
     <p>Управление участниками</p>
   </div>
 
-  <div class="settings-card">
+  <!-- PLAYER SEARCH -->
+  <div class="settings-card admin-player-search-card">
     <small>PLAYER SEARCH</small>
-    <input id="adminPlayerSearch" type="text"
-      placeholder="Telegram ID игрока">
-    <button class="administration-write" id="adminPlayerSearchButton">
+
+    <input
+      id="adminPlayerSearch"
+      type="text"
+      placeholder="Telegram ID игрока"
+      inputmode="numeric"
+    >
+
+    <button
+      class="administration-write"
+      id="adminPlayerSearchButton"
+    >
       SEARCH PLAYER
     </button>
   </div>
 
-  <div class="settings-card" id="adminPlayerResult">
+  <!-- PLAYER PROFILE -->
+  <div class="settings-card admin-player-profile" id="adminPlayerResult">
+
     <small>PLAYER PROFILE</small>
-    <p>Найди игрока, чтобы просмотреть его профиль.</p>
+
+    <div class="admin-player-empty">
+      <div class="admin-player-avatar">♛</div>
+
+      <h3>PLAYER NOT SELECTED</h3>
+
+      <p>
+        Найди участника по Telegram ID,
+        чтобы просмотреть его профиль.
+      </p>
+    </div>
+
+    <div class="admin-player-data">
+
+      <div class="admin-player-data-row">
+        <span>TELEGRAM ID</span>
+        <strong>—</strong>
+      </div>
+
+      <div class="admin-player-data-row">
+        <span>USERNAME</span>
+        <strong>—</strong>
+      </div>
+
+      <div class="admin-player-data-row">
+        <span>CROWNS BALANCE</span>
+        <strong>—</strong>
+      </div>
+
+      <div class="admin-player-data-row">
+        <span>ENERGY</span>
+        <strong>—</strong>
+      </div>
+
+      <div class="admin-player-data-row">
+        <span>MEMBER CARD</span>
+        <strong>—</strong>
+      </div>
+
+      <div class="admin-player-data-row">
+        <span>ELITE PLAYER</span>
+        <strong>—</strong>
+      </div>
+
+      <div class="admin-player-data-row">
+        <span>ACCOUNT STATUS</span>
+        <strong>—</strong>
+      </div>
+
+    </div>
+
   </div>
 
 </section>
+
 
 
 <!-- ADMIN REQUESTS -->
