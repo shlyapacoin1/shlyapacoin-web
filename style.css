@@ -5146,6 +5146,17 @@ nav.premium-nav small {
   justify-content: center;
   line-height: 1;
 }
+/* LUCKY WHEEL — SVG CROWN */
+
+.wheel-banner-crown {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  margin: 0 auto;
+  position: static;
+  transform: none;
+}
 
 
 
