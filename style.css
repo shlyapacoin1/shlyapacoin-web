@@ -4788,6 +4788,97 @@ nav.premium-nav small {
   font-size: 30px;
 }
 
+/* REFERRAL MISSIONS */
+
+.referral-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.referral-link-card,
+.referral-reward-card,
+.referral-stats {
+  background: linear-gradient(145deg, #15130f, #090909);
+  border: 1px solid rgba(211, 177, 103, 0.28);
+  border-radius: 17px;
+  padding: 17px;
+}
+
+.referral-link-card small,
+.referral-reward-card small,
+.referral-stats > small {
+  display: block;
+  color: #c9aa68;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+#referralLink {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 43px;
+  padding: 0 11px;
+  border: 1px solid rgba(211, 177, 103, 0.2);
+  border-radius: 9px;
+  background: #090909;
+  color: #d8c69f;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+#referralCopyButton {
+  width: 100%;
+  min-height: 43px;
+  color: #e4c47d;
+  letter-spacing: 1.5px;
+}
+
+.referral-rewards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.referral-reward-card strong {
+  display: block;
+  color: #e3c17b;
+  font-size: 27px;
+  margin-bottom: 6px;
+}
+
+.referral-reward-card span {
+  display: block;
+  color: #a69b83;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.referral-stats > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(211, 177, 103, 0.13);
+}
+
+.referral-stats > div span {
+  color: #aaa08c;
+  font-size: 12px;
+}
+
+.referral-stats > div strong {
+  color: #e3c17b;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+
 
 
 
