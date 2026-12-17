@@ -4626,6 +4626,97 @@ nav.premium-nav small {
   display: block !important;
 }
 
+/* ADMIN PLAYERS — LUXURY PROFILE */
+
+.admin-player-search-card,
+.admin-player-profile {
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: linear-gradient(
+    145deg,
+    rgba(28, 24, 15, 0.96),
+    rgba(10, 10, 10, 0.98)
+  );
+}
+
+.admin-player-search-card input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.admin-player-profile {
+  overflow: hidden;
+}
+
+.admin-player-empty {
+  text-align: center;
+  padding: 26px 12px 22px;
+}
+
+.admin-player-avatar {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.2),
+    rgba(0, 0, 0, 0.95)
+  );
+  color: #d8b45a;
+  font-size: 34px;
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.10);
+}
+
+.admin-player-empty h3 {
+  color: #d8b45a;
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin: 0 0 9px;
+}
+
+.admin-player-empty p {
+  color: rgba(230, 220, 195, 0.58);
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 250px;
+  margin: 0 auto;
+}
+
+.admin-player-data {
+  border-top: 1px solid rgba(212, 175, 55, 0.18);
+  padding-top: 8px;
+}
+
+.admin-player-data-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 2px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.10);
+}
+
+.admin-player-data-row:last-child {
+  border-bottom: none;
+}
+
+.admin-player-data-row span {
+  color: rgba(230, 220, 195, 0.58);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.admin-player-data-row strong {
+  color: #d8b45a;
+  font-size: 12px;
+  text-align: right;
+}
+
+
 
 
 
