@@ -1145,6 +1145,20 @@ const valorNav = $('valorNav');
 const leaderboardScreen = $('leaderboardScreen');
 const clubScreen = $('clubScreen');
 const administrationScreen = $('administrationScreen');
+// ADMIN ECONOMY NAVIGATION
+
+$('adminEconomyBack')?.addEventListener('click', () => {
+  adminEconomyScreen.hidden = true;
+  administrationScreen.hidden = false;
+});
+
+const adminEconomyScreen = $('adminEconomyScreen');
+
+$('adminEconomyOpen')?.addEventListener('click', () => {
+  administrationScreen.hidden = true;
+  adminEconomyScreen.hidden = false;
+  adminEconomyLoad();
+});
 const supportOpen = $('supportOpen');
 const administrationBack = $('administrationBack');
 const memberCard = $('memberCard');
