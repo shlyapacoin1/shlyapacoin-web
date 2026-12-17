@@ -684,6 +684,8 @@ function renderNftProducts() {
   container.innerHTML = '';
 
   nftProducts.forEach(product => {
+    const owned = nftOwned.includes(product.id);
+
     const card = document.createElement('div');
     card.className = 'store-product-card';
 
@@ -696,10 +698,15 @@ function renderNftProducts() {
         <div class="store-product-badge">${product.rarity}</div>
         <h4>${product.name}</h4>
         <p>${product.price.toLocaleString('en-US')} CROWNS</p>
+
         <div class="store-product-timer"
           id="timer-${product.id}"></div>
-        <button class="store-product-action" disabled>
-          COMING SOON
+
+        <button
+          class="store-product-action"
+          data-nft-id="${product.id}"
+          ${owned ? 'disabled' : ''}>
+          ${owned ? '✓ OWNED' : 'PURCHASE'}
         </button>
       </div>
     `;
