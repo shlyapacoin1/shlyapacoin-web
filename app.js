@@ -3238,15 +3238,34 @@ loadPlayer();
 
 const communityJoinButton = $('communityJoinButton');
 
-communityJoinButton?.addEventListener('click', () => {
-  const channelLink = 'https://t.me/shlyapa_coin';
+const communityTaskOpenedKey = 'shlyapa_community_task_opened';
 
-  if (tg?.openTelegramLink) {
-    tg.openTelegramLink(channelLink);
-  } else {
-    window.open(channelLink, '_blank');
+if (communityJoinButton) {
+  const alreadyOpened =
+    localStorage.getItem(communityTaskOpenedKey) === 'true';
+
+  if (alreadyOpened) {
+    communityJoinButton.textContent = 'OPENED ✓';
+    communityJoinButton.classList.add('completed');
+    communityJoinButton.disabled = true;
   }
-});
+
+  communityJoinButton.addEventListener('click', () => {
+    const channelLink = 'https://t.me/shlyapa_coin';
+
+    localStorage.setItem(communityTaskOpenedKey, 'true');
+
+    communityJoinButton.textContent = 'OPENED ✓';
+    communityJoinButton.classList.add('completed');
+    communityJoinButton.disabled = true;
+
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(channelLink);
+    } else {
+      window.open(channelLink, '_blank');
+    }
+  });
+}
 
 
 
