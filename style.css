@@ -4877,6 +4877,109 @@ nav.premium-nav small {
   font-size: 15px;
   white-space: nowrap;
 }
+/* REFERRAL PROGRAM */
+
+.referral-section {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: linear-gradient(
+    145deg,
+    rgba(28, 23, 12, 0.96),
+    rgba(8, 8, 8, 0.98)
+  );
+}
+
+.referral-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.referral-heading h3 {
+  margin-bottom: 6px;
+}
+
+.referral-heading p {
+  margin: 0;
+}
+
+.referral-heading > span {
+  color: #d6b45c;
+  font-size: 34px;
+}
+
+.referral-rewards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.referral-rewards > div {
+  padding: 14px 10px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.045);
+}
+
+.referral-rewards strong {
+  display: block;
+  color: #e4c36b;
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.referral-rewards span {
+  display: block;
+  color: #aaa08a;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.referral-link-card {
+  margin-top: 16px;
+  padding: 15px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.referral-link-card small {
+  display: block;
+  color: #c5a85b;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+}
+
+#referralLinkValue {
+  overflow-wrap: anywhere;
+  color: #eee2c2;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 13px;
+}
+
+#referralCopyButton {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid #b99643;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #d6b45c, #94702b);
+  color: #100d07;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+#referralStatus {
+  margin: 10px 0 0;
+  color: #938b78;
+  font-size: 10px;
+  line-height: 1.4;
+}
 
 
 
