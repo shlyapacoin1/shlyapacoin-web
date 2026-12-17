@@ -4716,6 +4716,79 @@ nav.premium-nav small {
   text-align: right;
 }
 
+/* CLUB — PREMIUM FEATURE CARDS */
+
+.club-highlight-section {
+  margin-top: 30px;
+}
+
+.club-feature-premium {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(218, 180, 91, 0.48);
+  background:
+    radial-gradient(
+      ellipse at 12% 50%,
+      rgba(218, 180, 91, 0.13),
+      transparent 55%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(35, 29, 17, 0.98),
+      rgba(12, 12, 11, 0.98)
+    );
+  box-shadow:
+    0 0 18px rgba(218, 180, 91, 0.09),
+    inset 0 0 22px rgba(218, 180, 91, 0.035);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.club-feature-premium .club-feature-icon {
+  border: 1px solid rgba(218, 180, 91, 0.38);
+  background: linear-gradient(
+    145deg,
+    rgba(218, 180, 91, 0.22),
+    rgba(80, 61, 25, 0.15)
+  );
+  color: #e3c16e;
+  box-shadow: 0 0 17px rgba(218, 180, 91, 0.12);
+}
+
+.club-feature-premium b {
+  color: #ead18d;
+  letter-spacing: 1.8px;
+}
+
+.club-feature-premium p {
+  color: rgba(235, 222, 190, 0.72);
+}
+
+.club-feature-premium span {
+  color: #d9b45e;
+  letter-spacing: 1.8px;
+}
+
+.club-feature-premium span + span {
+  display: block;
+  margin-top: 9px;
+}
+
+.club-feature-premium:active {
+  border-color: rgba(241, 207, 123, 0.85);
+  box-shadow:
+    0 0 24px rgba(218, 180, 91, 0.19),
+    inset 0 0 20px rgba(218, 180, 91, 0.07);
+}
+
+#clubChallengesButton .club-feature-icon {
+  color: #f0d18a;
+  font-size: 30px;
+}
+
+
 
 
 
