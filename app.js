@@ -2975,7 +2975,7 @@ function adRenderPlacement(placement, wrapperId, contentId) {
 
 function adRenderSpecialChallenges() {
   adRenderPlacement(
-    'specialChallenges',
+    'specialchallenges',
     'specialChallengesAdvertising',
     'specialChallengesAdContent'
   );
