@@ -614,7 +614,7 @@ const nftProducts = [
     rarity: 'LEGENDARY',
     price: 50000,
     image: 'assets/nft-crown.png.PNG',
-    days: 3
+    days: 110
   },
   {
     id: 'nft-002',
@@ -622,7 +622,7 @@ const nftProducts = [
     rarity: 'EPIC',
     price: 100000,
     image: 'assets/nft-emblem.png.PNG',
-    days: 5
+    days: 110
   },
   {
     id: 'nft-003',
@@ -630,7 +630,7 @@ const nftProducts = [
     rarity: 'RARE',
     price: 200000,
     image: 'assets/nft-diamond.png.PNG',
-    days: 7
+    days: 110
   },
   {
     id: 'nft-004',
@@ -638,7 +638,7 @@ const nftProducts = [
     rarity: 'RARE',
     price: 300000,
     image: 'assets/nft-ticket.png.PNG',
-    days: 10
+    days: 110
   },
   {
     id: 'nft-005',
@@ -646,7 +646,7 @@ const nftProducts = [
     rarity: 'COMMON',
     price: 500000,
     image: 'assets/nft-seal.png.PNG',
-    days: 14
+    days: 110
   }
 ];
 
