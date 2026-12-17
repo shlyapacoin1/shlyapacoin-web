@@ -4980,6 +4980,20 @@ nav.premium-nav small {
   font-size: 10px;
   line-height: 1.4;
 }
+/* COMMUNITY TASK — COMPLETED */
+
+#communityJoinButton.completed {
+  background: linear-gradient(135deg, #d6ad55, #f5df9b, #b88932);
+  color: #17120a;
+  border: 1px solid #f5d98e;
+  opacity: 1;
+  cursor: default;
+  box-shadow: 0 0 14px rgba(212, 170, 75, 0.2);
+}
+
+#communityJoinButton.completed:disabled {
+  opacity: 1;
+}
 
 
 
