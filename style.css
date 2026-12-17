@@ -5087,6 +5087,19 @@ nav.premium-nav small {
     transform: translateY(0) scale(1);
   }
 }
+/* LUCKY WHEEL POINTER */
+
+.wheel-pointer {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  color: #f0d18a;
+  font-size: 27px;
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(229, 193, 110, 0.6);
+}
 
 
 
