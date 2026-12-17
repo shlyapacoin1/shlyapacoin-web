@@ -42,6 +42,41 @@ try {
 } catch (error) {
   economySettings = { ...defaultEconomySettings };
 }
+function adminEconomyLoad() {
+  $('adminTapReward').value = economySettings.tapReward;
+  $('adminDailyReward').value = economySettings.dailyReward;
+  $('adminActiveReward').value = economySettings.activeReward;
+  $('adminMemberPrice').value = economySettings.memberPrice;
+  $('adminElitePrice').value = economySettings.elitePrice;
+}
+
+function adminEconomySave() {
+  const values = {
+    tapReward: Number($('adminTapReward').value),
+    dailyReward: Number($('adminDailyReward').value),
+    activeReward: Number($('adminActiveReward').value),
+    memberPrice: Number($('adminMemberPrice').value),
+    elitePrice: Number($('adminElitePrice').value)
+  };
+
+  if (Object.values(values).some(value => !Number.isFinite(value) || value < 0)) {
+    alert('Введите корректные значения!');
+    return;
+  }
+
+  economySettings = values;
+
+  localStorage.setItem(
+    economyStorageKey,
+    JSON.stringify(economySettings)
+  );
+
+  alert('ECONOMY SETTINGS SAVED!');
+}
+
+$('adminEconomySave')?.addEventListener('click', adminEconomySave);
+
+adminEconomyLoad();
 // FIRST 10,000 CROWNS — DEMO
 
 const firstGoal = 10000;
