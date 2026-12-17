@@ -1022,9 +1022,6 @@ async function tapHat(event) {
 
   tapping = true;
 
-  // Мгновенный визуальный отклик
-  showTapEffect(event);
-
   try {
     const result = await gameRequest('tap');
 
@@ -1035,6 +1032,8 @@ async function tapHat(event) {
     renderFirst10000();
     renderFirst100000();
     renderFirst500000();
+
+    showTapEffect(event);
 
     if (activePlayerNextClaimAt <= Date.now()) {
       activePlayerCount = Math.min(100, activePlayerCount + 1);
