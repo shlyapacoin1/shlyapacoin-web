@@ -4994,6 +4994,99 @@ nav.premium-nav small {
 #communityJoinButton.completed:disabled {
   opacity: 1;
 }
+/* LUCKY WHEEL — WINNER POPUP */
+
+.wheel-win-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(9px);
+}
+
+.wheel-win-overlay[hidden] {
+  display: none;
+}
+
+.wheel-win-card {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  padding: 32px 22px;
+  text-align: center;
+  border: 1px solid #d5ad59;
+  border-radius: 24px;
+  background: linear-gradient(160deg, #211a0d, #080808 65%);
+  box-shadow: 0 0 35px rgba(212, 170, 75, 0.22);
+  animation: wheelWinAppear 0.45s ease both;
+}
+
+.wheel-win-crown {
+  font-size: 46px;
+  color: #e6bd68;
+  margin-bottom: 12px;
+  text-shadow: 0 0 22px rgba(230, 189, 104, 0.5);
+}
+
+.wheel-win-card small {
+  color: #c9a45b;
+  letter-spacing: 3px;
+  font-size: 10px;
+}
+
+.wheel-win-card h2 {
+  margin: 15px 0 6px;
+  color: #f0d18b;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.wheel-win-subtitle {
+  color: #fff0c8;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.wheel-win-prize {
+  margin: 22px auto 12px;
+  font-size: 66px;
+  color: #f2cf7d;
+  text-shadow: 0 0 25px rgba(230, 189, 104, 0.4);
+}
+
+.wheel-win-prize-name {
+  display: block;
+  color: #e9c779;
+  font-size: 23px;
+  margin-bottom: 25px;
+}
+
+.wheel-win-claim {
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #b88932, #f5df9b, #b88932);
+  color: #17120a;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+@keyframes wheelWinAppear {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 
 
 
