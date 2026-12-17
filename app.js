@@ -650,7 +650,7 @@ const nftProducts = [
   }
 ];
 
-const nftStorageKey = 'shlyapa_nft_endings';
+const nftStorageKey = 'shlyapa_nft_endings_v2';
 
 let nftEndings = JSON.parse(
   localStorage.getItem(nftStorageKey) || '{}'
@@ -659,9 +659,14 @@ let nftEndings = JSON.parse(
 nftProducts.forEach(product => {
   if (!nftEndings[product.id]) {
     nftEndings[product.id] =
-      Date.now() + product.days * 24 * 60 * 60 * 1000;
+      Date.now() + 60 * 24 * 60 * 60 * 1000;
   }
 });
+
+localStorage.setItem(
+  nftStorageKey,
+  JSON.stringify(nftEndings)
+);
 
 localStorage.setItem(nftStorageKey, JSON.stringify(nftEndings));
 
