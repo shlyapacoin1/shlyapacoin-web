@@ -667,6 +667,13 @@ localStorage.setItem(
   nftStorageKey,
   JSON.stringify(nftEndings)
 );
+// NFT OWNERSHIP — FRONTEND DEMO
+
+const nftOwnedStorageKey = 'shlyapa_nft_owned';
+
+let nftOwned = JSON.parse(
+  localStorage.getItem(nftOwnedStorageKey) || '[]'
+);
 
 localStorage.setItem(nftStorageKey, JSON.stringify(nftEndings));
 
