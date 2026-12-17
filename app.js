@@ -118,6 +118,80 @@ function adminEconomySave() {
 $('adminEconomySave')?.addEventListener('click', adminEconomySave);
 
 adminEconomyLoad();
+
+// CLUB CHALLENGES — MISSION HISTORY
+
+const missionHistoryKey = 'shlyapa_mission_history';
+
+function missionHistoryLoad() {
+  try {
+    const data = JSON.parse(
+      localStorage.getItem(missionHistoryKey) || '[]'
+    );
+
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function missionHistoryAdd(id, title, reward) {
+  const history = missionHistoryLoad();
+
+  if (history.some(item => item.id === id)) return;
+
+  history.unshift({
+    id,
+    title,
+    reward: Number(reward) || 0,
+    date: Date.now()
+  });
+
+  localStorage.setItem(
+    missionHistoryKey,
+    JSON.stringify(history.slice(0, 100))
+  );
+
+  renderMissionHistory();
+}
+
+function renderMissionHistory() {
+  const list = $('missionHistoryList');
+  if (!list) return;
+
+  list.replaceChildren();
+
+  const history = missionHistoryLoad();
+
+  if (!history.length) {
+    const empty = document.createElement('p');
+    empty.className = 'mission-history-empty';
+    empty.textContent = 'Выполненные задания появятся здесь.';
+    list.appendChild(empty);
+    return;
+  }
+
+  history.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'settings-card mission-history-card';
+
+    const title = document.createElement('h3');
+    title.textContent = item.title;
+
+    const reward = document.createElement('p');
+    reward.textContent =
+      '+' + Number(item.reward).toLocaleString('ru-RU') + ' CROWNS';
+
+    const date = document.createElement('small');
+    date.textContent = new Date(item.date).toLocaleDateString(
+      currentLanguage === 'ru' ? 'ru-RU' : 'en-US'
+    );
+
+    card.append(title, reward, date);
+    list.appendChild(card);
+  });
+}
+
 // FIRST 10,000 CROWNS — DEMO
 
 const firstGoal = 10000;
