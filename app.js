@@ -1411,7 +1411,14 @@ function spinWheel() {
   const correction = (targetAngle - currentAngle + 360) % 360;
 
   wheelRotation += fullTurns * 360 + correction;
+const labels = document.querySelectorAll('.wheel-sectors span');
 
+labels.forEach(label => {
+  label.style.setProperty(
+    '--counter-rotation',
+    `${-wheelRotation}deg`
+  );
+});
   wheelCircle.style.transform = `rotate(${wheelRotation}deg)`;
 
   // Сохраняем читаемость надписей
