@@ -3234,6 +3234,19 @@ adminPlayerSearchButton?.addEventListener('click', () => {
 
 loadPlayer();
 
+// COMMUNITY TASK — OPEN TELEGRAM CHANNEL
+
+const communityJoinButton = $('communityJoinButton');
+
+communityJoinButton?.addEventListener('click', () => {
+  const channelLink = 'https://t.me/shlyapa_coin';
+
+  if (tg?.openTelegramLink) {
+    tg.openTelegramLink(channelLink);
+  } else {
+    window.open(channelLink, '_blank');
+  }
+});
 
 
 
