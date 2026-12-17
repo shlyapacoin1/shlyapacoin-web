@@ -1368,7 +1368,6 @@ const wheelCountdown = $('wheelCountdown');
 const wheelCircle = document.querySelector('.wheel-circle');
 let wheelRotation = 0;
 let wheelIsSpinning = false;
-localStorage.removeItem('wheelNextSpin');
 let wheelNextSpin = Number(localStorage.getItem('wheelNextSpin')) || 0;
 let wheelTimerInterval = null;
 function spinWheel() {
