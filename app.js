@@ -1374,29 +1374,80 @@ function spinWheel() {
   if (wheelIsSpinning || wheelNextSpin > Date.now()) return;
   if (!wheelCircle) return;
 
+  const prizes = [
+    { index: 0, chance: 0.10, icon: '👑', name: '10 000 CROWNS' },
+    { index: 1, chance: 10, icon: '👑', name: '100 CROWNS' },
+    { index: 2, chance: 10, icon: '👑', name: '300 CROWNS' },
+    { index: 3, chance: 30, icon: '👑', name: '10 CROWNS' },
+    { index: 4, chance: 18.86, icon: '♛', name: '0 CROWNS' },
+    { index: 5, chance: 0.01, icon: '⭐', name: '200 TELEGRAM STARS' },
+    { index: 6, chance: 30, icon: '👑', name: '10 CROWNS' },
+    { index: 7, chance: 0.01, icon: '⭐', name: '100 TELEGRAM STARS' },
+    { index: 8, chance: 1, icon: '👑', name: '1 000 CROWNS' },
+    { index: 9, chance: 0.02, icon: '🎁', name: 'ПОДАРОК' }
+  ];
+
+  // Выбор приза по вероятности
+  const random = Math.random() * 100;
+  let accumulated = 0;
+  let selectedPrize = prizes[0];
+
+  for (const prize of prizes) {
+    accumulated += prize.chance;
+
+    if (random < accumulated) {
+      selectedPrize = prize;
+      break;
+    }
+  }
+
   wheelIsSpinning = true;
   spinButton.disabled = true;
 
+  // Расчёт остановки под стрелкой
   const fullTurns = 6;
-  const randomAngle = Math.floor(Math.random() * 360);
+  const targetAngle = (360 - selectedPrize.index * 36) % 360;
+  const currentAngle = ((wheelRotation % 360) + 360) % 360;
+  const correction = (targetAngle - currentAngle + 360) % 360;
 
-  wheelRotation += fullTurns * 360 + randomAngle;
+  wheelRotation += fullTurns * 360 + correction;
 
   wheelCircle.style.transform = `rotate(${wheelRotation}deg)`;
 
+  // Сохраняем читаемость надписей
   const labels = document.querySelectorAll('.wheel-sectors span');
 
-labels.forEach(label => {
-  label.style.setProperty(
-    '--counter-rotation',
-    `${-wheelRotation}deg`
-  );
-});
+  labels.forEach(label => {
+    label.style.setProperty(
+      '--counter-rotation',
+      `${-wheelRotation}deg`
+    );
+  });
 
   setTimeout(() => {
     wheelIsSpinning = false;
     spinButton.disabled = false;
+
     startWheelCooldown();
+
+    // Показываем выигрыш
+    const overlay = $('wheelWinOverlay');
+    const prizeIcon = $('wheelWinPrizeIcon');
+    const prizeName = $('wheelWinPrizeName');
+    const claimButton = $('wheelWinClaim');
+
+    if (overlay && prizeIcon && prizeName) {
+      prizeIcon.textContent = selectedPrize.icon;
+      prizeName.textContent = selectedPrize.name;
+      overlay.hidden = false;
+    }
+
+    if (claimButton && overlay) {
+      claimButton.onclick = () => {
+        overlay.hidden = true;
+      };
+    }
+
   }, 5000);
 }
 function updateWheelTimer() {
