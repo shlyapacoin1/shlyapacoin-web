@@ -1417,12 +1417,6 @@ function spinWheel() {
   // Сохраняем читаемость надписей
   const labels = document.querySelectorAll('.wheel-sectors span');
 
-  labels.forEach(label => {
-    label.style.setProperty(
-      '--counter-rotation',
-      `${-wheelRotation}deg`
-    );
-  });
 
   setTimeout(() => {
     wheelIsSpinning = false;
