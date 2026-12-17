@@ -1057,11 +1057,16 @@ function getEnergy() {
   return Math.min(state.maxEnergy, state.energy + regenerated);
 }
 
+
 function render() {
   $('storeBalance').textContent =
-  state.balance.toLocaleString('en-US') + ' CROWNS';
-  $('balance').textContent = state.balance.toLocaleString('en-US');
-  $('exchangeBalance').textContent = state.balance.toLocaleString('en-US');
+    state.balance.toLocaleString('en-US') + ' CROWNS';
+
+  $('balance').textContent =
+    state.balance.toLocaleString('en-US');
+
+  $('exchangeBalance').textContent =
+    state.balance.toLocaleString('en-US');
 
   $('exchangeRate').textContent =
     `${(exchangeConfig.crownsPerStar * exchangeConfig.minimumStars).toLocaleString('en-US')} CROWNS = ${exchangeConfig.minimumStars} Stars`;
@@ -1074,16 +1079,25 @@ function render() {
 
   const energy = getEnergy();
 
-  $('energy').textContent = `${energy} / ${state.maxEnergy}`;
+  $('energy').textContent =
+    `${energy} / ${state.maxEnergy}`;
+
   $('reward').textContent = state.reward;
 
   const bar = $('energybar');
 
   if (bar) {
-    bar.style.width = `${state.maxEnergy > 0 ? energy / state.maxEnergy * 100 : 0}%`;
+    bar.style.width =
+      `${state.maxEnergy > 0 ? energy / state.maxEnergy * 100 : 0}%`;
   }
+
   renderFirst10000();
+  renderFirst100000();
+  renderFirst500000();
+
+  renderMissionHistory();
 }
+
 
 function updatePlayer(player) {
   playerData = player;
