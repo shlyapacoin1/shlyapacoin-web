@@ -19,7 +19,7 @@ let state = {
 
 /* REFERRAL LINK */
 
-const referralLinkInput = $('referralLink');
+const referralLinkInput = $('referralLinkValue');
 const referralCopyButton = $('referralCopyButton');
 
 function updateReferralLink() {
