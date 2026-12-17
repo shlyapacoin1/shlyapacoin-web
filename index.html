@@ -1894,11 +1894,65 @@
     <div id="partnerMissionsList"></div>
   </div>
 
-  <div class="club-challenges-section">
-    <h3>REFERRAL MISSIONS</h3>
-    <p>Приглашай новых участников и получай награды</p>
-    <div id="referralMissionsList"></div>
+  
+<div class="club-challenges-section">
+  <h3>REFERRAL MISSIONS</h3>
+  <p>Приглашай новых участников и получай награды</p>
+
+  <div class="referral-panel">
+
+    <div class="referral-link-card">
+      <small>YOUR PERSONAL INVITE LINK</small>
+
+      <input
+        id="referralLink"
+        type="text"
+        readonly
+        placeholder="Твоя персональная ссылка появится здесь"
+      >
+
+      <button
+        class="administration-write"
+        id="referralCopyButton"
+        type="button"
+      >
+        COPY LINK
+      </button>
+    </div>
+
+    <div class="referral-rewards">
+
+      <div class="referral-reward-card">
+        <small>INVITE REWARD</small>
+        <strong>+1 000</strong>
+        <span>CROWNS за нового участника</span>
+      </div>
+
+      <div class="referral-reward-card">
+        <small>INVITE BONUS</small>
+        <strong>3%</strong>
+        <span>От заработанных им CROWNS</span>
+      </div>
+
+    </div>
+
+    <div class="referral-stats">
+      <small>YOUR REFERRAL STATISTICS</small>
+
+      <div>
+        <span>Приглашённых участников</span>
+        <strong id="referralInvitedCount">0</strong>
+      </div>
+
+      <div>
+        <span>Получено CROWNS</span>
+        <strong id="referralEarnedCrowns">0</strong>
+      </div>
+    </div>
+
   </div>
+</div>
+
 
   <div class="club-challenges-section">
     <h3>SPECIAL CHALLENGES</h3>
