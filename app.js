@@ -1370,6 +1370,7 @@ let wheelRotation = 0;
 let wheelIsSpinning = false;
 let wheelNextSpin = Number(localStorage.getItem('wheelNextSpin')) || 0;
 let wheelTimerInterval = null;
+
 function spinWheel() {
   if (wheelIsSpinning || wheelNextSpin > Date.now()) return;
   if (!wheelCircle) return;
@@ -1387,14 +1388,12 @@ function spinWheel() {
     { index: 9, chance: 0.02, icon: '🎁', name: 'ПОДАРОК' }
   ];
 
-  // Выбор приза по вероятности
   const random = Math.random() * 100;
   let accumulated = 0;
   let selectedPrize = prizes[0];
 
   for (const prize of prizes) {
     accumulated += prize.chance;
-
     if (random < accumulated) {
       selectedPrize = prize;
       break;
@@ -1404,26 +1403,23 @@ function spinWheel() {
   wheelIsSpinning = true;
   spinButton.disabled = true;
 
-  // Расчёт остановки под стрелкой
   const fullTurns = 6;
   const targetAngle = (360 - selectedPrize.index * 36) % 360;
   const currentAngle = ((wheelRotation % 360) + 360) % 360;
   const correction = (targetAngle - currentAngle + 360) % 360;
 
   wheelRotation += fullTurns * 360 + correction;
-const labels = document.querySelectorAll('.wheel-sectors span');
 
-labels.forEach(label => {
-  label.style.setProperty(
-    '--counter-rotation',
-    `${-wheelRotation}deg`
-  );
-});
-  wheelCircle.style.transform = `rotate(${wheelRotation}deg)`;
-
-  // Сохраняем читаемость надписей
   const labels = document.querySelectorAll('.wheel-sectors span');
 
+  labels.forEach(label => {
+    label.style.setProperty(
+      '--counter-rotation',
+      `${-wheelRotation}deg`
+    );
+  });
+
+  wheelCircle.style.transform = `rotate(${wheelRotation}deg)`;
 
   setTimeout(() => {
     wheelIsSpinning = false;
@@ -1431,7 +1427,6 @@ labels.forEach(label => {
 
     startWheelCooldown();
 
-    // Показываем выигрыш
     const overlay = $('wheelWinOverlay');
     const prizeIcon = $('wheelWinPrizeIcon');
     const prizeName = $('wheelWinPrizeName');
@@ -1448,9 +1443,9 @@ labels.forEach(label => {
         overlay.hidden = true;
       };
     }
-
   }, 5000);
 }
+
 function updateWheelTimer() {
   if (!wheelTimer || !wheelCountdown) return;
 
