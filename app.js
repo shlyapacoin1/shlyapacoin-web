@@ -3031,7 +3031,15 @@ function adRenderPartnerMissions() {
     if (String(campaign.placement || '').toLowerCase() !== 'challenges') return false;
     if (campaign.start && now < new Date(campaign.start).getTime()) return false;
     if (campaign.end && now > new Date(campaign.end).getTime()) return false;
-    return true;
+
+const limit = Number(campaign.limit) || 0;
+
+if (
+  limit > 0 &&
+  Number(campaign.impressions || 0) >= limit
+) return false;
+
+return true;
   });
 
   if (!missions.length) {
