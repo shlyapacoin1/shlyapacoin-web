@@ -2968,7 +2968,15 @@ function adRenderPlacement(placement, wrapperId, contentId) {
 
   wrapper.hidden = false;
 }
+// SPECIAL CHALLENGES ADVERTISING
 
+function adRenderSpecialChallenges() {
+  adRenderPlacement(
+    'specialChallenges',
+    'specialChallengesAdvertising',
+    'specialChallengesAdContent'
+  );
+}
 
 // UNIVERSAL VIDEO VISIBILITY CONTROL
 
