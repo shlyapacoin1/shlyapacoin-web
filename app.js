@@ -3149,6 +3149,48 @@ document.addEventListener('click', function(event) {
   console.log('FORM OPEN:', isOpen);
 });
 
+// ADMIN PLAYERS — SEARCH VALIDATION
+
+const adminPlayerSearchInput = document.getElementById('adminPlayerSearch');
+const adminPlayerSearchButton = document.getElementById('adminPlayerSearchButton');
+const adminPlayerResult = document.getElementById('adminPlayerResult');
+
+adminPlayerSearchButton?.addEventListener('click', () => {
+  const telegramId = adminPlayerSearchInput?.value.trim();
+
+  if (!telegramId) {
+    alert('Введи Telegram ID игрока.');
+    return;
+  }
+
+  if (!/^\d+$/.test(telegramId)) {
+    alert('Telegram ID должен содержать только цифры.');
+    return;
+  }
+
+  if (adminPlayerResult) {
+    adminPlayerResult.innerHTML = `
+      <small>PLAYER PROFILE</small>
+
+      <div class="admin-player-empty">
+        <div class="admin-player-avatar">♛</div>
+
+        <h3>SERVER CONNECTION REQUIRED</h3>
+
+        <p>
+          Telegram ID: ${telegramId}
+        </p>
+
+        <p>
+          Поиск игроков станет доступен
+          после подключения серверной функции.
+        </p>
+      </div>
+    `;
+  }
+});
+
+
 loadPlayer();
 
 
