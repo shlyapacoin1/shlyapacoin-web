@@ -716,6 +716,56 @@ function renderNftProducts() {
 
   updateNftTimers();
 }
+// NFT PURCHASE — FRONTEND DEMO
+
+$('nftProducts')?.addEventListener('click', event => {
+  const button = event.target.closest('[data-nft-id]');
+  if (!button) return;
+
+  const productId = button.dataset.nftId;
+
+  const product = nftProducts.find(
+    item => item.id === productId
+  );
+
+  if (!product || nftOwned.includes(productId)) return;
+
+  if (state.balance < product.price) {
+    alert(
+      currentLanguage === 'ru'
+        ? 'Недостаточно CROWNS для покупки.'
+        : 'Not enough CROWNS for this purchase.'
+    );
+    return;
+  }
+
+  const confirmed = confirm(
+    currentLanguage === 'ru'
+      ? `Купить ${product.name} за ${product.price.toLocaleString('ru-RU')} CROWNS?`
+      : `Purchase ${product.name} for ${product.price.toLocaleString('en-US')} CROWNS?`
+  );
+
+  if (!confirmed) return;
+
+  state.balance -= product.price;
+
+  nftOwned.push(productId);
+
+  localStorage.setItem(
+    nftOwnedStorageKey,
+    JSON.stringify(nftOwned)
+  );
+
+  render();
+  renderProfile();
+  renderNftProducts();
+
+  alert(
+    currentLanguage === 'ru'
+      ? `${product.name} успешно приобретён!`
+      : `${product.name} successfully purchased!`
+  );
+});
 
 function updateNftTimers() {
   nftProducts.forEach(product => {
