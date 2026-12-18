@@ -5255,7 +5255,38 @@ nav.premium-nav small {
   margin-top: 25px;
 }
 
-/* END WELCOME SCREEN */
+
+/* COMMUNITY TASK BUTTONS */
+
+.community-task-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 125px;
+}
+
+.community-task-actions .task-action {
+  width: 100%;
+  white-space: nowrap;
+}
+
+#communityClaimButton {
+  border: 1px solid rgba(212, 175, 85, 0.65);
+  color: #e5c477;
+  background: linear-gradient(
+    135deg,
+    rgba(212, 175, 85, 0.16),
+    rgba(212, 175, 85, 0.05)
+  );
+}
+
+#communityClaimButton.claimed {
+  opacity: 0.55;
+  pointer-events: none;
+  border-color: rgba(212, 175, 85, 0.25);
+  color: #c5a65f;
+}
+
 
 
 
