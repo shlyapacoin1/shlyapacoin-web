@@ -3461,7 +3461,7 @@ if (communityJoinButton) {
   }
 
   communityJoinButton.addEventListener('click', () => {
-    const channelLink = 'https://t.me/shlyapa_coin';
+    const channelLink = 'https://t.me/shlyapacoin_channel';
 
     localStorage.setItem(communityTaskOpenedKey, 'true');
 
