@@ -3444,30 +3444,14 @@ adminPlayerSearchButton?.addEventListener('click', () => {
 
 loadPlayer();
 
+
 // COMMUNITY TASK — OPEN TELEGRAM CHANNEL
 
 const communityJoinButton = $('communityJoinButton');
 
-const communityTaskOpenedKey = 'shlyapa_community_task_opened';
-
 if (communityJoinButton) {
-  const alreadyOpened =
-    localStorage.getItem(communityTaskOpenedKey) === 'true';
-
-  if (alreadyOpened) {
-    communityJoinButton.textContent = 'OPENED ✓';
-    communityJoinButton.classList.add('completed');
-    communityJoinButton.disabled = true;
-  }
-
   communityJoinButton.addEventListener('click', () => {
     const channelLink = 'https://t.me/shlyapacoin_channel';
-
-    localStorage.setItem(communityTaskOpenedKey, 'true');
-
-    communityJoinButton.textContent = 'OPENED ✓';
-    communityJoinButton.classList.add('completed');
-    communityJoinButton.disabled = true;
 
     if (tg?.openTelegramLink) {
       tg.openTelegramLink(channelLink);
@@ -3476,6 +3460,7 @@ if (communityJoinButton) {
     }
   });
 }
+
 
 
 
