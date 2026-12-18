@@ -124,6 +124,44 @@
     [hidden] {
       display: none !important;
     }
+    /* SHLYAPACOIN PAGE ANIMATION */
+
+@keyframes privacyEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page {
+  animation: privacyEnter 0.55s ease-out both;
+}
+
+.privacy-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  margin-bottom: 20px;
+  border: 1px solid #a88743;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #17140e, #0d0d0d);
+  color: #d8b45e;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.privacy-back:active {
+  background: #302514;
+  border-color: #e4ca83;
+}
   </style>
 </head>
 
