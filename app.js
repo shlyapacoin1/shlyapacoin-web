@@ -3491,6 +3491,13 @@ if (communityJoinButton) {
     updateButton();
   });
 })();
+// RETURN TO SETTINGS FROM PRIVACY POLICY
+const requestedScreen = new URLSearchParams(window.location.search).get('screen');
+
+if (requestedScreen === 'settings') {
+  showScreen('settings');
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
 
 
 
