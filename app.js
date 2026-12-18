@@ -325,19 +325,7 @@ missionHistoryAdd('first500000', 'FIRST 500,000 CROWNS', reward500000);
 
   render();
 });
-$('addTestCrowns')?.addEventListener('click', () => {
-  state.balance += 1000000;
 
-  const formatted = state.balance.toLocaleString('en-US');
-
-  $('balance').textContent = formatted;
-  $('exchangeBalance').textContent = formatted;
-  $('profileBalance').textContent = formatted;
-  $('giftsBalance').textContent = formatted + ' CROWNS';
-  $('starsBalance').textContent = formatted + ' CROWNS';
-
-  alert('Начислено 1 000 000 тестовых CROWNS!');
-});
 // =========================
 // CROWN VOUCHER — DEMO
 // =========================
