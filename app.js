@@ -883,35 +883,35 @@ const hatSkins = [
     id: 'skin-001',
     name: 'GOLDEN CLASSIC',
     price: 100000,
-    image: 'assets/skin-classic.png',
+    image: 'assets/skin-classic.png.PNG',
     days: 7
   },
   {
     id: 'skin-002',
     name: 'ROYAL BLACK',
     price: 200000,
-    image: 'assets/skin-black.png',
+    image: 'assets/skin-black.png.PNG',
     days: 7
   },
   {
     id: 'skin-003',
     name: 'DIAMOND HAT',
     price: 300000,
-    image: 'assets/skin-diamond.png',
+    image: 'assets/skin-diamond.png.PNG',
     days: 7
   },
   {
     id: 'skin-004',
     name: 'IMPERIAL GOLD',
     price: 500000,
-    image: 'assets/skin-imperial.png',
+    image: 'assets/skin-imperial.png.PNG',
     days: 7
   },
   {
     id: 'skin-005',
     name: 'THE CROWN LEGEND',
     price: 1000000,
-    image: 'assets/skin-legend.png',
+    image: 'assets/skin-legend.png.PNG',
     days: 7
   }
 ];
