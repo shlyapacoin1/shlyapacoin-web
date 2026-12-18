@@ -3461,6 +3461,38 @@ if (communityJoinButton) {
   });
 }
 
+// COMMUNITY TASK — CLAIM BUTTON
+
+(() => {
+  const claimButton = document.getElementById('communityClaimButton');
+
+  if (!claimButton) return;
+
+  const storageKey = 'shlyapa_community_reward_claimed';
+
+  function updateButton() {
+    const claimed = localStorage.getItem(storageKey) === 'true';
+
+    claimButton.textContent = claimed
+      ? 'ПОЛУЧЕНО ✓'
+      : 'ПОЛУЧИТЬ';
+
+    claimButton.disabled = claimed;
+    claimButton.classList.toggle('claimed', claimed);
+  }
+
+  updateButton();
+
+  claimButton.addEventListener('click', () => {
+    if (localStorage.getItem(storageKey) === 'true') return;
+
+    localStorage.setItem(storageKey, 'true');
+
+    updateButton();
+  });
+})();
+
+
 
 
 
