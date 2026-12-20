@@ -1307,7 +1307,7 @@ async function gameRequest(action, params = {}) {
     result.player &&
     typeof result.player === 'object'
   ) {
-    updatePlayer(result.player);
+    updatePlayer(result.player, result.server_time);
   }
 
   if (!response.ok || result?.success === false) {
