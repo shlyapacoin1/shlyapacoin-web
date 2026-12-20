@@ -1399,8 +1399,6 @@ async function loadPlayer() {
       throw new Error('Сервер не вернул данные игрока.');
     }
 
-    updatePlayer(result.player, result.server_time);
-
     console.log('Игрок загружен:', result.player);
 
   } catch (error) {
