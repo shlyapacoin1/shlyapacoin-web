@@ -5292,6 +5292,43 @@ nav.premium-nav small {
   color: #c5a65f;
 }
 
+/* =========================
+   LEADERBOARD VISUAL FIX
+========================= */
+
+/* Карточка списка игроков */
+.leaderboard-list {
+  background: linear-gradient(145deg, #15140f, #0e0e0c);
+  border: 1px solid rgba(217, 180, 94, .2);
+  border-radius: 14px;
+  padding: 16px 13px;
+  margin-bottom: 18px;
+}
+
+/* Сообщения загрузки и пустого рейтинга */
+.leaderboard-empty {
+  padding: 22px 10px;
+  margin: 0;
+  color: #a58b55;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Кнопка следующей страницы */
+.leaderboard-load-more {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: 1px solid #b99550;
+  border-radius: 10px;
+  background: #17130c;
+  color: #e7c77f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 
 
 
