@@ -1439,17 +1439,25 @@ function createTapRequestId() {
   ].join('-');
 }
 
+
 async function tapHat(event) {
   if (tapping) return;
 
   tapping = true;
 
   try {
-    const result = await gameRequest('tap');
+    const requestId = createTapRequestId();
 
-    if (result.player) {
-      updatePlayer(result.player, result.server_time);
+    const result = await gameRequest('tap', {
+      requestId
+    });
+
+    if (!result.player) {
+      throw new Error('Сервер не вернул данные игрока.');
     }
+
+    // gameRequest уже обновляет player и интерфейс.
+    // Повторно обновлять баланс здесь не нужно.
 
     renderFirst10000();
     renderFirst100000();
@@ -1458,7 +1466,10 @@ async function tapHat(event) {
     showTapEffect(event);
 
     if (activePlayerNextClaimAt <= Date.now()) {
-      activePlayerCount = Math.min(100, activePlayerCount + 1);
+      activePlayerCount = Math.min(
+        100,
+        activePlayerCount + 1
+      );
 
       localStorage.setItem(
         'shlyapa_active_count',
@@ -1471,7 +1482,10 @@ async function tapHat(event) {
   } catch (error) {
     console.error('Ошибка нажатия:', error);
 
-    if (error.message !== 'Not enough energy') {
+    if (
+      error.code !== 'NOT_ENOUGH_ENERGY' &&
+      error.message !== 'Not enough energy'
+    ) {
       alert(error.message);
     }
 
@@ -1479,6 +1493,7 @@ async function tapHat(event) {
     tapping = false;
   }
 }
+
 
 $('hat').addEventListener('click', tapHat);
 
