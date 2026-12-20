@@ -1197,9 +1197,16 @@ function showTapEffect(event) {
   }
 }
 
-async function gameRequest(action) {
+
+async function gameRequest(action, params = {}) {
   if (!tg?.initData) {
-    throw new Error('Telegram initData отсутствует. Открой игру через Telegram.');
+    throw new Error(
+      'Telegram initData отсутствует. Открой игру через Telegram.'
+    );
+  }
+
+  if (!action || typeof action !== 'string') {
+    throw new Error('Некорректное действие API.');
   }
 
   let response;
@@ -1212,38 +1219,76 @@ async function gameRequest(action) {
         'apikey': SUPABASE_KEY
       },
       body: JSON.stringify({
+        ...params,
         action,
         initData: tg.initData
       })
     });
   } catch (error) {
     console.error('Ошибка соединения:', error);
-    throw new Error('Не удалось подключиться к серверу. Проверь соединение.');
+
+    throw new Error(
+      'Не удалось подключиться к серверу. Проверь соединение.'
+    );
   }
 
-  const raw = await response.text();
+  let raw;
+
+  try {
+    raw = await response.text();
+  } catch (error) {
+    console.error('Ошибка чтения ответа:', error);
+
+    throw new Error('Не удалось получить ответ сервера.');
+  }
 
   let result;
 
   try {
     result = JSON.parse(raw);
-  } catch {
-    console.error('Некорректный ответ:', raw);
-    throw new Error(`Сервер вернул некорректный ответ. HTTP ${response.status}`);
+  } catch (error) {
+    console.error('Некорректный ответ сервера:', raw);
+
+    throw new Error(
+      `Сервер вернул некорректный ответ. HTTP ${response.status}`
+    );
   }
 
   console.log('GAME API:', action, response.status, result);
 
-  if (!response.ok) {
-    if (result.player) updatePlayer(result.player);
+  if (
+    result &&
+    result.player &&
+    typeof result.player === 'object'
+  ) {
+    updatePlayer(result.player);
+  }
 
-    throw new Error(
-      result.error || `Ошибка сервера HTTP ${response.status}`
-    );
+  if (!response.ok || result?.success === false) {
+    const errorMessage =
+      typeof result?.error === 'string'
+        ? result.error
+        : typeof result?.error?.message === 'string'
+          ? result.error.message
+          : `Ошибка сервера HTTP ${response.status}`;
+
+    const apiError = new Error(errorMessage);
+
+    apiError.code =
+      result?.code ||
+      result?.error?.code ||
+      'API_ERROR';
+
+    throw apiError;
+  }
+
+  if (!result || typeof result !== 'object') {
+    throw new Error('Сервер вернул пустой или некорректный ответ.');
   }
 
   return result;
 }
+
 
 async function loadPlayer() {
   try {
