@@ -1364,7 +1364,7 @@ async function tapHat(event) {
     const result = await gameRequest('tap');
 
     if (result.player) {
-      updatePlayer(result.player);
+      updatePlayer(result.player, result.server_time);
     }
 
     renderFirst10000();
