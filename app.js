@@ -1202,12 +1202,20 @@ function renderProfile() {
     $('profileDate').textContent = '—';
   }
 }
+
 function showTapEffect(event) {
   const hat = $('hat');
   const rect = hat.getBoundingClientRect();
 
-  const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
-  const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
+  const x = Math.max(
+    0,
+    Math.min(rect.width, event.clientX - rect.left)
+  );
+
+  const y = Math.max(
+    0,
+    Math.min(rect.height, event.clientY - rect.top)
+  );
 
   hat.classList.remove('tap-success');
   void hat.offsetWidth;
@@ -1216,32 +1224,52 @@ function showTapEffect(event) {
   const reward = document.createElement('span');
 
   reward.className = 'tap-reward';
-  reward.textContent = `+${state.reward} CROWN`;
+
+  reward.textContent =
+    `+${Number(state.reward).toFixed(2)} CROWNS`;
+
   reward.style.setProperty('--tap-x', `${x}px`);
   reward.style.setProperty('--tap-y', `${y}px`);
 
   hat.appendChild(reward);
 
-  reward.addEventListener('animationend', () => reward.remove(), { once: true });
+  reward.addEventListener(
+    'animationend',
+    () => reward.remove(),
+    { once: true }
+  );
 
   for (let i = 0; i < 9; i++) {
     const particle = document.createElement('span');
 
     particle.className = 'tap-particle';
+
     particle.style.setProperty('--tap-x', `${x}px`);
     particle.style.setProperty('--tap-y', `${y}px`);
 
     const angle = Math.PI * 2 * i / 9;
     const distance = 35 + Math.random() * 35;
 
-    particle.style.setProperty('--move-x', `${Math.cos(angle) * distance}px`);
-    particle.style.setProperty('--move-y', `${Math.sin(angle) * distance}px`);
+    particle.style.setProperty(
+      '--move-x',
+      `${Math.cos(angle) * distance}px`
+    );
+
+    particle.style.setProperty(
+      '--move-y',
+      `${Math.sin(angle) * distance}px`
+    );
 
     hat.appendChild(particle);
 
-    particle.addEventListener('animationend', () => particle.remove(), { once: true });
+    particle.addEventListener(
+      'animationend',
+      () => particle.remove(),
+      { once: true }
+    );
   }
 }
+
 
 
 async function gameRequest(action, params = {}) {
