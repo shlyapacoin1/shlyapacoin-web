@@ -1109,31 +1109,55 @@ function render() {
 }
 
 
-function updatePlayer(player) {
-  playerData = player;
-const user = tg?.initDataUnsafe?.user;
-const myName = $('myLeaderboardName');
 
-if (myName) {
-  myName.textContent = user?.username
-    ? '@' + user.username
-    : user?.first_name || 'PLAYER';
-}
-  state.balance = Number(player.crowns);
-  state.energy = Number(player.energy);
-  state.maxEnergy = Number(player.max_energy);
-  state.reward = Number(player.tap_power);
-  state.updatedAt = new Date(player.updated_at).getTime();
+function updatePlayer(player, serverTime = null) {
+  if (!player || typeof player !== 'object') {
+    throw new Error('Некорректные данные игрока.');
+  }
+
+  playerData = player;
+
+  const user = tg?.initDataUnsafe?.user;
+  const myName = $('myLeaderboardName');
+
+  if (myName) {
+    myName.textContent = user?.username
+      ? '@' + user.username
+      : user?.first_name || 'PLAYER';
+  }
+
+  state.balance = Number(player.crowns) || 0;
+  state.energy = Number(player.energy) || 0;
+  state.maxEnergy = Number(player.max_energy) || 10000;
+  state.reward = Number(player.tap_power) || 0.20;
+
+  state.updatedAt = player.updated_at
+    ? new Date(player.updated_at).getTime()
+    : Date.now();
+
+  state.energyUpdatedAt = player.energy_updated_at
+    ? new Date(player.energy_updated_at).getTime()
+    : state.updatedAt;
+
+  if (serverTime) {
+    const parsedServerTime = new Date(serverTime).getTime();
+
+    if (Number.isFinite(parsedServerTime)) {
+      state.serverTimeOffset = parsedServerTime - Date.now();
+    }
+  }
 
   render();
   renderProfile();
+
   const myCrowns = $('myLeaderboardCrowns');
 
-if (myCrowns) {
-  myCrowns.textContent =
-    Number(state.balance).toLocaleString('ru-RU') + ' CW';
+  if (myCrowns) {
+    myCrowns.textContent =
+      Number(state.balance).toLocaleString('ru-RU') + ' CW';
+  }
 }
-}
+
 function renderProfile() {
   const user = tg?.initDataUnsafe?.user;
 
