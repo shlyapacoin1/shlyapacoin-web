@@ -2417,29 +2417,385 @@ administrationBack?.addEventListener('click', () => {
 });
 settingsBack?.addEventListener('click', () => showScreen('home'));
 
+
+/* =========================
+   SERVER LEADERBOARD
+========================= */
+
+const leaderboardPageSize = 10;
+
+let leaderboardCurrentPeriod = 'week';
+let leaderboardPlayers = [];
+let leaderboardHasMore = false;
+let leaderboardIsLoading = false;
+let leaderboardRequestVersion = 0;
+
+const leaderboardList = $('leaderboardList');
+const myLeaderboardName = $('myLeaderboardName');
+const myLeaderboardRank = $('myLeaderboardRank');
+const myLeaderboardCrowns = $('myLeaderboardCrowns');
+
+function formatLeaderboardCrowns(value) {
+  const amount = Number(value);
+
+  if (!Number.isFinite(amount)) {
+    return '0.00';
+  }
+
+  return amount.toLocaleString('ru-RU', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function setLeaderboardPodiumPlace(selector, player, fallbackName) {
+  const place = document.querySelector(selector);
+
+  if (!place) return;
+
+  const nameElement = place.querySelector('.podium-name');
+  const crownsElement = place.querySelector('.podium-crowns');
+
+  if (nameElement) {
+    const username = player?.username
+      ? String(player.username).replace(/^@/, '')
+      : '';
+
+    nameElement.textContent = username
+      ? '@' + username
+      : fallbackName;
+  }
+
+  if (crownsElement) {
+    crownsElement.textContent = player
+      ? formatLeaderboardCrowns(player.crowns) + ' CROWNS'
+      : '0.00 CROWNS';
+  }
+}
+
+function renderLeaderboardPodium() {
+  setLeaderboardPodiumPlace(
+    '.podium-place.second',
+    leaderboardPlayers[1],
+    'PLAYER 2'
+  );
+
+  setLeaderboardPodiumPlace(
+    '.podium-place.first',
+    leaderboardPlayers[0],
+    'PLAYER 1'
+  );
+
+  setLeaderboardPodiumPlace(
+    '.podium-place.third',
+    leaderboardPlayers[2],
+    'PLAYER 3'
+  );
+}
+
+function renderLeaderboardMyPosition(me) {
+  if (myLeaderboardName) {
+    const username = me?.username
+      ? String(me.username).replace(/^@/, '')
+      : '';
+
+    myLeaderboardName.textContent = username
+      ? '@' + username
+      : 'PLAYER';
+  }
+
+  if (myLeaderboardRank) {
+    myLeaderboardRank.textContent =
+      me?.rank === null || me?.rank === undefined
+        ? '—'
+        : String(me.rank);
+  }
+
+  if (myLeaderboardCrowns) {
+    myLeaderboardCrowns.textContent =
+      formatLeaderboardCrowns(me?.crowns) + ' CW';
+  }
+}
+
+function createLeaderboardRow(player) {
+  const row = document.createElement('div');
+  row.className = 'leaderboard-row';
+
+  const rank = document.createElement('span');
+  rank.className = 'leaderboard-rank';
+  rank.textContent = String(player.rank).padStart(2, '0');
+
+  const identity = document.createElement('div');
+  identity.className = 'leaderboard-player';
+
+  const name = document.createElement('b');
+
+  const username = player.username
+    ? String(player.username).replace(/^@/, '')
+    : '';
+
+  name.textContent = username
+    ? '@' + username
+    : 'PLAYER';
+
+  const member = document.createElement('small');
+  member.textContent = 'MEMBER';
+
+  identity.append(name, member);
+
+  const crowns = document.createElement('strong');
+
+  crowns.appendChild(
+    document.createTextNode(
+      formatLeaderboardCrowns(player.crowns) + ' '
+    )
+  );
+
+  const currency = document.createElement('small');
+  currency.textContent = 'CW';
+
+  crowns.appendChild(currency);
+
+  row.append(rank, identity, crowns);
+
+  return row;
+}
+
+function renderLeaderboard() {
+  if (!leaderboardList) return;
+
+  leaderboardList.replaceChildren();
+
+  renderLeaderboardPodium();
+
+  leaderboardPlayers.slice(3).forEach(player => {
+    leaderboardList.appendChild(
+      createLeaderboardRow(player)
+    );
+  });
+
+  if (leaderboardPlayers.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'leaderboard-empty';
+    empty.textContent = 'Пока нет игроков в этом рейтинге.';
+    leaderboardList.appendChild(empty);
+  }
+
+  if (leaderboardHasMore) {
+    const loadMore = document.createElement('button');
+
+    loadMore.type = 'button';
+    loadMore.className = 'leaderboard-load-more';
+    loadMore.textContent = leaderboardIsLoading
+      ? 'LOADING...'
+      : 'LOAD MORE';
+
+    loadMore.disabled = leaderboardIsLoading;
+
+    loadMore.style.cssText = `
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: 1px solid #b99550;
+      border-radius: 10px;
+      background: #17130c;
+      color: #e7c77f;
+      font-weight: 700;
+      cursor: pointer;
+    `;
+
+    loadMore.addEventListener('click', () => {
+      loadLeaderboard(leaderboardCurrentPeriod, true);
+    });
+
+    leaderboardList.appendChild(loadMore);
+  }
+}
+
+function showLeaderboardMessage(message) {
+  if (!leaderboardList) return;
+
+  leaderboardList.replaceChildren();
+
+  const status = document.createElement('p');
+  status.className = 'leaderboard-empty';
+  status.textContent = message;
+
+  leaderboardList.appendChild(status);
+}
+
+async function loadLeaderboard(
+  period = leaderboardCurrentPeriod,
+  append = false
+) {
+  if (!['week', 'month', 'all'].includes(period)) {
+    console.error('Недопустимый период лидерборда:', period);
+    return;
+  }
+
+  if (append && leaderboardIsLoading) {
+    return;
+  }
+
+  leaderboardCurrentPeriod = period;
+
+  const requestVersion = ++leaderboardRequestVersion;
+
+  leaderboardIsLoading = true;
+
+  if (!append) {
+    leaderboardPlayers = [];
+    leaderboardHasMore = false;
+
+    renderLeaderboardMyPosition(null);
+    showLeaderboardMessage('LOADING...');
+  } else {
+    renderLeaderboard();
+  }
+
+  const offset = append
+    ? leaderboardPlayers.length
+    : 0;
+
+  try {
+    const result = await gameRequest('get_leaderboard', {
+      period,
+      limit: leaderboardPageSize,
+      offset
+    });
+
+    if (requestVersion !== leaderboardRequestVersion) {
+      return;
+    }
+
+    if (
+      !result ||
+      !Array.isArray(result.players) ||
+      !result.pagination ||
+      typeof result.pagination !== 'object' ||
+      !result.me ||
+      typeof result.me !== 'object'
+    ) {
+      throw new Error(
+        'Сервер вернул ответ лидерборда неправильного формата.'
+      );
+    }
+
+    const validPlayers = result.players.every(player =>
+      player &&
+      typeof player === 'object' &&
+      Number.isFinite(Number(player.rank)) &&
+      player.crowns !== undefined
+    );
+
+    if (!validPlayers) {
+      throw new Error(
+        'В списке лидерборда обнаружены некорректные данные.'
+      );
+    }
+
+    const sortedPlayers = result.players
+      .slice()
+      .sort((a, b) => Number(a.rank) - Number(b.rank));
+
+    leaderboardPlayers = append
+      ? leaderboardPlayers.concat(sortedPlayers)
+      : sortedPlayers;
+
+    leaderboardHasMore =
+      result.pagination.has_more === true &&
+      sortedPlayers.length > 0;
+
+    leaderboardIsLoading = false;
+
+    renderLeaderboard();
+    renderLeaderboardMyPosition(result.me);
+
+  } catch (error) {
+    if (requestVersion !== leaderboardRequestVersion) {
+      return;
+    }
+
+    leaderboardIsLoading = false;
+
+    console.error('Ошибка загрузки лидерборда:', error);
+
+    if (append) {
+      renderLeaderboard();
+    } else {
+      renderLeaderboardPodium();
+      renderLeaderboardMyPosition(null);
+
+      showLeaderboardMessage(
+        'Не удалось загрузить рейтинг. Попробуй ещё раз.'
+      );
+
+      const retryButton = document.createElement('button');
+
+      retryButton.type = 'button';
+      retryButton.className = 'leaderboard-load-more';
+      retryButton.textContent = 'RETRY';
+
+      retryButton.addEventListener('click', () => {
+        loadLeaderboard(leaderboardCurrentPeriod);
+      });
+
+      retryButton.style.cssText = `
+        display: block;
+        width: 100%;
+        padding: 14px;
+        margin-top: 12px;
+        border: 1px solid #b99550;
+        border-radius: 10px;
+        background: #17130c;
+        color: #e7c77f;
+        font-weight: 700;
+      `;
+
+      leaderboardList?.appendChild(retryButton);
+    }
+
+  } finally {
+    if (requestVersion === leaderboardRequestVersion) {
+      leaderboardIsLoading = false;
+    }
+  }
+}
+
+// Открытие лидерборда
 leaderboardNav?.addEventListener('click', () => {
   showScreen('leaderboard');
+  loadLeaderboard(leaderboardCurrentPeriod);
 });
+
+// Навигация Club — СОХРАНЯЕМ
 clubNav?.addEventListener('click', () => {
   showScreen('club');
 });
+
+// Возврат из лидерборда
 leaderboardBack?.addEventListener('click', () => {
   showScreen('home');
 });
 
+// Переключение периодов
 document.querySelectorAll('.leaderboard-period').forEach(button => {
   button.addEventListener('click', () => {
-    document.querySelectorAll('.leaderboard-period').forEach(item => {
-      item.classList.remove('active');
-    });
-
-    button.classList.add('active');
-
     const period = button.dataset.period;
 
-    console.log('Leaderboard period:', period);
+    if (!['week', 'month', 'all'].includes(period)) {
+      return;
+    }
+
+    document.querySelectorAll('.leaderboard-period').forEach(item => {
+      item.classList.toggle('active', item === button);
+    });
+
+    loadLeaderboard(period);
   });
 });
+
 
 profileOpen?.addEventListener('click', () => {
   renderProfile();
