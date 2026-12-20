@@ -9,13 +9,17 @@ const $ = id => document.getElementById(id);
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 let currentLanguage = localStorage.getItem('shlyapa_language') || 'ru';
+
 let state = {
   balance: 0,
-  energy: 100,
-  reward: 1,
-  maxEnergy: 100,
-  updatedAt: Date.now()
+  energy: 10000,
+  reward: 0.20,
+  maxEnergy: 10000,
+  updatedAt: Date.now(),
+  energyUpdatedAt: Date.now(),
+  serverTimeOffset: 0
 };
+
 
 /* REFERRAL LINK */
 
