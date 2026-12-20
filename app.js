@@ -67,13 +67,15 @@ referralCopyButton?.addEventListener('click', async () => {
 
 const economyStorageKey = 'shlyapa_economy_settings';
 
+
 const defaultEconomySettings = {
-  tapReward: 1,
+  tapReward: 0.20,
   dailyReward: 500,
   activeReward: 1000,
   memberPrice: 500000,
   elitePrice: 1000000
 };
+
 
 let economySettings;
 
