@@ -1044,12 +1044,28 @@ if (!skin) return;
 
 renderHatSkins();
 applyEquippedHatSkin();
-function getEnergy() {
-  const elapsed = Math.max(0, Date.now() - state.updatedAt);
-  const regenerated = Math.floor(elapsed / 60000);
 
-  return Math.min(state.maxEnergy, state.energy + regenerated);
+function getEnergy() {
+  const maxEnergy = Number(state.maxEnergy) || 10000;
+  const currentEnergy = Number(state.energy) || 0;
+
+  const regenDuration = 240 * 60 * 1000;
+  const serverNow = Date.now() + (state.serverTimeOffset || 0);
+
+  const updatedAt =
+    Number(state.energyUpdatedAt) ||
+    Number(state.updatedAt) ||
+    serverNow;
+
+  const elapsed = Math.max(0, serverNow - updatedAt);
+
+  const regenerated = Math.floor(
+    elapsed * maxEnergy / regenDuration
+  );
+
+  return Math.min(maxEnergy, currentEnergy + regenerated);
 }
+
 
 
 function render() {
