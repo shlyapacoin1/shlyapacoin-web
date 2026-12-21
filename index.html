@@ -7,6 +7,353 @@
   <meta name="theme-color" content="#090909">
   <title>SHLYAPACOIN</title>
   <link rel="stylesheet" href="style.css?v=106">
+<style>
+/* Mobile controls for SHLYAPACOIN 3.7 */
+:root{color-scheme:dark;--sc-accent:#f6d58b;--sc-copy:#dfcea5;--sc-frame:#554329}
+html{background:#080808;overflow-x:hidden}
+body{overflow-x:hidden}
+.app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+nav.premium-nav{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button{touch-action:manipulation}
+button:disabled,button[aria-busy=true]{cursor:default}
+button[aria-busy=true]{opacity:.62}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #e0b554;outline-offset:3px}
+.app [id$="Screen"]{min-width:0}
+.stats{align-items:center;gap:7px;padding:15px 14px;border-radius:8px;
+ background:#15130f;margin:19px 0 0}
+.stats>div:first-child{min-width:0;flex:1}
+.stats strong{font-variant-numeric:tabular-nums}
+.stats #balance{font-size:clamp(20px,6.45vw,30px);letter-spacing:-.7px;line-height:1.13;overflow-wrap:anywhere}
+.stats #balance[data-long]{font-size:clamp(14px,4.25vw,19px)}
+.stats .energy{width:43%;flex-shrink:0}
+.stats .energy strong{font-size:clamp(13px,3.8vw,16px);letter-spacing:-.15px;white-space:nowrap}
+.stats .energy small{letter-spacing:1px}
+#balance[data-pending]:after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 0 3px 4px;background:#d7ac52}
+
+.game{padding:9px 0 20px}
+.hat{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:visible!important;isolation:isolate;filter:none}
+.hat .hat-image{pointer-events:none;will-change:transform;transition:none;object-fit:contain;filter:drop-shadow(0 10px 12px #000)}
+.hat:active .hat-image{transform:none}
+.hat:disabled{opacity:.72}
+.hat .tap-reward{font-variant-numeric:tabular-nums;line-height:1;letter-spacing:.3px;white-space:nowrap;will-change:transform,opacity;animation:scRise 690ms cubic-bezier(.15,.55,.3,1) forwards}
+.hat .tap-particle{width:4px;height:4px;box-shadow:0 0 5px #b08439}
+@keyframes scRise{0%{opacity:1;transform:translate(-50%,-6px) scale(.93)}25%{opacity:1;transform:translate(-50%,-28px) scale(1.03)}100%{opacity:0;transform:translate(-50%,-82px)}}
+.sc-syncbox{height:28px;display:flex;align-items:center;justify-content:center}
+#scSync{background:transparent;color:#dec28b;font:11px/1.05 Arial,sans-serif;border:0;padding:7px}
+#scMessage{padding:13px 18px;font:14px/1.45 Arial,sans-serif;position:fixed;bottom:calc(94px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9999;max-width:420px;width:max-content;width:fit-content;max-width:min(420px,90vw);border:1px solid #a78349;border-radius:14px;background:#211b11;color:#ffe4a9;box-shadow:0 4px 28px #0009;pointer-events:none;text-align:center}
+
+
+
+
+
+
+
+
+
+.sc-row,.sc-log{color:#efdbb4;line-height:1.45;overflow-wrap:anywhere}
+.sc-row{padding:15px 0;border-bottom:1px solid #48371f}
+.sc-row:last-child{border-bottom:0}
+.sc-row b,.sc-row small{display:block;margin-bottom:6px}
+.sc-row p,.sc-log p,.sc-help{font-size:13px;letter-spacing:.1px;line-height:1.55;white-space:pre-wrap;color:#c7ba9c;margin:8px 0}
+.sc-log{padding:14px;border-radius:12px;border:1px solid #514029;background:#14120f;margin-top:12px;font-size:14px}
+.sc-log summary{cursor:pointer;color:var(--sc-accent)}
+.sc-log p{padding:9px 0;border-top:1px solid #41331d}
+.sc-ctl{background:linear-gradient(#2c2317,#1b1710);border:1px solid #906e37;color:#f8d994;min-height:42px;border-radius:10px;font:600 13px/1.2 Arial;padding:9px 12px;margin:6px 6px 4px 0;max-width:100%;white-space:normal}
+.sc-ctl:disabled{opacity:.58}
+.sc-ctl.danger{color:#ffb6a4;border-color:#945c48;background:#2b1d17}
+.admin-panel-screen input,.admin-panel-screen select,.admin-panel-screen textarea,#adminAdvertisingScreen input,#adminAdvertisingScreen textarea,#adminAdvertisingScreen select{font-size:16px!important;width:100%;border-radius:11px;border:1px solid #584223;background:#0d0e0e;color:#ffe8b5;padding:12px;min-height:44px;max-width:100%;box-sizing:border-box}
+.admin-panel-screen textarea{min-height:84px;resize:vertical}
+.admin-panel-screen .admin-player-data-row{gap:9px;overflow-wrap:anywhere}
+.admin-panel-screen .settings-card{overflow-wrap:anywhere}
+#adminPanelOpen,#scOpenInbox{background:#13120f;border:1px solid #524123;border-radius:12px;padding:14px 16px;margin-top:12px;color:var(--sc-accent);text-align:left;width:100%}
+#adminPanelOpen p,#scOpenInbox p{white-space:normal}
+.sc-slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.sc-slides img{flex:none;width:100%;scroll-snap-align:start}
+.sc-ad{overflow-wrap:anywhere;color:var(--sc-copy)}
+.sc-ad video,.sc-ad img{max-height:250px;object-fit:contain}
+.sc-ad video{width:100%;background:#000}
+#adminAdvertisingScreen select{appearance:auto}
+#scExtraTasks:not(:empty):before{content:'CLUB TASKS';font:600 12px Arial;letter-spacing:1.5px;color:var(--sc-accent);display:block;margin-bottom:10px}
+#scExtraTasks{margin:18px 0}
+.leaderboard-list:empty{display:none}
+.leaderboard-my-position{gap:7px;min-width:0}
+.leaderboard-my-position>*{min-width:0;overflow-wrap:anywhere}
+.leaderboard-podium .podium-place{min-width:0;overflow-wrap:anywhere}
+.podium-name{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#scRankMeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.5px;color:#d4be92;gap:12px}
+#scRankMeta button{font-size:12px;min-height:36px;margin:0}
+#scPlayerList .sc-row{padding:10px 0}
+#scPlayerList .sc-row button{width:100%;display:flex;justify-content:space-between;gap:9px;align-items:center;text-align:left;overflow-wrap:anywhere}
+#scPlayerList strong{flex-shrink:0}
+#scPlayerList small{margin:0}
+@media(max-width:370px){
+ .app{padding-left:12px;padding-right:12px}
+ .brand b{font-size:14px;letter-spacing:1px}
+
+
+ .sc-ctl{font-size:12px}
+ .stats{padding:13px 10px}
+ .stats small{letter-spacing:1px}
+}
+@media(max-height:730px){.hat{margin-top:5px;margin-bottom:6px}.game{padding-top:0;padding-bottom:8px}.sc-daily{padding:12px}}
+@media(prefers-reduced-motion:reduce){.app [id$="Screen"],.app [id$="Screen"].screen-exit{animation:none!important}.tap-particle{display:none}.hat .tap-reward{animation:none;transform:translate(-50%,-24px)}}
+
+
+#scStats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:19px}
+#scStats div {border:1px solid #514029;background:linear-gradient(123deg,#211c14,#100f0e);border-radius:14px;padding:14px 15px}
+#scStats small {display:block;font:12px/1.3 Arial;color:#ccb788;margin-bottom:7px}
+#scStats strong {font-variant-numeric:tabular-nums;color:#f5d17b;font-size:23px}
+#adminPanelScreen button.settings-item{border:0;border-top:1px solid #392e20;padding:16px 3px;text-align:left;background:transparent}
+#adminPanelScreen button.settings-item:active{background:#251e14}
+#scPlayerList .sc-person{width:100%;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;overflow-wrap:anywhere;padding:12px 15px;margin-right:0}
+#scPlayerList .sc-person span{font-size:12px;color:#cebf9f;font-weight:400}
+#adminPlayerResult .sc-log>*+*{display:block;margin-top:12px}
+#adminPlayerResult{scroll-margin:20px}
+#adminAdvertisingBack{display:block;margin-bottom:22px}
+#adminAdvertisingScreen .settings-heading h2{font-size:clamp(18px,5.3vw,25px)}
+#homeAdvertising{margin:8px 0 15px;padding:0!important;background:none!important;border:none!important;box-shadow:none}
+#homeAdvertising .sc-ad{margin:0 0 8px;padding:15px}
+
+
+.hat .tap-reward{font-size:16px;text-shadow:0 2px 6px #000,0 1px 2px #40230a}
+.sc-ad h3{margin:6px 0;font-size:18px}
+.sc-ad p{overflow-wrap:anywhere;margin:4px 0;font-size:13px}
+#scExtraTasks .task-card{margin-top:14px}
+#adminAdvertisingScreen .ad-stat-card:last-child:nth-child(odd){grid-column:span 2}
+
+
+#adminPanelScreen .settings-heading{margin-bottom:20px}
+#adminPanelScreen .settings-card{padding:12px 16px}
+#adminPanelScreen .settings-card>small{margin:9px 0 15px}
+#adminPanelScreen .settings-card .settings-item {padding:14px 4px;min-height:54px}
+#scStats div {padding:12px 14px}
+#scStats strong {font-size:21px}
+#adminAdvertisingScreen .ad-stat-card{padding:12px 14px}
+#adminAdvertisingScreen .ad-stat-card b{margin:.25em 0;font-size:21px}
+#adminAdvertisingScreen .ad-dashboard-header{display:none}
+#adminAdvertisingScreen .ad-create-button{margin-top:12px}
+#adminAdvertisingScreen .ad-stats-grid{margin-bottom:12px}
+#homeAdvertising {margin-top:16px}
+@media (max-height:685px){
+ #homeScreen header{padding-bottom:10px}
+ #homeScreen .stats{margin-top:12px;padding-top:12px;padding-bottom:12px}
+ .sc-syncbox{height:23px}
+ #homeScreen .hat{height:min(27vh,172px)}
+ #homeScreen .hat-image {height:100%;width:100%}
+ .game .hint{margin-top:5px}
+
+}
+@media (max-height:610px){
+ #homeScreen .game .hint{display:none}
+ #homeScreen .hat{height:24vh}
+
+}
+
+
+/* Shared layouts keep the existing colour palette, assets and typography. */
+#homeScreen .wheel-banner{margin-top:5px}
+#homeScreen .wheel-banner-text span{font-size:12px;font-variant-numeric:tabular-nums}
+#wheelCircle{transition:none}
+@media (max-height:750px){
+  #wheelScreen{padding-top:0}
+  #wheelScreen .wheel-heading{margin-top:12px}
+  #wheelScreen .wheel-heading h2{margin:5px 0;font-size:22px}
+  #wheelScreen .wheel-placeholder{width:min(236px,85vw);margin:27px auto 16px}
+  #wheelScreen .wheel-timer{margin-top:8px;gap:3px}
+}
+@media (max-height:600px){
+  #wheelScreen .wheel-heading small{display:none}
+  #wheelScreen .wheel-placeholder{width:min(212px,85vw);margin-top:21px}
+}
+#wheelCircle[data-landed]{border-color:#e4bb6f;box-shadow:0 0 25px rgba(207,163,75,.32),inset 0 0 20px #000}
+#wheelLabels span b{font:inherit;display:block;font-variant-numeric:tabular-nums}
+#wheelScreen #spinButton[aria-busy=true]{opacity:.92}
+#wheelScreen .spin-button{touch-action:manipulation}
+#scRankCount{font-variant-numeric:tabular-nums}
+#wheelLabels span{font:700 12px Arial;letter-spacing:0}
+#wheelLabels span:nth-child(odd){color:#160e06;text-shadow:none}
+#wheelScreen .spin-button:disabled{opacity:.68}
+#wheelScreen .spin-button{width:min(268px,100%);letter-spacing:1.55px;min-height:53px;line-height:1.3}
+#wheelWinOverlay{z-index:15000;overflow-y:auto;overscroll-behavior:contain}
+#wheelWinOverlay .wheel-win-card{margin:auto;animation-duration:.25s;max-height:calc(100dvh - 38px);overflow-y:auto}
+#tasksScreen .voucher-top span{color:#241706;font-weight:700}
+#scTasksRetry{width:100%;margin:12px 0}
+#scMessage{width:max-content;max-width:calc(100vw - 36px);max-width:min(420px,calc(100vw - 36px))}
+.wheel-timer strong,.voucher-timer strong{font-variant-numeric:tabular-nums}
+#exchangeScreen .settings-item,.club-bag{gap:12px}
+#exchangeScreen .settings-item strong{text-align:right;font-size:12px;line-height:1.5}
+#exchangeScreen .exchange-option b,#exchangeScreen .exchange-option p{white-space:normal;line-height:1.35}
+#exchangeScreen .exchange-option{text-align:left}
+#starsAmount{font-size:20px}
+#gamePackages .sc-ctl{width:100%;margin-right:0}
+#gamePackages .sc-ctl.selected{background:#d7b56e;color:#191203}
+#profileClub{color:#f5d17b;font:600 14px/1.6 Arial;margin:12px 0}
+#clubNews,.club-benefit,[role=button]{cursor:pointer}
+#exchangeLog{margin:12px 0 22px}
+#adminOrders,#clubOrders,#giftHistoryList,#starsHistoryList{color:#ecd7a8;overflow-wrap:anywhere;line-height:1.45}
+.sc-valor-info{display:flex;align-items:center;gap:12px;color:#cead6f;margin-top:8px}
+#valorScreen .sc-help{font-size:12px;margin:2px 0 15px}
+#valorChange{font-variant-numeric:tabular-nums}
+.app [id$="Screen"]:not([hidden]){animation-duration:.22s}
+.app [id$="Screen"].screen-exit{animation-duration:.085s!important;pointer-events:none}
+#scExtraTasks .task-card>div,.task-card .first-10000-info,.task-card>div:first-child{min-width:0;overflow-wrap:anywhere}
+#tasksScreen .task-card .task-action{white-space:normal;max-width:130px}
+#tasksScreen .task-card .task-action:disabled,#voucherBuy:disabled{opacity:.72}
+#scWelcome:not([hidden]){display:flex}
+#scWelcome h1{font-size:clamp(21px,6.2vw,27px);letter-spacing:2px}
+#scWelcome .welcome-hat{max-height:29vh}
+@media (max-height:710px){#homeScreen .wheel-banner{min-height:98px;padding:12px 16px}.game{padding-bottom:7px}.wheel-banner-text{gap:5px}}
+@media (prefers-reduced-motion:reduce){#wheelWinOverlay .wheel-win-card{animation:none}#wheelCircle,#energybar{transition:none}.app:before,.app:after{animation:none}}
+#scPlot{position:relative;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none;outline-offset:6px}
+#scPlot:focus-visible{outline:1px solid #b99248;border-radius:4px}
+#scPlotMarker{position:absolute;inset:0 auto 0 0;width:1px;background:linear-gradient(transparent,#f3d87c 15%,#f3d87c 80%,transparent);pointer-events:none}
+#scPlotReadout{position:absolute;right:3px;top:3px;color:#ffe6a4;background:#18150ff2;border:1px solid #70582e;border-radius:8px;font:600 11px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums;padding:6px 9px;pointer-events:none}
+#scPlotReadout.sc-invert{left:3px;right:auto}
+#scActivity{margin-top:16px}
+.sc-activity .sc-receipt{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #392e1e;padding:13px 0}
+.sc-receipt>div{min-width:0;overflow-wrap:anywhere}
+.sc-activity .sc-receipt b{display:block;color:#f0e2c4;line-height:1.35;font-size:13px;letter-spacing:0}
+.sc-activity .sc-receipt small{display:block;color:#b29c71;margin:5px 0 0;font:11px/1.3 Arial;letter-spacing:.1px}
+.sc-activity .sc-receipt strong{font:600 13px/1.4 Arial;font-variant-numeric:tabular-nums;color:#f1ce7b;text-align:right;max-width:49%;overflow-wrap:anywhere;letter-spacing:0}
+.sc-activity .sc-receipt strong.sc-debit{color:#d8b8a2}
+.sc-activity-nav{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.sc-activity-nav .sc-ctl{margin:0;flex:1;padding:8px;font-size:12px}
+.sc-lines[aria-busy=true]:empty:after{content:'…';display:block;padding:12px;text-align:center;color:#dabb78}
+.sc-lines[aria-busy=true]{opacity:.75}
+#hat{isolation:isolate}
+#balance,#energy{font-variant-numeric:tabular-nums}
+#energybar{will-change:transform;transform-origin:left center;transition:transform .14s linear}
+@media (prefers-reduced-motion: reduce){#energybar{transition:none}}
+/* CROWN CLUB · магазин и партнёрские задания */
+#scRates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:9px 0 22px}
+#scRates button{border:1px solid #55432a;color:#e5ca94;border-radius:8px;background:#19150f;min-height:39px;font-size:13px;font-variant-numeric:tabular-nums}
+#scRates button[aria-pressed=true]{color:#1b1307;background:linear-gradient(116deg,#f6dfa6,#c69a50);font-weight:700}
+#adminEconomyScreen .sc-catalog,.sc-queue{margin:12px 0;border:1px solid #423421;border-radius:13px;background:linear-gradient(118deg,#18140f,#110f0d);padding:0 15px}
+.sc-catalog summary,.sc-queue summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;padding:17px 0;cursor:pointer;font-size:12px;font-weight:650;letter-spacing:1.15px;color:#eecf8c}
+.sc-catalog summary::-webkit-details-marker,.sc-queue summary::-webkit-details-marker{display:none}
+.sc-catalog summary:after,.sc-queue summary:after{content:'＋';color:#f5d490;font-size:16px}
+.sc-catalog[open] summary:after,.sc-queue[open] summary:after{content:'−'}
+#adminEconomyScreen .sc-cost{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(88px,33%);align-items:center;gap:9px;margin:0;padding:12px 0;border-top:1px solid #32291b}
+.sc-cost img{object-fit:contain;display:block;width:38px;height:40px}
+.sc-cost span{font-size:11px;line-height:1.38;color:#f1e0bb;font-weight:600;letter-spacing:.3px;overflow-wrap:anywhere}
+#adminEconomyScreen .sc-cost small{display:block;color:#b29c71;font:11px/1.5 Arial;letter-spacing:0;margin:3px 0 0}
+#adminEconomyScreen .sc-cost input,.sc-review input,.sc-ad input.sc-evidence{display:block;font:16px/1.3 Arial;width:100%;min-width:0;padding:10px 7px;border:1px solid #5b492c;border-radius:8px;margin:0;background:#0d0c0a;color:#f2d394;text-align:right;font-variant-numeric:tabular-nums}
+#adminEconomyScreen input{font-size:16px}
+.sc-queue .sc-review input,.sc-ad input.sc-evidence{text-align:left;margin:9px 0;min-height:44px}
+#scReviewList{padding-bottom:10px}
+.sc-review .sc-proof,.sc-ad .sc-proof{padding:10px;background:#282114;border-radius:8px;color:#ebd19e;overflow-wrap:anywhere;white-space:pre-wrap}
+.sc-review .sc-ctl{margin-right:6px}
+.sc-review small{color:#c3a979}
+#scReviewCount{margin-left:auto;font-size:13px}
+#scPartnerShortcut{width:100%;margin:12px 0}
+#scRewardFields{margin:14px 0;padding:14px 12px;border:1px solid #57452a;border-radius:11px;background:#17140e}
+#scRewardFields b{font-size:13px;letter-spacing:.4px;color:#f2d59b}
+#scRewardFields .sc-help{font-size:13px;line-height:1.5}
+#scRewardFields input,#scRewardFields textarea,#adCreateCard input,#adCreateCard select{min-width:0;max-width:100%;font-size:16px}
+.sc-ad-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 10px}
+.sc-ad-stats div{padding:11px;background:#1a160f;border-radius:9px}
+.sc-ad-stats div small{font-size:11px;color:#c2b08f;letter-spacing:.65px;margin-bottom:3px}
+.sc-ad-stats strong{color:#f4d395;font-size:17px;font-variant-numeric:tabular-nums}
+.sc-ad-stats p{grid-column:1/-1;color:#e7c888;text-align:left}
+#adminAdvertisingScreen .sc-row:has(.sc-ad-stats){padding:15px}
+.sc-ad .sc-action{display:block;width:100%;font-weight:600;margin:12px 0 0;font-size:14px}
+.sc-ad .sc-action:not(:disabled){background:linear-gradient(110deg,#c59c50,#f1d392);color:#160e06}
+.sc-ad .sc-confirm-label{display:block;font-size:12px;line-height:1.4;margin-top:12px;color:#ddc396;text-align:left}
+.sc-mission-summary{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;margin:13px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.sc-mission-summary strong{font-size:15px;color:#f5d590;white-space:nowrap}
+.sc-ad progress{height:6px;appearance:none;border:0;overflow:hidden;border-radius:6px;background:#43341d;width:100%;display:block;margin:9px 0}
+.sc-ad progress::-webkit-progress-bar{background:#43341d}
+.sc-ad progress::-webkit-progress-value{background:linear-gradient(90deg,#b38a43,#f9df9e);border-radius:8px}
+.sc-ad progress::-moz-progress-bar{background:#e2bf79}
+.sc-ad .home-ad-link{display:block;min-height:39px;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:350px){#adminEconomyScreen .sc-catalog{padding:0 10px}#adminEconomyScreen .sc-cost{grid-template-columns:30px minmax(0,1fr) 91px;gap:6px}.sc-cost img{width:30px}.sc-cost span{font-size:10px}}
+#scCloset{margin-top:16px}
+#scCloset[hidden]{display:none}
+.sc-owned-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid #cfa65426;text-align:left}
+.sc-owned-row img{width:50px;height:50px;border-radius:10px;background:#090806;object-fit:contain}
+.sc-owned-row b{color:#e6c46f;font-size:12px;letter-spacing:.55px;line-height:1.55}
+.sc-owned-row small{display:block;color:#b9ab91;font-size:12px;font-weight:400;letter-spacing:.1px}
+#wheelCircle[data-moving],#wheelCircle[data-moving] #wheelLabels b{will-change:transform;backface-visibility:hidden}
+#wheelCircle:after{content:"";position:absolute;inset:3px;border:1px solid #f4d18450;border-radius:50%;pointer-events:none}
+#wheelScreen .wheel-heading h2{margin-bottom:0}
+#wheelScreen .wheel-placeholder{margin-top:clamp(34px,6.6vh,60px);margin-bottom:clamp(25px,4.8vh,44px)}
+#wheelScreen .wheel-timer[hidden]{display:none}
+#wheelScreen .wheel-timer{margin-top:18px}
+#wheelScreen .wheel-pointer{z-index:4}
+#wheelScreen .wheel-center-fixed{z-index:3}
+#wheelScreen .spin-button{letter-spacing:2.6px}
+#scPlot svg{overflow:visible}
+#scPlot #valorSpot{filter:drop-shadow(0 0 3px #daac5873)}
+#scPlot .sc-plot-guide{stroke:#d9b45e;stroke-width:.7;opacity:.13;stroke-dasharray:3 5}
+#exchangeScreen .exchange-note{color:#c3b294;letter-spacing:.1px}
+#scExchangeHistory{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+#scReloadOrders.sc-ctl{margin:0;padding:7px 10px;font-size:12px}
+#starsAmount{font-variant-numeric:tabular-nums}
+@media (max-height:710px){#wheelScreen .wheel-placeholder{margin:26px auto 16px}#wheelScreen .wheel-timer{margin-top:10px}}
+#valorScreen .valor-card{position:relative;font-variant-numeric:tabular-nums}
+#scValorNow{position:absolute;right:13px;top:11px;font-size:12px;min-height:36px;margin:0;padding:7px 12px}
+#valorScreen [data-sign="plus"]{color:#8fdbaf}
+#valorScreen [data-sign="minus"]{color:#fc9d92}
+#valorScreen [data-sign="equal"]{color:#e2c47e}
+#valorChange[data-sign="plus"]{background:rgba(60,163,112,.14)}
+#valorChange[data-sign="minus"]{background:rgba(203,77,65,.14)}
+#scPlot{touch-action:pan-y;cursor:crosshair;-webkit-touch-callout:none}
+#scPlot:focus:not(:focus-visible){outline:none}
+#scPlotMarker:after{position:absolute;content:"";left:50%;top:var(--pos);width:9px;height:9px;border-radius:50%;background:#fff1b1;transform:translate(-50%,-50%);border:2px solid #6f4a17;box-shadow:0 0 0 4px #f4bb472d,0 0 12px #ecba4e6b}
+#scPlotReadout{min-width:110px;text-align:left;line-height:1.55;border-color:#785c2f;z-index:2;box-shadow:0 6px 18px #0005}
+#scPlotReadout.sc-lower{top:auto;bottom:3px}
+#scPlotReadout small{display:block;color:#c5b493;letter-spacing:0;font:400 11px/1.6 Arial,sans-serif}
+#scPlotReadout b,#scPlotReadout strong{font:600 12px/1.5 Arial,sans-serif;letter-spacing:.1px}
+#scPlotReadout strong{display:block;font-weight:600}
+#scIndexGuide{font-size:11px;letter-spacing:.1px}
+#valorBase{stroke:#d9bd80;stroke-width:.7;stroke-dasharray:3 4;opacity:.5;pointer-events:none}
+#scBaseLabel{font:10px Arial,sans-serif;fill:#d7c49d}
+#scPassiveFields{margin:12px 0 14px;padding:13px 15px;border:1px solid #584223;background:#17130d;border-radius:12px}
+#adminAdvertisingScreen #scPassiveFields label{display:flex;align-items:center;gap:12px;color:#edcf8e;text-transform:none;font-weight:600;font-size:14px;letter-spacing:.1px;margin:0;cursor:pointer}
+#adminAdvertisingScreen #scPassiveFields input{appearance:auto;-webkit-appearance:checkbox;accent-color:#dbb464;box-shadow:none;padding:0;margin:0;flex:0 0 19px;width:19px;height:19px;min-height:0}
+#scPassiveFields .sc-help{margin:8px 0 0;font-size:12px;color:#c9b68f}
+#scPassiveFields[hidden],#scLinkFields[hidden],#scValorNow[hidden],#scPlotMarker[hidden],#scPlotReadout[hidden]{display:none!important}
+.sc-ad[data-passive],.sc-ad[data-passive] *{pointer-events:none!important;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.sc-ad[data-passive] .sc-slides{overflow:hidden}
+.sc-ad[data-passive] video::-webkit-media-controls,.sc-ad[data-passive] video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+.sc-ad[data-passive] .home-ad-media{width:100%;margin-top:11px;object-fit:contain;background:#080706}
+.sc-ad[data-passive] video.home-ad-media{aspect-ratio:16/9}
+.sc-ad[data-passive] .home-ad-label{margin-bottom:4px}
+#homeAdvertising .sc-ad[data-passive]{padding:14px 14px 12px;border-color:#624a25}
+#homeAdvertising .sc-ad[data-passive] h3{margin:5px 0 0}
+#homeAdvertising .sc-ad[data-passive] .home-ad-description:empty{display:none}
+#memberCard{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#memberCard .member-card-inner{-webkit-transform-style:preserve-3d}
+#memberCard .member-card-back{gap:7px}
+#memberCard .member-card-buy{min-height:40px;margin-top:3px}
+#memberCard .member-card-front .member-card-hint{margin-top:5px}
+#memberCard[data-owned] .member-card-inner{border-radius:18px;box-shadow:0 6px 26px #ad792115}
+#memberCard[data-owned] .club-card-top span:last-child{font-size:10px;letter-spacing:1.2px;color:#ffe8a6}
+#memberCard[data-owned] .member-card-buy,#buyEliteStatus:disabled{background:#1e1a11;color:#efd38a;border:1px solid #816438;opacity:1}
+#memberCard[data-owned] .member-card-price,#scElitePrice[hidden]{display:none}
+#memberCard .member-card-price strong{font-variant-numeric:tabular-nums;font-size:clamp(20px,6.1vw,25px)}
+#memberCard:focus-visible{outline:2px solid #d6b45c;outline-offset:3px;border-radius:18px}
+@media (max-width:355px){#memberCard .member-card-back{padding:12px;gap:6px}#memberCard .member-card-back h3{font-size:15px}#memberCard .member-card-buy{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){#memberCard .member-card-inner{transition:none}}
+#privateAccessScreen .benefit-emblem{font-size:48px;padding:4px 0 17px}
+#scAccessCard h3{font-size:19px;line-height:1.32;color:#f1d491;margin-bottom:10px}
+#scAccessCard #scAccessReply{border-left:2px solid #ae8744;padding:6px 12px;color:#ead9af;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 15px}
+#scAccessForm label,.sc-access-admin label{display:block;color:#e3c88d;font-size:13px;line-height:1.4;margin-top:13px}
+#scAccessCard textarea,.sc-access-admin input,.sc-access-admin textarea{width:100%;box-sizing:border-box;min-width:0;font:16px/1.35 Arial,sans-serif;border:1px solid #66512a;border-radius:10px;color:#f2e8d1;background:#0d0c0a;padding:11px 12px;margin:9px 0}
+#scAccessCard .stars-request{margin:8px 0 0;letter-spacing:.3px;font-size:14px}
+#scAccessRefresh,#scReferralRefresh{display:block;width:100%;margin:12px 0 0}
+.sc-access-url{display:inline-flex;align-items:center;text-decoration:none}
+.sc-access-admin{margin:12px 0}
+.sc-access-admin summary{color:#e6c382;font-size:14px;padding:8px 0}
+.sc-access-admin button{margin:6px 6px 0 0}
+.referral-stats>div{flex-wrap:wrap}
+.referral-stats>div strong{font-variant-numeric:tabular-nums;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#referralLink{font-size:16px;-webkit-user-select:text;user-select:text}
+#scCopyGuide{margin:9px 0 0;line-height:1.45;color:#d9bd87;font-size:12px}
+#scReferralTotal{border-top-color:#694f26}
+#scReferralTotal :is(strong,span){color:#f3d996}
+</style>
 </head>
 
 <body>
@@ -14,11 +361,6 @@
 
   <div id="homeScreen">
     
-<!-- HOME ADVERTISING -->
-<div id="homeAdvertising" class="home-advertising" hidden>
-  <div id="homeAdContent"></div>
-</div>
-
 <header>
   <div class="brand">
     <span class="coin">✦</span>
@@ -50,30 +392,30 @@
       </div>
       <div class="energy">
         <small>⚡ ENERGY</small>
-        <strong id="energy">100 / 100</strong>
+        <strong id="energy">10000 / 10000</strong>
         <div class="bar"><i id="energybar"></i></div>
       </div>
     </section>
 
+<div class="sc-syncbox"><button id="scSync" type="button">Подключение…</button></div>
     <section class="game">
       <div class="tapnote">
         TAP THE HAT
-        <span>+<b id="reward">1</b> CROWN</span>
+        <span>+<b id="reward">0.20</b> CW</span>
       </div>
-      <button class="hat" id="hat" aria-label="Tap hat">
-        <img class="hat-image" src="assets/hat-3d.png" alt="SHLYAPACOIN hat">
+      <button class="hat" id="hat" disabled aria-label="Tap hat">
+        <img class="hat-image" fetchpriority="high" draggable="false" src="assets/hat-3d.png" alt="SHLYAPACOIN hat">
       </button>
       <p class="hint">TAP TO EARN CROWNS</p>
     </section>
 
     <button class="wheel-banner" id="wheelBanner">
       <div class="wheel-banner-text">
-        <small>LUCKY WHEEL</small>
-        <b>Колесо удачи</b>
-        <span>Испытай удачу и забери награду</span>
-        <strong>SPIN NOW ↗</strong>
+        <small>CROWN WHEEL</small>
+        <b>Колесо наград</b>
+        <span id="wheelBannerDay">Раз в 24 часа</span>
+        <strong id="wheelBannerAction">ОТКРЫТЬ ›</strong>
       </div>
-      <div class="wheel-banner-icon">
   <div class="wheel-banner-icon">
   <svg class="wheel-banner-crown" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
     <circle cx="32" cy="32" r="29" fill="#17120a" stroke="#d0a64f" stroke-width="2"/>
@@ -90,70 +432,33 @@
 </div>
     </button>
 
-    <button id="upgrade" hidden></button>
-  </div>
+<!-- HOME ADVERTISING -->
+<div id="homeAdvertising" class="home-advertising" hidden>
+  <div id="homeAdContent"></div>
+</div>
 
+  </div>
   <section class="wheel-screen" id="wheelScreen" hidden>
     <button class="wheel-back" id="wheelBack">← BACK</button>
 
     <div class="wheel-heading">
       <small>THE CROWN CLUB</small>
-      <h2>LUCKY WHEEL</h2>
-      <p>Испытай свою удачу</p>
+      <h2>CROWN WHEEL</h2>
     </div>
 
     <div class="wheel-placeholder">
   <div class="wheel-pointer">▼</div>
 
-  <div class="wheel-circle" id="wheelCircle">
-    <div class="wheel-sectors">
-      <span><b>10000 CW</b></span>
-      <span><b>100 CW</b></span>
-      <span><b>300 CW</b></span>
-      <span><b>10 CW</b></span>
-      <span><b>0</b></span>
-      <span><b>200 ⭐</b></span>
-      <span><b>10 CW</b></span>
-      <span><b>100 ⭐️</b></span>
-      <span><b>1000 CW</b></span>
-      <span><b>🎁</b></span>
-    </div>
+  <div class="wheel-circle" id="wheelCircle" aria-hidden="true">
+    <div class="wheel-sectors" id="wheelLabels"></div>
   </div>
-
   <div class="wheel-center-fixed">♛</div>
 </div>
 
-    <button class="spin-button" id="spinButton">SPIN</button>
+    <button class="spin-button" id="spinButton" disabled>КРУТИТЬ</button>
     <div class="wheel-timer" id="wheelTimer" hidden>
-  ДО СЛЕДУЮЩЕЙ ПОПЫТКИ
+  <span id="wheelUntil">ДО СЛЕДУЮЩЕЙ НАГРАДЫ</span>
   <strong id="wheelCountdown">24:00:00</strong>
-</div>
-    <p class="wheel-description">Крути колесо и выигрывай CROWNS</p>
-
-<!-- WINNER POPUP -->
-<div class="wheel-win-overlay" id="wheelWinOverlay" hidden>
-  <div class="wheel-win-card">
-
-    <div class="wheel-win-crown">♛</div>
-
-    <small>THE CROWN CLUB</small>
-
-    <h2>ПОЗДРАВЛЯЕМ!</h2>
-    <p class="wheel-win-subtitle">ВЫ ВЫИГРАЛИ!</p>
-
-    <div class="wheel-win-prize" id="wheelWinPrizeIcon">
-      🎁
-    </div>
-
-    <strong class="wheel-win-prize-name" id="wheelWinPrizeName">
-      ВАШ ПРИЗ
-    </strong>
-
-    <button class="wheel-win-claim" id="wheelWinClaim">
-      ЗАБРАТЬ ПРИЗ
-    </button>
-
-  </div>
 </div>
 
 </section>
@@ -171,6 +476,8 @@
       <strong id="tasksBalance">0 CROWNS</strong>
     </div>
 
+<button type="button" class="sc-ctl" id="scTasksRetry" hidden>Обновить задания ↻</button>
+<div id="scAds" hidden><div id="scAdsList"></div></div>
     <div class="tasks-section">
       <h3>DAILY TASKS</h3>
 
@@ -216,7 +523,7 @@
         id="communityJoinButton"
         type="button"
       >
-        ПЕРЕЙТИ ↗
+        ПЕРЕЙТИ
       </button>
 
       <button
@@ -229,11 +536,7 @@
     </div>
   </div>
 </div>
-
-</div>
-
-
-    
+<div class="tasks-section" id="scExtraTasks" hidden></div>
 <div class="tasks-section">
   <h3>SPECIAL TASKS</h3>
 
@@ -342,10 +645,10 @@
         </div>
 
         <div class="voucher-timer" id="voucherTimer">
-          СЛЕДУЮЩАЯ НАГРАДА: ОЖИДАНИЕ
+          СЛЕДУЮЩАЯ НАГРАДА
           <strong>24:00:00</strong>
         </div>
-        <button class="voucher-buy" id="voucherBuy">
+        <button class="voucher-buy" id="voucherBuy" disabled>
           КУПИТЬ ЗА 10 000 CROWNS
         </button>
 
@@ -360,7 +663,7 @@
     <button class="tasks-club-link" id="tasksClubLink">
       <span>♛</span>
       БОЛЬШЕ ЗАДАНИЙ ВЫ НАЙДЁТЕ ВО ВКЛАДКЕ
-      <strong>THE CROWN CLUB ↗</strong>
+      <strong>THE CROWN CLUB ›</strong>
     </button>
 
   </section>
@@ -376,10 +679,11 @@
   </div>
 
   <div class="valor-card">
-    <small>ТЕКУЩИЙ ИНДЕКС</small>
-    <strong id="valorPrice">1.000</strong>
+    <small id="scIndexTitle">ТЕКУЩИЙ ИНДЕКС</small>
+    <button id="scValorNow" class="sc-ctl" type="button" hidden>Сейчас</button>
+    <strong id="valorPrice">—</strong>
     <span>CROWN INDEX</span>
-    <div class="valor-change" id="valorChange">+0.00%</div>
+    <div class="valor-change" id="valorChange">—</div>
   </div>
 
   <div class="valor-chart-card">
@@ -390,7 +694,7 @@
       <button class="valor-period" data-period="30D">30D</button>
     </div>
 
-    <div class="valor-chart">
+    <div class="valor-chart" id="scPlot" tabindex="0" role="slider" aria-label="VALOR, изменение с начала периода" aria-describedby="scIndexGuide" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12">
       <svg viewBox="0 0 320 150" preserveAspectRatio="none">
         <defs>
           <linearGradient id="valorGradient" x1="0" y1="0" x2="0" y2="1">
@@ -399,25 +703,32 @@
           </linearGradient>
         </defs>
 
+        <path class="sc-plot-guide" d="M0 30H320 M0 75H320 M0 120H320"/>
         <path id="valorArea" d="" fill="url(#valorGradient)"/>
 
+        <path id="valorBase" d="" fill="none"/>
+        <text id="scBaseLabel" x="2" y="69" opacity="0">0%</text>
         <path id="valorLine" d=""
           fill="none"
           stroke="#d9b45e"
-          stroke-width="2.5"
+          stroke-width="2.15"
           stroke-linecap="round"
           stroke-linejoin="round"/>
           <path id="valorTip" d=""
   fill="none"
   stroke="#d9b45e"
-  stroke-width="2.5"
+  stroke-width="2.15"
   stroke-linecap="round"
   stroke-linejoin="round"/>
+        <circle id="valorSpot" cx="320" cy="75" r="3.1" fill="#ffe2a0" stroke="#573d15" stroke-width="1" opacity="0"/>
       </svg>
+      <span id="scPlotMarker" hidden></span><output id="scPlotReadout" hidden><small id="scReadTime"></small><b id="scReadValue"></b><strong id="scReadPct"></strong></output>
     </div>
   </div>
 
 
+<div class="sc-valor-info"><button class="sc-ctl" id="refreshValor">Обновить</button><small id="valorAsOf"></small></div>
+<p class="sc-help" id="scIndexGuide">Проведи пальцем по графику. Изменение показано с начала периода.</p>
 <!-- VALOR EVENT HISTORY -->
 
 <div class="valor-events">
@@ -475,11 +786,11 @@
 
       <div class="valor-event-info">
         <b>Изменение индекса</b>
-        <p>Последнее изменение CROWN</p>
+        <p>За выбранный период</p>
       </div>
 
       <div class="valor-event-data positive">
-        <strong>+2.40%</strong>
+        <strong>—</strong>
       </div>
 
     </div>
@@ -521,8 +832,8 @@
     <span>27 NOV 2027</span>
   </div>
 
-  <h3>LISTING COUNTDOWN</h3>
-  <p>ОБРАТНЫЙ ОТСЧЁТ ДО ЛИСТИНГА</p>
+  <h3>CLUB COUNTDOWN</h3>
+  <p>ДО СЛЕДУЮЩЕГО ЭТАПА КЛУБА</p>
 
   <div class="countdown-grid">
 
@@ -569,11 +880,12 @@
     <div class="profile-avatar" id="profileAvatar">♛</div>
     <h3 id="profileName">PLAYER</h3>
 
+<div class="elite-player-badge" id="scMemberBadge" hidden>CLUB MEMBER</div>
 <div class="elite-player-badge" id="elitePlayerBadge" hidden>
   ♛ ELITE PLAYER
 </div>
 
-<p id="profileUsername">@username</p>
+<div id="profileClub" hidden></div><p id="profileUsername">@username</p>
     <small id="profileId">TELEGRAM ID: —</small>
   </div>
 
@@ -593,7 +905,7 @@
         <b>ENERGY</b>
         <p>Текущая энергия</p>
       </div>
-      <strong id="profileEnergy">100 / 100</strong>
+      <strong id="profileEnergy">10000 / 10000</strong>
     </div>
 
     <div class="settings-item">
@@ -601,7 +913,7 @@
         <b>TAP POWER</b>
         <p>Награда за нажатие</p>
       </div>
-      <strong id="profilePower">1</strong>
+      <strong id="profilePower">0.20 CW</strong>
     </div>
 
     <div class="settings-item">
@@ -612,8 +924,9 @@
       <strong id="profileDate">—</strong>
     </div>
   </div>
+  <details id="scCloset" class="sc-log" hidden><summary id="scClosetTitle">Моя коллекция</summary><div id="scOwned"></div></details>
+  <details id="scActivity" class="sc-log sc-activity"><summary id="scActivityTitle">История начислений и покупок</summary></details>
 </section>
-
   <!-- EXCHANGE -->
   <section class="exchange-screen" id="exchangeScreen" hidden>
     <button class="wheel-back" id="exchangeBack">← BACK</button>
@@ -636,26 +949,26 @@
 <div class="settings-card">
   <small>AVAILABLE EXCHANGE</small>
 
-  <button class="exchange-option" id="exchangeStars">
+  <button class="exchange-option" id="exchangeStars" disabled>
     <div>
-      <b>TELEGRAM STARS ⭐</b>
-      <p>Обмен CROWNS на Telegram Stars</p>
+      <b>CLUB STARS ✦</b>
+      <p>Звёзды для профиля</p>
     </div>
     <span>›</span>
   </button>
 
-  <button class="exchange-option" id="exchangeGifts">
+  <button class="exchange-option" id="exchangeGifts" disabled>
     <div>
-      <b>TELEGRAM GIFTS 🎁</b>
-      <p>Обмен CROWNS на подарки</p>
+      <b>CLUB GIFTS 🎁</b>
+      <p>Коллекционные знаки профиля</p>
     </div>
     <span>›</span>
   </button>
 
-  <button class="exchange-option" id="exchangeGames">
+  <button class="exchange-option" id="exchangeGames" disabled>
     <div>
       <b>GAME CURRENCY 🎮</b>
-      <p>Обмен CROWNS на игровую валюту</p>
+      <p>Очки клуба для профиля</p>
     </div>
     <span>›</span>
   </button>
@@ -665,30 +978,30 @@
   <small>EXCHANGE RATE</small>
 
   <div class="settings-item">
-    <b>⭐ Telegram Stars</b>
-    <strong id="exchangeRate">100 000 CROWNS = 100 Stars</strong>
+    <b>✦ Club Stars</b>
+    <strong id="exchangeRate">—</strong>
   </div>
 
   <div class="settings-item">
-    <b>🎁 Telegram Gifts</b>
-    <strong id="exchangeGiftRate">200 000 CROWNS = 1 Gift</strong>
+    <b>🎁 Club Gifts</b>
+    <strong id="exchangeGiftRate">—</strong>
   </div>
 
   <div class="settings-item">
     <b>Минимальный обмен Stars</b>
-    <strong id="exchangeMinimum">100 Stars</strong>
+    <strong id="exchangeMinimum">—</strong>
   </div>
 
   <div class="settings-item">
     <b>Игровая валюта</b>
-    <strong id="exchangeGameRate">По текущему курсу CROWNS</strong>
+    <strong id="exchangeGameRate">—</strong>
   </div>
 
-  <p class="exchange-note">
-    Итоговую стоимость игрового пакета администратор сообщит после подачи заявки.
-  </p>
-</div>
-</section> 
+  <p class="exchange-note">Клубные награды доступны только в твоём профиле SHLYAPACOIN.</p>
+  <button class="sc-ctl" id="goMembership">Открыть MEMBER CARD ›</button>
+  </div>
+  <div class="settings-card"><div id="scExchangeHistory"><small>ИСТОРИЯ ОБМЕНА</small><button class="sc-ctl" id="scReloadOrders" type="button">Обновить</button></div><div id="clubOrders" aria-live="polite"></div></div>
+</section>
     <!-- STARS EXCHANGE -->
   <section class="stars-screen" id="starsScreen" hidden>
 
@@ -697,7 +1010,7 @@
     <div class="settings-heading">
       <small>THE CROWN CLUB</small>
       <h2>STAR EXCHANGE</h2>
-      <p>Обменяй CROWNS на Telegram Stars</p>
+      <p>Звёзды клуба в твоём профиле</p>
     </div>
 
     <div class="settings-card stars-balance">
@@ -712,51 +1025,47 @@
         <input
           id="starsAmount"
           type="number"
-          min="100"
-          step="1"
-          value="100"
-          inputmode="numeric"
-          placeholder="100"
+          step="1" inputmode="numeric"
         >
-        <span>⭐ STARS</span>
+        <span>✦ STARS</span>
       </div>
 
       <div class="stars-calculation">
         <div>
           <span>Курс</span>
-          <b>1 000 CROWNS = 1 Star</b>
+          <b id="scStarUnit">—</b>
         </div>
 
         <div>
           <span>Стоимость обмена</span>
-          <b id="starsCost">100 000 CROWNS</b>
+          <b id="starsCost">—</b>
         </div>
 
         <div>
           <span>Минимальный обмен</span>
-          <b>100 Stars</b>
+          <b id="scStarMinimum">—</b>
         </div>
       </div>
 
-      <button id="starsRequest" class="stars-request">
-        ОФОРМИТЬ ЗАЯВКУ
+      <button id="starsRequest" disabled class="stars-request">
+        ОБМЕНЯТЬ
       </button>
 
       <p class="stars-note">
-        Заявки обрабатываются администрацией проекта.
+        Club Stars видны в профиле SHLYAPACOIN.
       </p>
     </div>
 
     <div class="gift-history stars-history">
       <div class="gift-history-heading">
         <small>THE CROWN CLUB</small>
-        <h3>STAR EXCHANGE HISTORY</h3>
+        <h3>CLUB STARS</h3>
       </div>
 
       <div id="starsHistoryList">
         <div class="gift-history-empty">
           <span>⭐</span>
-          <p>Пока нет заявок на обмен Stars</p>
+          <p>Пока нет звёзд клуба</p>
         </div>
       </div>
     </div>
@@ -770,7 +1079,7 @@
     <div class="settings-heading">
       <small>THE CROWN CLUB</small>
       <h2>GIFT EXCHANGE</h2>
-      <p>Выбери уровень подарка</p>
+      <p>Выбери знак для своего профиля</p>
     </div>
 
     <div class="settings-card gifts-balance">
@@ -780,47 +1089,47 @@
 
     <div class="gift-levels">
 
-      <button class="gift-level" data-cost="200000">
+      <button class="gift-level" disabled>
         <span>🎁</span>
         <div>
           <b>ОБЫЧНЫЙ</b>
-          <small>200 000 CROWNS</small>
+          <small>—</small>
         </div>
         <strong>›</strong>
       </button>
 
-      <button class="gift-level" data-cost="300000">
+      <button class="gift-level" disabled>
         <span>🎁</span>
         <div>
           <b>РЕДКИЙ</b>
-          <small>300 000 CROWNS</small>
+          <small>—</small>
         </div>
         <strong>›</strong>
       </button>
 
-      <button class="gift-level" data-cost="500000">
+      <button class="gift-level" disabled>
         <span>🎁</span>
         <div>
           <b>ПРЕМИАЛЬНЫЙ</b>
-          <small>500 000 CROWNS</small>
+          <small>—</small>
         </div>
         <strong>›</strong>
       </button>
 
-      <button class="gift-level" data-cost="750000">
+      <button class="gift-level" disabled>
         <span>🎁</span>
         <div>
           <b>ЭПИЧЕСКИЙ</b>
-          <small>750 000 CROWNS</small>
+          <small>—</small>
         </div>
         <strong>›</strong>
       </button>
 
-      <button class="gift-level" data-cost="1000000">
+      <button class="gift-level" disabled>
         <span>👑</span>
         <div>
           <b>ЛЕГЕНДАРНЫЙ</b>
-          <small>1 000 000 CROWNS</small>
+          <small>—</small>
         </div>
         <strong>›</strong>
       </button>
@@ -829,26 +1138,25 @@
 
     <div class="gift-animation" id="giftAnimation" hidden>
       <div class="gift-animation-icon">🎁</div>
-      <h3>ВАША ЗАЯВКА ПРИНЯТА</h3>
-      <p>Подарок будет выбран администрацией и отправлен вам.</p>
+      <h3>ОБМЕН ЗАВЕРШЁН</h3>
+      <p>Знак добавлен в профиль.</p>
     </div>
     <!-- GIFT REQUEST HISTORY -->
     <div class="gift-history">
       <div class="gift-history-heading">
         <small>THE CROWN CLUB</small>
-        <h3>ИСТОРИЯ ЗАЯВОК</h3>
+        <h3>МОЯ КОЛЛЕКЦИЯ</h3>
       </div>
 
       <div id="giftHistoryList">
         <div class="gift-history-empty">
           <span>♛</span>
-          <p>Пока нет заявок на подарки</p>
+          <p>Пока нет знаков</p>
         </div>
       </div>
     </div>
   </section>
   
-  <!-- GAME CURRENCY EXCHANGE -->
   <section class="games-screen" id="gamesScreen" hidden>
 
     <button class="wheel-back" id="gamesBack">← BACK</button>
@@ -865,45 +1173,18 @@
     </div>
 
     <div class="settings-card">
-      <small>SELECT YOUR GAME</small>
-
-      <button class="exchange-option game-option" data-game="roblox">
-        <div>
-          <b>ROBLOX 🎮</b>
-          <p>Покупка Robux</p>
-        </div>
-        <span>›</span>
-      </button>
-
-      <button class="exchange-option game-option" data-game="freefire">
-        <div>
-          <b>FREE FIRE 🔥</b>
-          <p>Покупка Diamonds</p>
-        </div>
-        <span>›</span>
-      </button>
-
-      <button class="exchange-option game-option" data-game="standoff">
-        <div>
-          <b>STANDOFF 2 🎯</b>
-          <p>Покупка Gold</p>
-        </div>
-        <span>›</span>
-      </button>
-
+      <small>THE CROWN CLUB</small>
+      <button class="exchange-option game-option" id="choosePoints" disabled><div><b>CLUB POINTS ◈</b><p>Очки клуба отображаются рядом со звёздами в профиле</p></div><span>›</span></button>
     </div>
-
   </section>
-
-<!-- GAME REQUEST -->
 <section class="games-request-screen" id="gamesRequestScreen" hidden>
 
   <button class="wheel-back" id="gamesRequestBack">← BACK</button>
 
   <div class="settings-heading">
     <small>THE CROWN CLUB</small>
-    <h2 id="gamesRequestTitle">GAME REQUEST</h2>
-    <p>Оформление заявки на игровую валюту</p>
+    <h2 id="gamesRequestTitle">CLUB POINTS</h2>
+    <p>Выбери количество очков для своего профиля</p>
   </div>
 
   <div class="settings-card">
@@ -917,25 +1198,10 @@
   </div>
 
   <div class="settings-card">
-    <small>PLAYER ID</small>
-    <input
-      id="gamePlayerId"
-      type="text"
-      placeholder="Введи свой игровой ID"
-    >
+    <small>ORDER SUMMARY</small><div id="gameOrderSummary">Выбери пакет</div>
   </div>
-
-  <div class="settings-card">
-    <small>ORDER SUMMARY</small>
-    <div id="gameOrderSummary">Выбери пакет</div>
-  </div>
-
-  <button id="gameRequestSubmit" class="stars-request">
-    ОФОРМИТЬ ЗАЯВКУ
-  </button>
-
+  <button id="gameRequestSubmit" class="stars-request" disabled>ОБМЕНЯТЬ</button>
 </section>
-
   <!-- SETTINGS -->
   <section class="settings-screen" id="settingsScreen" hidden>
     <button class="wheel-back" id="settingsBack">← BACK</button>
@@ -982,7 +1248,7 @@
       <div class="settings-item">
         <div>
           <b>NOTIFICATIONS</b>
-          <p>Игровые уведомления</p>
+          <p>Подсказки о наградах в игре</p>
         </div>
         <button class="settings-toggle" id="notificationsToggle">OFF</button>
       </div>
@@ -1020,7 +1286,8 @@
   </a>
 </div>
     
-          <button class="settings-item" id="adminPanelOpen" type="button">
+    <button id="scOpenInbox" class="settings-item" type="button"><div><b>ОБРАЩЕНИЯ</b><p>Написать администрации и увидеть ответы</p></div><strong>›</strong></button>
+          <button class="settings-item" id="adminPanelOpen" hidden type="button">
         <div>
           <b>ADMIN PANEL</b>
           <p>Управление SHLYAPACOIN</p>
@@ -1028,6 +1295,14 @@
         <strong>♛</strong>
       </button>
   </section>
+<section class="admin-panel-screen" id="inboxScreen" hidden>
+<button class="wheel-back" id="scInboxBack">← НАЗАД</button>
+<div class="settings-heading"><small>THE CROWN CLUB</small><h2>ОБРАЩЕНИЯ</h2></div>
+<div class="settings-card"><label for="scNewTopic">Тема</label><select id="scNewTopic"></select>
+<label for="scBody">Сообщение</label><textarea id="scBody" placeholder="Не отправляй пароли и личные данные" maxlength="700"></textarea>
+<button id="scSend" class="sc-ctl">Отправить</button><button id="scMyRefresh" class="sc-ctl">Обновить</button>
+</div><div class="settings-card" id="scMyRequests"></div>
+</section>
   <!-- ADMIN PANEL -->
 <section class="admin-panel-screen" id="adminPanelScreen" hidden>
 
@@ -1036,15 +1311,10 @@
   <div class="settings-heading">
     <small>THE CROWN CLUB</small>
     <h2>ADMIN PANEL</h2>
-    <p>SHLYAPACOIN CONTROL CENTER</p>
+    <p>THE CROWN CLUB · 3.7</p>
   </div>
 
-  <div class="administration-card">
-    <div class="administration-avatar">♛</div>
-    <small>PROJECT CONTROL</small>
-    <h3>ADMINISTRATOR</h3>
-    <p>Управление экосистемой SHLYAPACOIN</p>
-  </div>
+  <div id="scStats"></div>
 
   <div class="settings-card">
     <small>MANAGEMENT</small>
@@ -1060,7 +1330,7 @@
     <button class="settings-item" id="adminRequestsOpen" type="button">
       <div>
         <b>REQUESTS</b>
-        <p>Заявки на обмен и вывод</p>
+        <p>Сообщения игроков и ответы</p>
       </div>
       <strong>›</strong>
     </button>
@@ -1088,13 +1358,14 @@
   <strong>›</strong>
 </button>
   </div>
+<details id="scLog" class="sc-log"><summary>Журнал действий</summary></details>
 </section>
 
 
 <div id="adminAdvertisingScreen" hidden>
 
   <div class="settings-heading">
-    <button class="back-button" id="adminAdvertisingBack">←</button>
+    <button class="wheel-back" id="adminAdvertisingBack">← BACK</button>
     <div>
       <h2>ADVERTISING CENTER</h2>
       <p>THE CROWN CLUB · MEDIA CONTROL</p>
@@ -1140,6 +1411,12 @@
     </div>
   </div>
 
+<button class="sc-ctl" id="scAdRefresh">Обновить статистику</button>
+  <details class="sc-queue" id="scReviews">
+    <summary>ЗАЯВКИ ПАРТНЁРОВ <span id="scReviewCount">0</span></summary>
+    <p class="sc-help">Сверь условие с партнёром. При подтверждении игроку сразу поступят CW.</p>
+    <div id="scReviewList"></div>
+  </details>
   <button class="ad-create-button" id="adCreateToggle">
     <span>＋</span>
     CREATE NEW CAMPAIGN
@@ -1165,31 +1442,45 @@
 
     <label>Формат рекламы</label>
     <select id="adCampaignType">
-      <option value="banner">IMAGE BANNER</option>
-      <option value="video">VIDEO AD</option>
+      <option value="banner">Баннер · изображение</option>
+      <option value="video">Видеореклама</option>
+      <option value="channel">Подписка на канал Telegram</option>
+      <option value="manual">Реферальная ссылка · проверка вручную</option>
       <option value="link">LINK AD</option>
       <option value="card">SPONSORED CARD</option>
       <option value="carousel">IMAGE CAROUSEL</option>
       <option value="article">SPONSORED ARTICLE</option>
     </select>
 
-    <label>Ссылка на изображение или видео</label>
-    <input id="adCampaignMedia" type="url"
-      placeholder="https://...">
-
-    <label>Ссылка назначения</label>
-    <input id="adCampaignLink" type="url"
-      placeholder="https://...">
-
     <label>Место размещения</label>
     <select id="adCampaignPlacement">
-      <option value="home">HOME</option>
+      <option value="home">HOME · Главная</option><option value="tasks">TASKS</option>
       <option value="club">CLUB</option>
       <option value="challenges">CLUB CHALLENGES</option>
       <option value="store">STORE</option>
       <option value="specialChallenges">SPECIAL CHALLENGES</option>
     </select>
 
+    <div id="scPassiveFields" hidden>
+      <label for="adDisplayOnly"><input id="adDisplayOnly" type="checkbox" checked>Только показ</label>
+      <p class="sc-help" id="adPassiveHint"></p>
+    </div>
+    <div id="scChannelFields" hidden>
+      <label for="adCampaignChannel">Канал для проверки в Telegram</label>
+      <input id="adCampaignChannel" type="text" autocomplete="off" placeholder="@имя или ID −100…">
+    </div>
+    <div id="scMediaFields">
+    <label id="scMediaLabel" for="adCampaignMedia">Прямая ссылка на изображение или видео · HTTPS</label>
+    <input id="adCampaignMedia" type="text"
+      placeholder="https://...">
+
+    </div>
+    <div id="scLinkFields">
+    <label for="adCampaignLink">Ссылка назначения</label>
+    <input id="adCampaignLink" type="url"
+      placeholder="https://...">
+
+    </div>
     <label>Дата начала кампании</label>
     <input id="adCampaignStart" type="datetime-local">
 
@@ -1200,29 +1491,27 @@
     <input id="adCampaignImpressionLimit"
       type="number" min="0"
       placeholder="0 — без ограничения">
-<!-- CHALLENGE SETTINGS -->
-
-<div class="ad-challenge-settings">
-  <label>Условия выполнения задания</label>
-  <textarea
-    id="adCampaignMissionDetails"
-    placeholder="Например: ознакомься с предложением партнёра..."
-  ></textarea>
-
-  <label>Награда за выполнение (CROWNS)</label>
-  <input
-    id="adCampaignReward"
-    type="number"
-    min="0"
-    placeholder="Например: 500"
-  >
+<div id="scRewardFields" hidden>
+  <b id="scMissionLabel">Условие задания</b>
+  <p id="scMissionHint" class="sc-help"></p>
+  <div id="scVideoFields">
+    <label for="adCampaignSeconds">Длительность видео, сек.</label>
+    <input type="number" step="1" min="1" max="3600" id="adCampaignSeconds" placeholder="15">
+    <label for="adCampaignGoal">Число полных просмотров</label>
+    <input type="number" inputmode="numeric" step="1" min="1" max="100" id="adCampaignGoal" value="10">
+  </div>
+  <label for="adCampaignMissionDetails">Условие для игрока</label>
+  <textarea id="adCampaignMissionDetails" maxlength="480" placeholder="Условие задания"></textarea>
+  <label for="adCampaignReward">Награда за всё задание · CW</label>
+  <input id="adCampaignReward" type="text" inputmode="decimal" placeholder="10000">
 </div>
+
     <label>Рекламодатель / партнёр</label>
     <input id="adCampaignAdvertiser"
       type="text" placeholder="Название партнёра">
 
     <button type="button" class="administration-write" id="adCampaignCreate">
-  CREATE CAMPAIGN
+  СОЗДАТЬ КАМПАНИЮ
 </button>
 
   </div>
@@ -1258,75 +1547,21 @@
     <input
       id="adminPlayerSearch"
       type="text"
-      placeholder="Telegram ID игрока"
-      inputmode="numeric"
+      placeholder="Telegram ID или @имя" maxlength="64"
     >
 
     <button
       class="administration-write"
       id="adminPlayerSearchButton"
     >
-      SEARCH PLAYER
+      НАЙТИ ИГРОКА
     </button>
   </div>
 
   <!-- PLAYER PROFILE -->
   <div class="settings-card admin-player-profile" id="adminPlayerResult">
-
-    <small>PLAYER PROFILE</small>
-
-    <div class="admin-player-empty">
-      <div class="admin-player-avatar">♛</div>
-
-      <h3>PLAYER NOT SELECTED</h3>
-
-      <p>
-        Найди участника по Telegram ID,
-        чтобы просмотреть его профиль.
-      </p>
-    </div>
-
-    <div class="admin-player-data">
-
-      <div class="admin-player-data-row">
-        <span>TELEGRAM ID</span>
-        <strong>—</strong>
-      </div>
-
-      <div class="admin-player-data-row">
-        <span>USERNAME</span>
-        <strong>—</strong>
-      </div>
-
-      <div class="admin-player-data-row">
-        <span>CROWNS BALANCE</span>
-        <strong>—</strong>
-      </div>
-
-      <div class="admin-player-data-row">
-        <span>ENERGY</span>
-        <strong>—</strong>
-      </div>
-
-      <div class="admin-player-data-row">
-        <span>MEMBER CARD</span>
-        <strong>—</strong>
-      </div>
-
-      <div class="admin-player-data-row">
-        <span>ELITE PLAYER</span>
-        <strong>—</strong>
-      </div>
-
-      <div class="admin-player-data-row">
-        <span>ACCOUNT STATUS</span>
-        <strong>—</strong>
-      </div>
-
-    </div>
-
-  </div>
-
+<p>Здесь появятся данные игрока</p></div>
+<div class="settings-card" id="scPlayerList"></div>
 </section>
 
 
@@ -1339,31 +1574,14 @@
   <div class="settings-heading">
     <small>ADMIN CONTROL</small>
     <h2>REQUESTS</h2>
-    <p>Управление заявками игроков</p>
+    <p>Обращения игроков</p>
   </div>
 
-  <div class="settings-card">
-    <small>REQUEST CATEGORIES</small>
-
-    <div class="settings-item">
-      <b>TELEGRAM STARS</b>
-      <strong>›</strong>
-    </div>
-
-    <div class="settings-item">
-      <b>TELEGRAM GIFTS</b>
-      <strong>›</strong>
-    </div>
-
-    <div class="settings-item">
-      <b>GAME CURRENCY</b>
-      <strong>›</strong>
-    </div>
-  </div>
-
-  <div class="settings-card" id="adminRequestsList">
+  <div class="settings-card"><label for="scTopic">Тема обращения</label><select id="scTopic"><option value="">Все темы</option></select>
+  <button class="sc-ctl" id="scReqRefresh">Обновить</button></div>
+  <details class="sc-log" id="exchangeLog"><summary>Завершённые игровые обмены</summary><div id="adminOrders"></div></details><div class="settings-card" id="adminRequestsList">
     <small>REQUEST LIST</small>
-    <p>Здесь будут отображаться заявки игроков.</p>
+    <p>Загрузка обращений…</p>
   </div>
 
 </section>
@@ -1384,7 +1602,13 @@
     <small>REWARD SETTINGS</small>
 
     <label>Награда за нажатие</label>
-    <input id="adminTapReward" type="number" min="0">
+    <input id="adminTapReward" type="text" inputmode="decimal" autocomplete="off" placeholder="0,20">
+    <div id="scRates" aria-label="Быстрый выбор CW за касание">
+      <button type="button" data-rate="0.10">0,10</button>
+      <button type="button" data-rate="0.20">0,20</button>
+      <button type="button" data-rate="0.30">0,30</button>
+      <button type="button" data-rate="0.50">0,50</button>
+    </div>
 
     <label>Награда Daily Login</label>
     <input id="adminDailyReward" type="number" min="0">
@@ -1403,8 +1627,22 @@
     <input id="adminElitePrice" type="number" min="0">
   </div>
 
+  <div class="settings-card">
+    <small>CLUB COLLECTION</small>
+    <label for="adminCollectionEnd">Завершение продаж по местному времени</label>
+    <input id="adminCollectionEnd" type="datetime-local">
+    <p class="sc-help">Без даты коллекция доступна постоянно. Уже полученные карточки остаются у игроков.</p>
+    <button class="sc-ctl" id="adminCollectionClear" type="button">Снять ограничение по дате</button>
+  </div>
+  <details id="scCardEditor" class="sc-catalog">
+    <summary>КОЛЛЕКЦИЯ · 5 КАРТОЧЕК</summary><div id="scNftCosts"></div>
+  </details>
+  <details id="scHatEditor" class="sc-catalog">
+    <summary>СКИНЫ ШЛЯП · 7 ДНЕЙ</summary><div id="scSkinCosts"></div>
+  </details>
+  <p class="sc-help">Новые цены применяются к следующим покупкам. Купленные предметы и действующие статусы сохранятся.</p>
   <button class="administration-write" id="adminEconomySave">
-    SAVE ECONOMY SETTINGS
+    СОХРАНИТЬ ИЗМЕНЕНИЯ
   </button>
 
 </section>
@@ -1422,7 +1660,7 @@
   </div>
 
   <div class="settings-card">
-    <small>CREATE TASK</small>
+    <small>СОЗДАТЬ ЗАДАНИЕ</small>
 
     <label>Название задания</label>
     <input id="adminTaskTitle" type="text"
@@ -1430,20 +1668,23 @@
 
     <label>Условие</label>
     <input id="adminTaskGoal" type="number" min="1"
-      placeholder="Количество">
+      placeholder="Число нажатий">
 
     <label>Награда CROWNS</label>
-    <input id="adminTaskReward" type="number" min="0"
+    <input id="adminTaskReward" type="number" min="0.01" step="0.01"
       placeholder="Награда">
 
+<p class="sc-help" id="scTaskHint">Новое задание засчитывает нажатия после публикации за последние 24 часа. Повторное получение через 24 часа.</p>
+<button class="sc-ctl" id="scCancelTask" hidden>Отменить правку</button>
     <button class="administration-write" id="adminTaskCreate">
-      CREATE TASK
+      СОЗДАТЬ ЗАДАНИЕ
     </button>
   </div>
 
+  <button class="sc-ctl" id="scPartnerShortcut" type="button">Создать задание в Club Challenges</button>
   <div class="settings-card" id="adminTasksList">
     <small>ACTIVE TASKS</small>
-    <p>Здесь будут отображаться задания.</p>
+    <p>Загрузка заданий…</p>
   </div>
 
 </section>
@@ -1557,7 +1798,7 @@
 
     <div class="about-value">
       <b>VERSION</b>
-      <span>1.0.0</span>
+      <span>3.7</span>
     </div>
   </div>
 
@@ -1585,6 +1826,7 @@
     <button class="leaderboard-period" data-period="month">MONTH</button>
     <button class="leaderboard-period" data-period="all">ALL TIME</button>
   </div>
+<div id="scRankMeta"><span id="scRankCount" aria-live="polite">…</span><button id="scRankRefresh" class="sc-ctl">Обновить</button></div>
 
   <div class="leaderboard-podium">
 
@@ -1613,70 +1855,6 @@
 
 
 <div class="leaderboard-list" id="leaderboardList">
-
-  <div class="leaderboard-row">
-    <span class="leaderboard-rank">04</span>
-    <div class="leaderboard-player">
-      <b>PLAYER 4</b>
-      <small>MEMBER</small>
-    </div>
-    <strong>0 <small>CW</small></strong>
-  </div>
-
-  <div class="leaderboard-row">
-    <span class="leaderboard-rank">05</span>
-    <div class="leaderboard-player">
-      <b>PLAYER 5</b>
-      <small>MEMBER</small>
-    </div>
-    <strong>0 <small>CW</small></strong>
-  </div>
-
-  <div class="leaderboard-row">
-    <span class="leaderboard-rank">06</span>
-    <div class="leaderboard-player">
-      <b>PLAYER 6</b>
-      <small>MEMBER</small>
-    </div>
-    <strong>0 <small>CW</small></strong>
-  </div>
-
-  <div class="leaderboard-row">
-    <span class="leaderboard-rank">07</span>
-    <div class="leaderboard-player">
-      <b>PLAYER 7</b>
-      <small>MEMBER</small>
-    </div>
-    <strong>0 <small>CW</small></strong>
-  </div>
-
-  <div class="leaderboard-row">
-    <span class="leaderboard-rank">08</span>
-    <div class="leaderboard-player">
-      <b>PLAYER 8</b>
-      <small>MEMBER</small>
-    </div>
-    <strong>0 <small>CW</small></strong>
-  </div>
-
-  <div class="leaderboard-row">
-    <span class="leaderboard-rank">09</span>
-    <div class="leaderboard-player">
-      <b>PLAYER 9</b>
-      <small>MEMBER</small>
-    </div>
-    <strong>0 <small>CW</small></strong>
-  </div>
-
-  <div class="leaderboard-row">
-    <span class="leaderboard-rank">10</span>
-    <div class="leaderboard-player">
-      <b>PLAYER 10</b>
-      <small>MEMBER</small>
-    </div>
-    <strong>0 <small>CW</small></strong>
-  </div>
-
 </div>
 
 
@@ -1710,7 +1888,7 @@
   <div id="clubAdContent"></div>
 </div>
   <!-- MEMBER CARD -->
-<div class="member-card-scene" id="memberCard">
+<div class="member-card-scene" id="memberCard" aria-label="Перевернуть карту клуба" aria-pressed="false">
 
   <div class="member-card-inner">
 
@@ -1737,12 +1915,12 @@
     </div>
 
     <!-- BACK SIDE -->
-    <div class="member-card-face member-card-back">
+    <div class="member-card-face member-card-back" inert>
 
       <small>THE CROWN CLUB</small>
       <h3>MEMBERSHIP ACCESS</h3>
 
-      <p>Открой доступ ко всей системе обмена CROWNS.</p>
+<p>Обмен клубных наград и золотой значок в профиле.</p>
 
       <div class="member-card-price">
         <strong>500 000</strong>
@@ -1750,12 +1928,10 @@
       </div>
 
       <div class="member-card-benefits">
-        <span>⭐ TELEGRAM STARS</span>
-        <span>🎁 TELEGRAM GIFTS</span>
-        <span>🎮 GAME CURRENCY</span>
+<span>♛ THE CROWN CLUB</span>
       </div>
 
-      <button type="button" class="member-card-buy" id="buyMemberCard">
+      <button type="button" class="member-card-buy" id="buyMemberCard" disabled>
         PURCHASE MEMBERSHIP
       </button>
 
@@ -1781,7 +1957,7 @@
       <div>
         <b>PRIVATE EVENTS</b>
         <p>Эксклюзивный магазин THE CROWN CLUB</p>
-        <span>EXPLORE STORE ↗</span>
+        <span>EXPLORE STORE ›</span>
       </div>
     </button>
 
@@ -1802,7 +1978,7 @@
         <b>CLUB CHALLENGES</b>
         <p>Эксклюзивные задания и испытания</p>
         <span>ЗАРАБАТЫВАЙ БОЛЬШЕ CROWNS</span>
-        <span>EXPLORE CHALLENGES ↗</span>
+        <span>EXPLORE CHALLENGES ›</span>
       </div>
     </button>
 
@@ -1820,7 +1996,7 @@
     <span>♛</span>
     <div>
       <b>EXCLUSIVE STATUS</b>
-      <p>Особый статус участника клуба</p>
+      <p id="scEliteSummary">Особый статус участника клуба</p>
     </div>
   </div>
 
@@ -1836,7 +2012,7 @@
     <span>🎁</span>
     <div>
       <b>SECRET REWARDS</b>
-      <p>Конкурсы, розыгрыши и ценные призы</p>
+      <p>Награды за задания</p>
     </div>
   </div>
 
@@ -1850,10 +2026,10 @@
       <span>04</span>
     </div>
 
-    <div class="club-announcement">
+    <div class="club-announcement" id="clubNews" role="button" tabindex="0">
       <small>THE CROWN CLUB</small>
-      <b>Новые возможности скоро</b>
-      <p>Следи за обновлениями SHLYAPACOIN.</p>
+      <b>Новости SHLYAPACOIN ›</b>
+      <p>Открыть канал клуба в Telegram</p>
     </div>
     
  </div>
@@ -1876,13 +2052,13 @@
     <h3>ОСОБЫЙ СТАТУС УЧАСТНИКА SHLYAPACOIN</h3>
     <p>Постоянный статус после покупки.</p>
     <p>Золотой значок ELITE PLAYER в профиле.</p>
-    <p>Повышенные шансы на победу в официальных конкурсах SHLYAPACOIN.</p>
+    <p>Статус виден в твоём профиле.</p>
   </div>
 
   <div class="settings-card">
-    <small>STATUS PRICE</small>
-    <strong>1,000,000 CROWNS</strong>
-    <button class="stars-request" id="buyEliteStatus">
+    <small id="scEliteLabel">STATUS PRICE</small>
+    <strong id="scElitePrice">1,000,000 CROWNS</strong>
+    <button class="stars-request" id="buyEliteStatus" disabled>
       PURCHASE ELITE STATUS
     </button>
   </div>
@@ -1902,18 +2078,24 @@
 
   <div class="benefit-emblem">✦</div>
 
-  <div class="settings-card">
+  <div class="settings-card" id="scAccessCard">
     <small>PRIVATE DEVELOPERS CLUB</small>
-    <h3>СТАНЬ ЧАСТЬЮ РАЗВИТИЯ SHLYAPACOIN</h3>
-    <p>Доступ в закрытый канал разработчиков для участников, внёсших особый вклад в развитие проекта.</p>
-    <p>Получить приглашение можно за:</p>
-    <p>• Продвижение SHLYAPACOIN.</p>
-    <p>• Рекламную поддержку проекта.</p>
-    <p>• Привлечение новых участников.</p>
-    <p>• Другую значимую помощь проекту.</p>
-    <p>Доступ предоставляется после рассмотрения администрацией.</p>
+    <h3 id="scAccessStatus" aria-live="polite">Проверяем статус…</h3>
+    <p id="scAccessInfo">Здесь можно подать заявку в закрытый канал разработчиков.</p>
+    <p id="scAccessReply" hidden></p>
+    <div id="scAccessForm" hidden>
+      <label for="scContribution">Как ты помог развитию клуба?</label>
+      <textarea id="scContribution" rows="3" maxlength="700" placeholder="Например, помог привлечь новых игроков или нашёл ошибку в игре"></textarea>
+      <button type="button" class="stars-request" id="accessApply">Подать заявку</button>
+    </div>
+    <a class="stars-request" id="scAccessJoin" rel="noopener noreferrer" target="_blank" hidden>Открыть приглашение</a>
+    <button class="sc-ctl" type="button" id="scAccessRefresh">Обновить статус</button>
   </div>
-
+  <div class="settings-card">
+    <small>КАК ПОЛУЧИТЬ ПРИГЛАШЕНИЕ</small>
+    <p>Расскажи о своём вкладе в проект. Это может быть продвижение SHLYAPACOIN, реклама, приглашение новых участников или другая помощь.</p>
+    <p>Администрация рассматривает заявки индивидуально. Покупка Member Card и Elite Player не требуется.</p>
+  </div>
 </section>
 
 <!-- SECRET REWARDS SCREEN -->
@@ -1924,20 +2106,20 @@
   <div class="settings-heading">
     <small>THE CROWN CLUB</small>
     <h2>SECRET REWARDS</h2>
-    <p>GIVEAWAYS & PRIZES</p>
+    <p>CLUB TASKS</p>
   </div>
 
   <div class="benefit-emblem">🎁</div>
 
   <div class="settings-card">
-    <small>GIVEAWAYS & PRIZES</small>
-    <h3>КОНКУРСЫ И ЦЕННЫЕ ПРИЗЫ</h3>
-    <p>Мы регулярно проводим конкурсы и щедро радуем наших пользователей ценными призами и подарками.</p>
-    <p>Следите за новыми розыгрышами, участвуйте и получайте шанс стать одним из победителей!</p>
-    <p><b>Все конкурсы и розыгрыши проходят в нашем Telegram-сообществе.</b></p>
+    <small>CLUB TASKS</small>
+    <h3>ЗАДАНИЯ КЛУБА</h3>
+    <p>Выполняй задания клуба и получай игровые очки.</p>
+    <p>Список заданий и прогресс доступны в TASKS.</p><button class="sc-ctl" id="secretTasks">Перейти к заданиям ›</button>
+    
 
     <a class="stars-request" href="https://t.me/shlyapacoin_channel" target="_blank">
-      JOIN OUR COMMUNITY ↗
+      JOIN OUR COMMUNITY ›
     </a>
   </div>
 
@@ -1985,6 +2167,7 @@
       >
         COPY LINK
       </button>
+      <p id="scCopyGuide" role="status" hidden></p>
     </div>
 
     <div class="referral-rewards">
@@ -1992,13 +2175,13 @@
       <div class="referral-reward-card">
         <small>INVITE REWARD</small>
         <strong>+1 000</strong>
-        <span>CROWNS за нового участника</span>
+        <span>CW за первый вход друга по твоей ссылке</span>
       </div>
 
       <div class="referral-reward-card">
         <small>INVITE BONUS</small>
         <strong>3%</strong>
-        <span>От заработанных им CROWNS</span>
+        <span>От его игровых начислений без бонусов за приглашения</span>
       </div>
 
     </div>
@@ -2011,10 +2194,10 @@
         <strong id="referralInvitedCount">0</strong>
       </div>
 
-      <div>
-        <span>Получено CROWNS</span>
-        <strong id="referralEarnedCrowns">0</strong>
-      </div>
+      <div><span>За приглашения</span><strong id="scInviteReward">—</strong></div>
+      <div><span>Бонус 3%</span><strong id="scInviteShare">—</strong></div>
+      <div id="scReferralTotal"><span>Всего получено</span><strong id="referralEarnedCrowns">—</strong></div>
+      <button type="button" class="sc-ctl" id="scReferralRefresh">Обновить статистику</button>
     </div>
 
   </div>
@@ -2025,7 +2208,7 @@
   <h3>SPECIAL CHALLENGES</h3>
   <p>Особые испытания THE CROWN CLUB</p>
 
-  <div id="specialChallengesList"></div>
+  <div id="specialChallengesList"></div><button class="sc-ctl" id="allChallenges">Все задания ›</button>
 
   <div id="specialChallengesAdvertising" hidden>
     <div id="specialChallengesAdContent"></div>
@@ -2058,16 +2241,16 @@
 <div id="storeAdvertising" class="store-advertising" hidden>
   <div id="storeAdContent"></div>
 </div>
-  <!-- NFT COLLECTION -->
+  <!-- CLUB COLLECTION -->
   <div class="store-section">
 
     <div class="store-section-heading">
-      <h3>NFT COLLECTION</h3>
+      <h3>CLUB COLLECTION</h3>
       <span>01</span>
     </div>
 
     <p class="store-description">
-      Уникальные цифровые коллекционные предметы.
+      Коллекционные карточки · остаются в профиле игрока.
     </p>
 
     <div class="store-products" id="nftProducts">
@@ -2084,7 +2267,7 @@
     </div>
 
     <p class="store-description">
-      Выбирай собственный стиль THE CROWN CLUB.
+      Облик шляпы действует 7 дней с момента покупки.
     </p>
 
     <div class="store-products" id="hatSkinProducts">
@@ -2126,10 +2309,46 @@
 
 
 </main>
+<!-- Server receipt -->
+<div class="wheel-win-overlay" id="wheelWinOverlay" role="dialog" aria-modal="true" aria-labelledby="wheelWinPrizeName" hidden>
+  <div class="wheel-win-card">
+
+    <div class="wheel-win-crown">♛</div>
+
+    <small>THE CROWN CLUB</small>
+
+    <h2>ПОЗДРАВЛЯЕМ!</h2>
+    <p class="wheel-win-subtitle">ЗАЧИСЛЕНО НА БАЛАНС</p>
+
+    <div class="wheel-win-prize" id="wheelWinPrizeIcon">
+      ✦
+    </div>
+
+    <strong class="wheel-win-prize-name" id="wheelWinPrizeName">
+      CROWNS
+    </strong>
+
+    <button class="wheel-win-claim" id="wheelWinClaim">
+      ГОТОВО
+    </button>
+
+  </div>
+</div>
+
+
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=146"></script>
+<div id="scWelcome" class="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcomeLabel" hidden>
+  <div class="welcome-content">
+    <small class="welcome-label" id="welcomeLabel">WELCOME TO</small>
+    <img class="welcome-hat" src="assets/hat-3d.png" alt="">
+    <h1>SHLYAPACOIN</h1><h2>THE CROWN CLUB</h2>
+    <p>ТВОЯ ИГРА. ТВОИ ВОЗМОЖНОСТИ.</p>
+    <button class="welcome-start" id="scWelcomeStart">НАЧАТЬ ЗАРАБАТЫВАТЬ</button>
+  </div>
+</div>
+<div id="scMessage" role="status" hidden></div>
+<script src="app.js?v=370"></script>
 </body>
 </html>
 
