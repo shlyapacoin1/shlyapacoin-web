@@ -1,14 +1,27 @@
-
 const SUPABASE_URL = 'https://djhzcmaeygxbwkdyftxm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_THliToLHdXT1jnRInfaong_FaEBt_N8';
 
 const GAME_API = `${SUPABASE_URL}/functions/v1/game-api`;
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
-let currentLanguage = localStorage.getItem('shlyapa_language') || 'ru';
+const prefs = {
+  getItem(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  setItem(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  },
+};
+let currentLanguage = prefs.getItem('shlyapa_language') === 'en' ? 'en' : 'ru';
 
 let state = {
   balance: 0,
@@ -17,9 +30,8 @@ let state = {
   maxEnergy: 10000,
   updatedAt: Date.now(),
   energyUpdatedAt: Date.now(),
-  serverTimeOffset: 0
+  serverTimeOffset: 0,
 };
-
 
 /* REFERRAL LINK */
 
@@ -27,577 +39,53 @@ const referralLinkInput = $('referralLink');
 const referralCopyButton = $('referralCopyButton');
 
 function updateReferralLink() {
-  const user = tg?.initDataUnsafe?.user;
-
-  if (!referralLinkInput || !user?.id) return;
-
-  const referralCode = `ref_${user.id}`;
-
-  referralLinkInput.value =
-    `https://t.me/ShlyapaCoin_GameBot?start=${referralCode}`;
+  if (!referralLinkInput || !club?.invite) return;
+  referralLinkInput.value = 'https://t.me/ShlyapaCoin_GameBot?startapp=ref_' + club.invite;
 }
 
-updateReferralLink();
-
+let copyLabelTimer;
 referralCopyButton?.addEventListener('click', async () => {
-  const link = referralLinkInput?.value;
-
+  const link = referralLinkInput.value;
   if (!link) {
-    alert('Открой приложение через Telegram.');
+    report('Ссылка появится после подключения к серверу');
     return;
   }
-
+  const ru = currentLanguage === 'ru';
+  const reset = () => {
+    referralCopyButton.textContent = ru ? 'СКОПИРОВАТЬ ССЫЛКУ' : 'COPY LINK';
+  };
+  clearTimeout(copyLabelTimer);
+  $('scCopyGuide').hidden = true;
+  let ok = false;
   try {
     await navigator.clipboard.writeText(link);
-
-    referralCopyButton.textContent = 'LINK COPIED ✓';
-
-    setTimeout(() => {
-      referralCopyButton.textContent = 'COPY LINK';
-    }, 2000);
-
-  } catch (error) {
-    alert('Не удалось скопировать ссылку. Попробуй ещё раз.');
+    ok = true;
+  } catch {
+    referralLinkInput.focus({ preventScroll: true });
+    referralLinkInput.select();
+    referralLinkInput.setSelectionRange(0, link.length);
+    try {
+      ok = document.execCommand('copy');
+    } catch {}
   }
-});
-
-// =========================
-// ADMIN ECONOMY SETTINGS
-// =========================
-
-const economyStorageKey = 'shlyapa_economy_settings';
-
-
-const defaultEconomySettings = {
-  tapReward: 0.20,
-  dailyReward: 500,
-  activeReward: 1000,
-  memberPrice: 500000,
-  elitePrice: 1000000
-};
-
-
-let economySettings;
-
-try {
-  economySettings = {
-    ...defaultEconomySettings,
-    ...JSON.parse(
-      localStorage.getItem(economyStorageKey) || '{}'
-    )
-  };
-} catch (error) {
-  economySettings = { ...defaultEconomySettings };
-}
-function adminEconomyLoad() {
-  $('adminTapReward').value = economySettings.tapReward;
-  $('adminDailyReward').value = economySettings.dailyReward;
-  $('adminActiveReward').value = economySettings.activeReward;
-  $('adminMemberPrice').value = economySettings.memberPrice;
-  $('adminElitePrice').value = economySettings.elitePrice;
-}
-
-function adminEconomySave() {
-  const values = {
-    tapReward: Number($('adminTapReward').value),
-    dailyReward: Number($('adminDailyReward').value),
-    activeReward: Number($('adminActiveReward').value),
-    memberPrice: Number($('adminMemberPrice').value),
-    elitePrice: Number($('adminElitePrice').value)
-  };
-
-  if (Object.values(values).some(value => !Number.isFinite(value) || value < 0)) {
-    alert('Введите корректные значения!');
-    return;
-  }
-
-  economySettings = values;
-
-  localStorage.setItem(
-    economyStorageKey,
-    JSON.stringify(economySettings)
-  );
-
-  alert('ECONOMY SETTINGS SAVED!');
-}
-
-$('adminEconomySave')?.addEventListener('click', adminEconomySave);
-
-adminEconomyLoad();
-
-// CLUB CHALLENGES — MISSION HISTORY
-
-const missionHistoryKey = 'shlyapa_mission_history';
-
-function missionHistoryLoad() {
-  try {
-    const data = JSON.parse(
-      localStorage.getItem(missionHistoryKey) || '[]'
+  if (ok) {
+    referralCopyButton.textContent = ru ? 'ССЫЛКА СКОПИРОВАНА ✓' : 'LINK COPIED ✓';
+    copyLabelTimer = setTimeout(reset, 2000);
+  } else {
+    reset();
+    put(
+      'scCopyGuide',
+      ru
+        ? 'Ссылка выделена. Удерживай текст и выбери «Скопировать».'
+        : 'Touch and hold the selected link and choose Copy.',
     );
-
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    return [];
+    $('scCopyGuide').hidden = false;
   }
-}
-
-function missionHistoryAdd(id, title, reward) {
-  const history = missionHistoryLoad();
-
-  if (history.some(item => item.id === id)) return;
-
-  history.unshift({
-    id,
-    title,
-    reward: Number(reward) || 0,
-    date: Date.now()
-  });
-
-  localStorage.setItem(
-    missionHistoryKey,
-    JSON.stringify(history.slice(0, 100))
-  );
-
-  renderMissionHistory();
-}
-
-function renderMissionHistory() {
-  const list = $('missionHistoryList');
-  if (!list) return;
-
-  list.replaceChildren();
-
-  const history = missionHistoryLoad();
-
-  if (!history.length) {
-    const empty = document.createElement('p');
-    empty.className = 'mission-history-empty';
-    empty.textContent = 'Выполненные задания появятся здесь.';
-    list.appendChild(empty);
-    return;
-  }
-
-  history.forEach(item => {
-    const card = document.createElement('div');
-    card.className = 'settings-card mission-history-card';
-
-    const title = document.createElement('h3');
-    title.textContent = item.title;
-
-    const reward = document.createElement('p');
-    reward.textContent =
-      '+' + Number(item.reward).toLocaleString('ru-RU') + ' CROWNS';
-
-    const date = document.createElement('small');
-    date.textContent = new Date(item.date).toLocaleDateString(
-      currentLanguage === 'ru' ? 'ru-RU' : 'en-US'
-    );
-
-    card.append(title, reward, date);
-    list.appendChild(card);
-  });
-}
-
-// FIRST 10,000 CROWNS — DEMO
-
-const firstGoal = 10000;
-const firstReward = 5000;
-
-let firstGoalClaimed =
-  localStorage.getItem('first10000Claimed') === 'true';
-  function renderFirst10000() {
-  const button = $('first10000Claim');
-  const fill = $('first10000ProgressFill');
-  const text = $('first10000ProgressText');
-
-  if (!button || !fill || !text) return;
-
-  const progress = Math.min(state.balance, firstGoal);
-  const percent = (progress / firstGoal) * 100;
-
-  fill.style.width = percent + '%';
-  text.textContent =
-    `${progress.toLocaleString('ru-RU')} / 10 000 CROWNS`;
-
-  if (firstGoalClaimed) {
-    button.disabled = true;
-    button.textContent = 'ПОЛУЧЕНО';
-  } else if (progress >= firstGoal) {
-    button.disabled = false;
-    button.textContent = 'ПОЛУЧИТЬ +5 000';
-  } else {
-    button.disabled = true;
-    button.textContent =
-      `${progress.toLocaleString('ru-RU')} / 10 000`;
-  }
-}
-
-$('first10000Claim')?.addEventListener('click', () => {
-  if (firstGoalClaimed || state.balance < firstGoal) return;
-
-  firstGoalClaimed = true;
-  localStorage.setItem('first10000Claimed', 'true');
-missionHistoryAdd('first10000', 'FIRST 10,000 CROWNS', firstReward);
-  state.balance += firstReward;
-
-  render();
-  renderFirst10000();
 });
-// FIRST 100,000 CROWNS
-
-const goal100000 = 100000;
-const reward100000 = 10000;
-
-let goal100000Claimed =
-  localStorage.getItem('first100000Claimed') === 'true';
-
-function renderFirst100000() {
-  const button = $('first100000Claim');
-  const fill = $('first100000ProgressFill');
-  const text = $('first100000ProgressText');
-
-  if (!button || !fill || !text) return;
-
-  const progress = Math.min(state.balance, goal100000);
-
-  fill.style.width = (progress / goal100000 * 100) + '%';
-  text.textContent =
-    `${progress.toLocaleString('ru-RU')} / 100 000 CROWNS`;
-
-  if (goal100000Claimed) {
-    button.disabled = true;
-    button.textContent = 'ПОЛУЧЕНО';
-  } else if (progress >= goal100000) {
-    button.disabled = false;
-    button.textContent = 'ПОЛУЧИТЬ +10 000';
-  } else {
-    button.disabled = true;
-    button.textContent = `${progress.toLocaleString('ru-RU')} / 100 000`;
-  }
-}
-
-$('first100000Claim')?.addEventListener('click', () => {
-  if (goal100000Claimed || state.balance < goal100000) return;
-
-  goal100000Claimed = true;
-  localStorage.setItem('first100000Claimed', 'true');
-missionHistoryAdd('first100000', 'FIRST 100,000 CROWNS', reward100000);
-  state.balance += reward100000;
-
-  render();
+onBtn($('scReferralRefresh'), async () => {
+  await Promise.all([refreshTasks(), historyView()]);
+  report(currentLanguage === 'ru' ? 'Статистика обновлена' : 'Statistics updated');
 });
-
-
-// FIRST 500,000 CROWNS
-
-const goal500000 = 500000;
-const reward500000 = 50000;
-
-let goal500000Claimed =
-  localStorage.getItem('first500000Claimed') === 'true';
-
-function renderFirst500000() {
-  const button = $('first500000Claim');
-  const fill = $('first500000ProgressFill');
-  const text = $('first500000ProgressText');
-
-  if (!button || !fill || !text) return;
-
-  const progress = Math.min(state.balance, goal500000);
-
-  fill.style.width = (progress / goal500000 * 100) + '%';
-  text.textContent =
-    `${progress.toLocaleString('ru-RU')} / 500 000 CROWNS`;
-
-  if (goal500000Claimed) {
-    button.disabled = true;
-    button.textContent = 'ПОЛУЧЕНО';
-  } else if (progress >= goal500000) {
-    button.disabled = false;
-    button.textContent = 'ПОЛУЧИТЬ +50 000';
-  } else {
-    button.disabled = true;
-    button.textContent = `${progress.toLocaleString('ru-RU')} / 500 000`;
-  }
-}
-
-$('first500000Claim')?.addEventListener('click', () => {
-  if (goal500000Claimed || state.balance < goal500000) return;
-
-  goal500000Claimed = true;
-  localStorage.setItem('first500000Claimed', 'true');
-missionHistoryAdd('first500000', 'FIRST 500,000 CROWNS', reward500000);
-  state.balance += reward500000;
-
-  render();
-});
-
-// =========================
-// CROWN VOUCHER — DEMO
-// =========================
-
-let voucherActive = false;
-let voucherDays = 0;
-let voucherNextClaimAt = 0;
-
-function updateVoucherBalance() {
-  const formatted = state.balance.toLocaleString('en-US');
-
-  $('balance').textContent = formatted;
-  $('exchangeBalance').textContent = formatted;
-  $('profileBalance').textContent = formatted;
-  $('giftsBalance').textContent = formatted + ' CROWNS';
-  $('starsBalance').textContent = formatted + ' CROWNS';
-  $('storeBalance').textContent = formatted + ' CROWNS';
-  $('tasksBalance').textContent = formatted + ' CROWNS';
-}
-// =========================
-// DAILY LOGIN — DEMO
-// =========================
-
-const dailyLoginButton = $('dailyLoginClaim');
-const dailyLoginStorageKey = 'shlyapa_daily_login_next';
-let dailyLoginNextClaimAt =
-  Number(localStorage.getItem(dailyLoginStorageKey)) || 0;
-
-function updateDailyLogin() {
-  if (!dailyLoginButton) return;
-
-  const remaining = dailyLoginNextClaimAt - Date.now();
-
-  if (remaining <= 0) {
-    dailyLoginButton.disabled = false;
-    dailyLoginButton.classList.remove('claimed');
-    dailyLoginButton.textContent = 'ПОЛУЧИТЬ';
-    return;
-  }
-
-  dailyLoginButton.disabled = true;
-  dailyLoginButton.classList.add('claimed');
-
-  const totalSeconds = Math.ceil(remaining / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-
-  const format = n => String(n).padStart(2, '0');
-
-  dailyLoginButton.textContent =
-    format(hours) + ':' +
-    format(minutes) + ':' +
-    format(seconds);
-}
-
-dailyLoginButton?.addEventListener('click', () => {
-  if (Date.now() < dailyLoginNextClaimAt) return;
-
-  state.balance += 500;
-
-  dailyLoginNextClaimAt = Date.now() + 24 * 60 * 60 * 1000;
-
-  localStorage.setItem(
-    dailyLoginStorageKey,
-    String(dailyLoginNextClaimAt)
-  );
-
-  updateVoucherBalance();
-  updateDailyLogin();
-
-  alert('Начислено 500 CROWNS!');
-});
-
-updateDailyLogin();
-setInterval(updateDailyLogin, 1000);
-// =========================
-// ACTIVE PLAYER — DEMO
-// =========================
-
-const activePlayerButton = $('activePlayerClaim');
-
-let activePlayerCount =
-  Number(localStorage.getItem('shlyapa_active_count')) || 0;
-
-let activePlayerNextClaimAt =
-  Number(localStorage.getItem('shlyapa_active_next')) || 0;
-
-function updateActivePlayerDisplay() {
-  if (!activePlayerButton) return;
-
-  if (activePlayerNextClaimAt > 0 &&
-      Date.now() >= activePlayerNextClaimAt) {
-    activePlayerNextClaimAt = 0;
-    activePlayerCount = 0;
-
-    localStorage.setItem('shlyapa_active_count', '0');
-    localStorage.removeItem('shlyapa_active_next');
-  }
-
-  if (activePlayerNextClaimAt > Date.now()) {
-    const remaining = activePlayerNextClaimAt - Date.now();
-    const totalSeconds = Math.ceil(remaining / 1000);
-
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    const format = n => String(n).padStart(2, '0');
-
-    activePlayerButton.textContent =
-      format(hours) + ':' +
-      format(minutes) + ':' +
-      format(seconds);
-
-    activePlayerButton.disabled = true;
-    return;
-  }
-
-  if (activePlayerCount >= 100) {
-    activePlayerButton.classList.add('claimed');
-    activePlayerButton.textContent = 'ПОЛУЧИТЬ';
-    activePlayerButton.disabled = false;
-  } else {
-    activePlayerButton.textContent =
-      activePlayerCount + ' / 100';
-
-    activePlayerButton.disabled = true;
-    activePlayerButton.classList.add('claimed');
-  }
-}
-
-activePlayerButton?.addEventListener('click', () => {
-  if (activePlayerCount < 100) return;
-  if (Date.now() < activePlayerNextClaimAt) return;
-
-  state.balance += 1000;
-
-  activePlayerNextClaimAt =
-    Date.now() + 24 * 60 * 60 * 1000;
-
-  localStorage.setItem(
-    'shlyapa_active_next',
-    String(activePlayerNextClaimAt)
-  );
-
-  updateVoucherBalance();
-  updateActivePlayerDisplay();
-
-  alert('Начислено 1 000 CROWNS!');
-});
-
-updateActivePlayerDisplay();
-setInterval(updateActivePlayerDisplay, 1000);
-function updateVoucherDisplay() {
-  const progress = (voucherDays / 30) * 100;
-
-  $('voucherProgressText').textContent =
-    voucherDays + ' / 30 ДНЕЙ';
-
-  $('voucherProgressFill').style.width = progress + '%';
-
-  const button = $('voucherBuy');
-  const timer = $('voucherTimer');
-
-  if (!voucherActive) {
-    button.textContent = 'КУПИТЬ ЗА 10 000 CROWNS';
-    button.disabled = false;
-    timer.innerHTML = 'СЛЕДУЮЩАЯ НАГРАДА:<strong>ПОСЛЕ ПОКУПКИ</strong>';
-    $('voucherStatus').textContent = 'ВАУЧЕР НЕ АКТИВИРОВАН';
-    return;
-  }
-
-  if (voucherDays >= 30) {
-    button.textContent = 'ВАУЧЕР ЗАВЕРШЁН';
-    button.disabled = true;
-    timer.innerHTML = 'ВСЕ НАГРАДЫ ПОЛУЧЕНЫ<strong>30 / 30</strong>';
-    $('voucherStatus').textContent = 'ВАУЧЕР ЗАВЕРШЁН';
-    return;
-  }
-
-  const remaining = Math.max(0, voucherNextClaimAt - Date.now());
-
-  if (remaining > 0) {
-    button.textContent = 'НАГРАДА ОЖИДАЕТСЯ';
-    button.disabled = true;
-
-    const totalSeconds = Math.ceil(remaining / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    const format = n => String(n).padStart(2, '0');
-
-    timer.innerHTML =
-      'ДО СЛЕДУЮЩЕЙ НАГРАДЫ:<strong>' +
-      format(hours) + ':' +
-      format(minutes) + ':' +
-      format(seconds) +
-      '</strong>';
-
-    $('voucherStatus').textContent =
-      'ПОЛУЧЕНО: ' + voucherDays + ' ИЗ 30';
-  } else {
-    button.textContent = 'ПОЛУЧИТЬ 700 CROWNS';
-    button.disabled = false;
-
-    timer.innerHTML =
-      'НАГРАДА ДОСТУПНА<strong>ГОТОВО К ПОЛУЧЕНИЮ</strong>';
-
-    $('voucherStatus').textContent =
-      'ДЕНЬ ' + (voucherDays + 1) + ' ИЗ 30';
-  }
-}
-
-$('voucherBuy')?.addEventListener('click', () => {
-
-  if (!voucherActive) {
-    if (state.balance < 10000) {
-      alert('Недостаточно CROWNS!');
-      return;
-    }
-
-    state.balance -= 10000;
-    voucherActive = true;
-    voucherDays = 0;
-    voucherNextClaimAt = 0;
-
-    updateVoucherBalance();
-    updateVoucherDisplay();
-
-    alert('Ваучер куплен!');
-    return;
-  }
-
-  if (voucherDays >= 30) {
-    return;
-  }
-
-  if (Date.now() < voucherNextClaimAt) {
-    return;
-  }
-
-  state.balance += 700;
-  voucherDays++;
-
-  if (voucherDays < 30) {
-    voucherNextClaimAt = Date.now() + 24 * 60 * 60 * 1000;
-  }
-
-  updateVoucherBalance();
-  updateVoucherDisplay();
-
-  alert('Начислено 700 CROWNS!');
-});
-
-updateVoucherDisplay();
-
-setInterval(updateVoucherDisplay, 1000);
-const exchangeConfig = {
-  crownsPerStar: 1000,
-  minimumStars: 100,
-  minimumCrowns: 100000,
-  giftCost: 200000
-};
-let tapping = false;
 let playerData = null;
 const effectStyles = document.createElement('style');
 
@@ -670,11 +158,6 @@ effectStyles.textContent = `
 `;
 
 document.head.appendChild(effectStyles);
-
-// =========================
-// CROWN STORE — NFT COLLECTION
-// =========================
-
 const nftProducts = [
   {
     id: 'nft-001',
@@ -682,7 +165,6 @@ const nftProducts = [
     rarity: 'LEGENDARY',
     price: 50000,
     image: 'assets/nft-crown.png.PNG',
-    days: 110
   },
   {
     id: 'nft-002',
@@ -690,7 +172,6 @@ const nftProducts = [
     rarity: 'EPIC',
     price: 100000,
     image: 'assets/nft-emblem.png.PNG',
-    days: 110
   },
   {
     id: 'nft-003',
@@ -698,7 +179,6 @@ const nftProducts = [
     rarity: 'RARE',
     price: 200000,
     image: 'assets/nft-diamond.png.PNG',
-    days: 110
   },
   {
     id: 'nft-004',
@@ -706,7 +186,6 @@ const nftProducts = [
     rarity: 'RARE',
     price: 300000,
     image: 'assets/nft-ticket.png.PNG',
-    days: 110
   },
   {
     id: 'nft-005',
@@ -714,44 +193,17 @@ const nftProducts = [
     rarity: 'COMMON',
     price: 500000,
     image: 'assets/nft-seal.png.PNG',
-    days: 110
-  }
+  },
 ];
 
-const nftStorageKey = 'shlyapa_nft_endings_v2';
-
-let nftEndings = JSON.parse(
-  localStorage.getItem(nftStorageKey) || '{}'
-);
-
-nftProducts.forEach(product => {
-  if (!nftEndings[product.id]) {
-    nftEndings[product.id] =
-      Date.now() + 60 * 24 * 60 * 60 * 1000;
-  }
-});
-
-localStorage.setItem(
-  nftStorageKey,
-  JSON.stringify(nftEndings)
-);
-// NFT OWNERSHIP — FRONTEND DEMO
-
-const nftOwnedStorageKey = 'shlyapa_nft_owned';
-
-let nftOwned = JSON.parse(
-  localStorage.getItem(nftOwnedStorageKey) || '[]'
-);
-
-localStorage.setItem(nftStorageKey, JSON.stringify(nftEndings));
-
+let nftOwned = [], ownedHatSkins = [], equippedHatSkin = '';
 function renderNftProducts() {
   const container = $('nftProducts');
   if (!container) return;
 
   container.innerHTML = '';
 
-  nftProducts.forEach(product => {
+  nftProducts.forEach((product) => {
     const owned = nftOwned.includes(product.id);
 
     const card = document.createElement('div');
@@ -759,16 +211,19 @@ function renderNftProducts() {
 
     card.innerHTML = `
       <div class="store-product-image">
-        <img src="${product.image}" alt="${product.name}">
+        <img loading="lazy" src="${product.image}" alt="${product.name}">
       </div>
 
       <div class="store-product-info">
         <div class="store-product-badge">${product.rarity}</div>
         <h4>${product.name}</h4>
-        <p>${product.price.toLocaleString('en-US')} CROWNS</p>
+        <p>${
+      product.price.toLocaleString(currentLanguage === 'ru' ? 'ru-RU' : 'en-US', {
+        maximumFractionDigits: 2,
+      })
+    } CROWNS</p>
 
-        <div class="store-product-timer"
-          id="timer-${product.id}"></div>
+        <div class="store-product-timer" id="timer-${product.id}" hidden></div>
 
         <button
           class="store-product-action"
@@ -781,96 +236,12 @@ function renderNftProducts() {
 
     container.appendChild(card);
   });
-
-  updateNftTimers();
 }
-// NFT PURCHASE — FRONTEND DEMO
-
-$('nftProducts')?.addEventListener('click', event => {
-  const button = event.target.closest('[data-nft-id]');
-  if (!button) return;
-
-  const productId = button.dataset.nftId;
-
-  const product = nftProducts.find(
-    item => item.id === productId
-  );
-
-  if (!product || nftOwned.includes(productId)) return;
-
-  if (state.balance < product.price) {
-    alert(
-      currentLanguage === 'ru'
-        ? 'Недостаточно CROWNS для покупки.'
-        : 'Not enough CROWNS for this purchase.'
-    );
-    return;
-  }
-
-  const confirmed = confirm(
-    currentLanguage === 'ru'
-      ? `Купить ${product.name} за ${product.price.toLocaleString('ru-RU')} CROWNS?`
-      : `Purchase ${product.name} for ${product.price.toLocaleString('en-US')} CROWNS?`
-  );
-
-  if (!confirmed) return;
-
-  state.balance -= product.price;
-
-  nftOwned.push(productId);
-
-  localStorage.setItem(
-    nftOwnedStorageKey,
-    JSON.stringify(nftOwned)
-  );
-
-  render();
-  renderProfile();
-  renderNftProducts();
-
-  alert(
-    currentLanguage === 'ru'
-      ? `${product.name} успешно приобретён!`
-      : `${product.name} successfully purchased!`
-  );
-});
-
-function updateNftTimers() {
-  nftProducts.forEach(product => {
-    const timer = $('timer-' + product.id);
-    if (!timer) return;
-
-    const remaining = Math.max(
-      0,
-      nftEndings[product.id] - Date.now()
-    );
-
-    if (remaining <= 0) {
-      timer.textContent = 'DROP ENDED';
-      return;
-    }
-
-    const days = Math.floor(remaining / 86400000);
-    const hours = Math.floor((remaining % 86400000) / 3600000);
-    const minutes = Math.floor((remaining % 3600000) / 60000);
-    const seconds = Math.floor((remaining % 60000) / 1000);
-
-    const format = n => String(n).padStart(2, '0');
-
-    timer.textContent =
-      'ENDS IN ' + days + 'D ' +
-      format(hours) + ':' +
-      format(minutes) + ':' +
-      format(seconds);
-  });
-}
-
 renderNftProducts();
-setInterval(updateNftTimers, 1000);
 
- // =========================
- // CROWN STORE — HAT SKINS
- // =========================
+// =========================
+// CROWN STORE — HAT SKINS
+// =========================
 
 const hatSkins = [
   {
@@ -878,47 +249,37 @@ const hatSkins = [
     name: 'GOLDEN CLASSIC',
     price: 100000,
     image: 'assets/skin-classic.png.PNG',
-    days: 7
+    days: 7,
   },
   {
     id: 'skin-002',
     name: 'ROYAL BLACK',
     price: 200000,
     image: 'assets/skin-black.png.PNG',
-    days: 7
+    days: 7,
   },
   {
     id: 'skin-003',
     name: 'DIAMOND HAT',
     price: 300000,
     image: 'assets/skin-diamond.png.PNG',
-    days: 7
+    days: 7,
   },
   {
     id: 'skin-004',
     name: 'IMPERIAL GOLD',
     price: 500000,
     image: 'assets/skin-imperial.png.PNG',
-    days: 7
+    days: 7,
   },
   {
     id: 'skin-005',
     name: 'THE CROWN LEGEND',
     price: 1000000,
     image: 'assets/skin-legend.png.PNG',
-    days: 7
-  }
+    days: 7,
+  },
 ];
-
-const hatSkinStorageKey = 'shlyapa_owned_skins';
-
-let ownedHatSkins = JSON.parse(
-  localStorage.getItem(hatSkinStorageKey) || '[]'
-);
-
-let equippedHatSkin =
-  localStorage.getItem('shlyapa_equipped_skin') || '';
-
 const mainHatImage = document.querySelector('#hat .hat-image');
 const defaultHatImage = mainHatImage?.getAttribute('src');
 
@@ -926,7 +287,7 @@ function applyEquippedHatSkin() {
   if (!mainHatImage) return;
 
   const skin = hatSkins.find(
-    item => item.id === equippedHatSkin
+    (item) => item.id === equippedHatSkin,
   );
 
   if (!skin) {
@@ -947,12 +308,12 @@ function renderHatSkins() {
   if (!container) return;
 
   container.innerHTML = '';
-const defaultEquipped = equippedHatSkin === '';
+  const defaultEquipped = equippedHatSkin === '';
 
-const defaultCard = document.createElement('div');
-defaultCard.className = 'store-product-card';
+  const defaultCard = document.createElement('div');
+  defaultCard.className = 'store-product-card';
 
-defaultCard.innerHTML = `
+  defaultCard.innerHTML = `
   <div class="store-product-image">
     <img src="assets/hat-3d.png" alt="CLASSIC BLACK">
   </div>
@@ -966,8 +327,8 @@ defaultCard.innerHTML = `
   </div>
 `;
 
-container.appendChild(defaultCard);
-  hatSkins.forEach(skin => {
+  container.appendChild(defaultCard);
+  hatSkins.forEach((skin) => {
     const owned = ownedHatSkins.includes(skin.id);
     const equipped = equippedHatSkin === skin.id;
 
@@ -976,12 +337,16 @@ container.appendChild(defaultCard);
 
     card.innerHTML = `
       <div class="store-product-image">
-        <img src="${skin.image}" alt="${skin.name}">
+        <img loading="lazy" src="${skin.image}" alt="${skin.name}">
       </div>
 
       <div class="store-product-info">
         <h4>${skin.name}</h4>
-        <p>${skin.price.toLocaleString('en-US')} CROWNS</p>
+        <p>${
+      owned
+        ? 'До ' + new Date(closet.find((i) => i.id === skin.id).expires).toLocaleString('ru-RU')
+        : cw(skin.price, Number.isInteger(skin.price) ? 0 : 2) + ' CW · 7 дней'
+    }</p>
 
         <button
           class="store-product-action"
@@ -997,54 +362,6 @@ container.appendChild(defaultCard);
   });
 }
 
-$('hatSkinProducts')?.addEventListener('click', event => {
-  const button = event.target.closest('[data-skin-id]');
-  if (button.dataset.skinId === 'default') {
-  equippedHatSkin = '';
-  localStorage.removeItem('shlyapa_equipped_skin');
-  applyEquippedHatSkin();
-  renderHatSkins();
-  return;
-}
-
-const skin = hatSkins.find(item => item.id === button.dataset.skinId);
-if (!skin) return;
-
-
-  const owned = ownedHatSkins.includes(skin.id);
-
-  if (!owned) {
-    if (state.balance < skin.price) {
-      alert('NOT ENOUGH CROWNS');
-      return;
-    }
-
-    state.balance -= skin.price;
-
-    ownedHatSkins.push(skin.id);
-
-    localStorage.setItem(
-      hatSkinStorageKey,
-      JSON.stringify(ownedHatSkins)
-    );
-
-    render();
-  }
-
-  equippedHatSkin = skin.id;
-
-    localStorage.setItem(
-    'shlyapa_equipped_skin',
-    equippedHatSkin
-  );
-
-  applyEquippedHatSkin();
-  renderHatSkins();
-});
-
-renderHatSkins();
-applyEquippedHatSkin();
-
 function getEnergy() {
   const maxEnergy = Number(state.maxEnergy) || 10000;
   const currentEnergy = Number(state.energy) || 0;
@@ -1052,123 +369,26 @@ function getEnergy() {
   const regenDuration = 240 * 60 * 1000;
   const serverNow = Date.now() + (state.serverTimeOffset || 0);
 
-  const updatedAt =
-    Number(state.energyUpdatedAt) ||
+  const updatedAt = Number(state.energyUpdatedAt) ||
     Number(state.updatedAt) ||
     serverNow;
 
   const elapsed = Math.max(0, serverNow - updatedAt);
 
   const regenerated = Math.floor(
-    elapsed * maxEnergy / regenDuration
+    elapsed * maxEnergy / regenDuration,
   );
 
   return Math.min(maxEnergy, currentEnergy + regenerated);
 }
 
-
-
-function render() {
-  $('storeBalance').textContent =
-    state.balance.toLocaleString('en-US') + ' CROWNS';
-
-  $('balance').textContent =
-    state.balance.toLocaleString('en-US');
-
-  $('exchangeBalance').textContent =
-    state.balance.toLocaleString('en-US');
-
-  $('exchangeRate').textContent =
-    `${(exchangeConfig.crownsPerStar * exchangeConfig.minimumStars).toLocaleString('en-US')} CROWNS = ${exchangeConfig.minimumStars} Stars`;
-
-  $('exchangeGiftRate').textContent =
-    `${exchangeConfig.giftCost.toLocaleString('en-US')} CROWNS = 1 Gift`;
-
-  $('exchangeMinimum').textContent =
-    `${exchangeConfig.minimumStars} Stars`;
-
-  const energy = getEnergy();
-
-  $('energy').textContent =
-    `${energy} / ${state.maxEnergy}`;
-
-  $('reward').textContent = state.reward;
-
-  const bar = $('energybar');
-
-  if (bar) {
-    bar.style.width =
-      `${state.maxEnergy > 0 ? energy / state.maxEnergy * 100 : 0}%`;
-  }
-
-  renderFirst10000();
-  renderFirst100000();
-  renderFirst500000();
-
-  renderMissionHistory();
-}
-
-
-
-function updatePlayer(player, serverTime = null) {
-  if (!player || typeof player !== 'object') {
-    throw new Error('Некорректные данные игрока.');
-  }
-
-  playerData = player;
-
-  const user = tg?.initDataUnsafe?.user;
-  const myName = $('myLeaderboardName');
-
-  if (myName) {
-    myName.textContent = user?.username
-      ? '@' + user.username
-      : user?.first_name || 'PLAYER';
-  }
-
-  state.balance = Number(player.crowns) || 0;
-  state.energy = Number(player.energy) || 0;
-  state.maxEnergy = Number(player.max_energy) || 10000;
-  state.reward = Number(player.tap_power) || 0.20;
-
-  state.updatedAt = player.updated_at
-    ? new Date(player.updated_at).getTime()
-    : Date.now();
-
-  state.energyUpdatedAt = player.energy_updated_at
-    ? new Date(player.energy_updated_at).getTime()
-    : state.updatedAt;
-
-  if (serverTime) {
-    const parsedServerTime = new Date(serverTime).getTime();
-
-    if (Number.isFinite(parsedServerTime)) {
-      state.serverTimeOffset = parsedServerTime - Date.now();
-    }
-  }
-
-  render();
-  renderProfile();
-
-  const myCrowns = $('myLeaderboardCrowns');
-
-  if (myCrowns) {
-    myCrowns.textContent =
-      Number(state.balance).toLocaleString('ru-RU') + ' CW';
-  }
-}
-
 function renderProfile() {
   const user = tg?.initDataUnsafe?.user;
 
-  const name = user
-    ? [user.first_name, user.last_name].filter(Boolean).join(' ')
-    : 'PLAYER';
+  const name = user ? [user.first_name, user.last_name].filter(Boolean).join(' ') : 'PLAYER';
 
   $('profileName').textContent = name || 'PLAYER';
-  $('profileUsername').textContent = user?.username
-    ? '@' + user.username
-    : 'Username не указан';
+  $('profileUsername').textContent = user?.username ? '@' + user.username : 'Username не указан';
 
   $('profileId').textContent = 'TELEGRAM ID: ' + (user?.id || '—');
 
@@ -1184,19 +404,17 @@ function renderProfile() {
     avatar.style.backgroundImage = 'none';
   }
 
-  $('profileBalance').textContent =
-    state.balance.toLocaleString('en-US') + ' CW';
+  $('profileBalance').textContent = cw(state.balance) + ' CW';
 
-  $('profileEnergy').textContent =
-    `${getEnergy()} / ${state.maxEnergy}`;
+  $('profileEnergy').textContent = `${getEnergy()} / ${state.maxEnergy}`;
 
-  $('profilePower').textContent = state.reward + ' CW';
+  $('profilePower').textContent = Number(state.reward).toFixed(2) + ' CW';
 
   if (playerData?.created_at) {
     const date = new Date(playerData.created_at);
 
     $('profileDate').textContent = date.toLocaleDateString(
-      currentLanguage === 'ru' ? 'ru-RU' : 'en-US'
+      currentLanguage === 'ru' ? 'ru-RU' : 'en-US',
     );
   } else {
     $('profileDate').textContent = '—';
@@ -1205,41 +423,61 @@ function renderProfile() {
 
 function showTapEffect(event) {
   const hat = $('hat');
-  const rect = hat.getBoundingClientRect();
+  const rect = event.bounds || hat.getBoundingClientRect();
 
   const x = Math.max(
     0,
-    Math.min(rect.width, event.clientX - rect.left)
+    Math.min(rect.width, event.clientX - rect.left),
   );
 
   const y = Math.max(
     0,
-    Math.min(rect.height, event.clientY - rect.top)
+    Math.min(rect.height, event.clientY - rect.top),
   );
 
-  hat.classList.remove('tap-success');
-  void hat.offsetWidth;
-  hat.classList.add('tap-success');
+  const now = performance.now();
+  if (
+    lastBurst?.node.isConnected && now - lastBurst.at < 90 && Math.abs(lastBurst.x - x) < 78 &&
+    Math.abs(lastBurst.y - y) < 50
+  ) {
+    lastBurst.node.textContent = '+' + Number(state.reward).toFixed(2) + ' CW × ' + (++lastBurst.count);
+    return;
+  }
+  const image = hat.querySelector('.hat-image');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && image?.animate) {
+    const from = hatMotion?.playState === 'running' ? 'scale(.982)' : 'scale(1)';
+    hatMotion?.cancel();
+    hatMotion = image.animate([{ transform: from }, {
+      transform: 'scale(.966) translateY(1px)',
+      offset: .3,
+    }, { transform: 'scale(1)' }], { duration: 155, easing: 'ease-out' });
+  }
 
   const reward = document.createElement('span');
 
   reward.className = 'tap-reward';
 
-  reward.textContent =
-    `+${Number(state.reward).toFixed(2)} CROWNS`;
+  reward.textContent = `+${Number(state.reward).toFixed(2)} CW`;
 
   reward.style.setProperty('--tap-x', `${x}px`);
   reward.style.setProperty('--tap-y', `${y}px`);
 
+  lastBurst = { at: now, node: reward, count: 1, x, y };
+  reward.setAttribute('aria-hidden', 'true');
   hat.appendChild(reward);
+  setTimeout(() => reward.remove(), reduce ? 250 : 800);
+  if (reduce) return;
 
   reward.addEventListener(
     'animationend',
     () => reward.remove(),
-    { once: true }
+    { once: true },
   );
 
-  for (let i = 0; i < 9; i++) {
+  const burst = document.createDocumentFragment();
+  const particles = queue.length > 15 ? 4 : 8;
+  for (let i = 0; i < particles; i++) {
     const particle = document.createElement('span');
 
     particle.className = 'tap-particle';
@@ -1247,122 +485,30 @@ function showTapEffect(event) {
     particle.style.setProperty('--tap-x', `${x}px`);
     particle.style.setProperty('--tap-y', `${y}px`);
 
-    const angle = Math.PI * 2 * i / 9;
+    const angle = Math.PI * 2 * i / particles;
     const distance = 35 + Math.random() * 35;
 
     particle.style.setProperty(
       '--move-x',
-      `${Math.cos(angle) * distance}px`
+      `${Math.cos(angle) * distance}px`,
     );
 
     particle.style.setProperty(
       '--move-y',
-      `${Math.sin(angle) * distance}px`
+      `${Math.sin(angle) * distance}px`,
     );
 
-    hat.appendChild(particle);
+    burst.appendChild(particle);
+    setTimeout(() => particle.remove(), 800);
 
     particle.addEventListener(
       'animationend',
       () => particle.remove(),
-      { once: true }
+      { once: true },
     );
   }
+  hat.appendChild(burst);
 }
-
-
-
-async function gameRequest(action, params = {}) {
-  if (!tg?.initData) {
-    throw new Error(
-      'Telegram initData отсутствует. Открой игру через Telegram.'
-    );
-  }
-
-  if (!action || typeof action !== 'string') {
-    throw new Error('Некорректное действие API.');
-  }
-
-  let response;
-
-  try {
-    response = await fetch(GAME_API, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_KEY
-      },
-      body: JSON.stringify({
-        ...params,
-        action,
-        initData: tg.initData
-      })
-    });
-  } catch (error) {
-    console.error('Ошибка соединения:', error);
-
-    throw new Error(
-      'Не удалось подключиться к серверу. Проверь соединение.'
-    );
-  }
-
-  let raw;
-
-  try {
-    raw = await response.text();
-  } catch (error) {
-    console.error('Ошибка чтения ответа:', error);
-
-    throw new Error('Не удалось получить ответ сервера.');
-  }
-
-  let result;
-
-  try {
-    result = JSON.parse(raw);
-  } catch (error) {
-    console.error('Некорректный ответ сервера:', raw);
-
-    throw new Error(
-      `Сервер вернул некорректный ответ. HTTP ${response.status}`
-    );
-  }
-
-  console.log('GAME API:', action, response.status, result);
-
-  if (
-    result &&
-    result.player &&
-    typeof result.player === 'object'
-  ) {
-    updatePlayer(result.player, result.server_time);
-  }
-
-  if (!response.ok || result?.success === false) {
-    const errorMessage =
-      typeof result?.error === 'string'
-        ? result.error
-        : typeof result?.error?.message === 'string'
-          ? result.error.message
-          : `Ошибка сервера HTTP ${response.status}`;
-
-    const apiError = new Error(errorMessage);
-
-    apiError.code =
-      result?.code ||
-      result?.error?.code ||
-      'API_ERROR';
-
-    throw apiError;
-  }
-
-  if (!result || typeof result !== 'object') {
-    throw new Error('Сервер вернул пустой или некорректный ответ.');
-  }
-
-  return result;
-}
-
 function createTapRequestId() {
   if (typeof crypto?.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -1374,136 +520,420 @@ function createTapRequestId() {
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
 
-    const hex = Array.from(bytes, byte =>
-      byte.toString(16).padStart(2, '0')
-    ).join('');
+    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
     return [
       hex.slice(0, 8),
       hex.slice(8, 12),
       hex.slice(12, 16),
       hex.slice(16, 20),
-      hex.slice(20)
+      hex.slice(20),
     ].join('-');
   }
 
   throw new Error('UUID generation is unavailable.');
 }
-
-
-async function loadPlayer() {
-  try {
-    const result = await gameRequest('init');
-
-    if (!result.player) {
-      throw new Error('Сервер не вернул данные игрока.');
+// 3.7 · Server snapshots and a per-account outbox. Only the home HUD projects pending taps.
+let isAdmin = false,
+  ready = false,
+  queue = [],
+  pendingRestore = 0,
+  sending = false,
+  syncTimer,
+  retry = 0;
+let storageKey = '', busyInit = false, latestTasks = 0, tasks = [], pendingNotice = '', noticeId;
+let memberCardActive = false, eliteStatusActive = false, settings = {};
+const ui = (tag, cls = '', text = '') => {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = text;
+  return el;
+};
+const put = (id, t) => {
+  const el = $(id);
+  if (el && el.textContent !== String(t)) el.textContent = t;
+};
+const fmtCache = {};
+function cw(n, dp = 2) {
+  const lang = currentLanguage === 'ru' ? 'ru-RU' : 'en-US', key = lang + dp;
+  return (fmtCache[key] ??= new Intl.NumberFormat(lang, {
+    minimumFractionDigits: dp,
+    maximumFractionDigits: dp,
+  })).format(Number(n) || 0);
+}
+function report(x, scoped = false) {
+  const bar = $('scMessage');
+  if (!bar) return;
+  bar.hidden = false;
+  bar.toggleAttribute('data-scoped', scoped === true);
+  bar.textContent = x?.message || String(x);
+  clearTimeout(noticeId);
+  noticeId = setTimeout(() => bar.hidden = true, scoped === true ? 2100 : 3200);
+}
+function taskButton(label, action) {
+  const btn = ui('button', 'sc-ctl', label);
+  btn.type = 'button';
+  onBtn(btn, action);
+  return btn;
+}
+function onBtn(btn, action) {
+  if (!btn) return;
+  btn.addEventListener('click', async (ev) => {
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = '1';
+    btn.setAttribute('aria-busy', 'true');
+    try {
+      await action(ev);
+    } catch (err) {
+      report(err);
+    } finally {
+      delete btn.dataset.busy;
+      btn.removeAttribute('aria-busy');
     }
-
-    console.log('Игрок загружен:', result.player);
-
-  } catch (error) {
-    console.error('Ошибка загрузки игрока:', error);
-    alert(error.message);
+  });
+}
+function setAdmin(flag) {
+  isAdmin = flag === true;
+  $('adminPanelOpen').hidden = !isAdmin;
+  if (!isAdmin) {
+    ++playerCardRevision;
+    if (document.querySelector('[id^="admin"]:not(#administrationScreen)[id$="Screen"]:not([hidden])')) {
+      showScreen('settings');
+    }
+    for (
+      const field of document.querySelectorAll(
+        '[id^="admin"][id$="Screen"] input,[id^="admin"][id$="Screen"] textarea',
+      )
+    ) field.value = '';
+    for (
+      const id of [
+        'adminOrders',
+        'scStats',
+        'scPlayerList',
+        'adminPlayerResult',
+        'adminRequestsList',
+        'adminTasksList',
+        'adCampaignList',
+        'scReviewList',
+        'scNftCosts',
+        'scSkinCosts',
+        'scLog',
+      ]
+    ) $(id)?.replaceChildren();
   }
 }
-
-
-async function tapHat(event) {
-  if (tapping) return;
-
-  tapping = true;
-
+async function gameRequest(action, params = {}) {
+  if (!tg?.initData) throw Object.assign(new Error('Открой игру в Telegram'), { code: 'UNAUTHORIZED' });
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 13000);
   try {
-    const requestId = createTapRequestId();
-
-    const result = await gameRequest('tap', {
-      requestId
+    const res = await fetch(GAME_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+      body: JSON.stringify({ ...params, action, initData: tg.initData }),
+      signal: ctrl.signal,
+      keepalive: action === 'tap_batch',
     });
-
-    if (!result.player) {
-      throw new Error('Сервер не вернул данные игрока.');
+    let r;
+    try {
+      r = await res.json();
+    } catch {
+      throw new Error('Нет ответа сервера');
     }
-
-    // gameRequest уже обновляет player и интерфейс.
-    // Повторно обновлять баланс здесь не нужно.
-
-    renderFirst10000();
-    renderFirst100000();
-    renderFirst500000();
-
-    showTapEffect(event);
-
-    if (activePlayerNextClaimAt <= Date.now()) {
-      activePlayerCount = Math.min(
-        100,
-        activePlayerCount + 1
+    if (!res.ok || r?.success !== true) {
+      const err = Object.assign(
+        new Error(typeof r?.error === 'string' ? r.error : r?.error?.message || 'Ошибка сервера'),
+        { code: r?.code || 'API_ERROR', status: res.status },
       );
-
-      localStorage.setItem(
-        'shlyapa_active_count',
-        String(activePlayerCount)
-      );
-
-      updateActivePlayerDisplay();
+      err.message = ({
+        MEMBERSHIP_REQUIRED: 'Сначала подпишись на канал',
+        COOLDOWN: 'Награда уже получена. Дождись окончания таймера.',
+        UNKNOWN_TASK: 'Задание сейчас недоступно',
+        TASK_NOT_READY: 'Условие пока не выполнено',
+        ALREADY_CLAIMED: 'Награда уже получена',
+      })[err.code] || err.message;
+      if (['UNAUTHORIZED', 'FORBIDDEN', 'SUSPENDED'].includes(err.code)) setAdmin(false);
+      if (['SUSPENDED', 'UNAUTHORIZED'].includes(err.code)) {
+        ready = false;
+        $('hat').disabled = true;
+        showSync(err.message);
+      }
+      throw err;
     }
-
-  } catch (error) {
-    console.error('Ошибка нажатия:', error);
-
-    if (
-      error.code !== 'NOT_ENOUGH_ENERGY' &&
-      error.message !== 'Not enough energy'
-    ) {
-      alert(error.message);
-    }
-
+    return r;
   } finally {
-    tapping = false;
+    clearTimeout(timer);
+  }
+}
+function canRetry(err) {
+  return !err.status || err.status >= 500 || err.status === 429 || err.status === 408;
+}
+let serial = Promise.resolve();
+function ordered(fn) {
+  const promise = serial.then(fn, fn);
+  serial = promise.catch(() => {});
+  return promise;
+}
+async function command(action, data = {}) {
+  const params = { ...data, requestId: createTapRequestId() };
+  try {
+    return await gameRequest(action, params);
+  } catch (e) {
+    if (!canRetry(e) || e.code === 'UNAUTHORIZED') throw e;
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    return gameRequest(action, params);
+  }
+}
+async function changePlayer(action, data) {
+  await waitForTaps();
+  return ordered(async () => {
+    const r = await command(action, data);
+    if (r.player) updatePlayer(r.player, r.server_time);
+    if (r.status) applyStatus(r.status);
+    if (r.club) acceptClub(r);
+    if (Array.isArray(r.tasks)) {
+      // Render the state from the same commit, before any subsequent server round trip.
+      ++latestTasks;
+      taskLoading = false;
+      $('scTasksRetry').hidden = true;
+      showTasks(r, false);
+    }
+    return r;
+  });
+}
+function showSync(message) {
+  pendingNotice = message || '';
+  put('scSync', pendingNotice);
+  $('scSync').hidden = !pendingNotice;
+}
+function storeOutbox() {
+  if (!storageKey) return;
+  try {
+    if (queue.length) localStorage.setItem(storageKey, JSON.stringify({ time: Date.now(), ids: queue }));
+    else localStorage.removeItem(storageKey);
+  } catch { /* private mode: retain in RAM */ }
+}
+function renderHUD() {
+  const pending = Math.max(0, queue.length - pendingRestore);
+  const visible = (Math.round(state.balance * 100) + pending * Math.round(state.reward * 100)) / 100;
+  const energy = Math.max(0, getEnergy() - pending);
+  const label = cw(visible);
+  put('balance', label);
+  $('balance').toggleAttribute('data-long', label.length > 10);
+  put('energy', energy + ' / ' + state.maxEnergy);
+  put('reward', Number(state.reward).toFixed(2));
+  $('energybar').style.transform = 'scaleX(' + Math.min(1, energy / state.maxEnergy) + ')';
+  $('balance').toggleAttribute('data-pending', pending > 0);
+  if (!retry && ready) {
+    showSync(
+      queue.length && performance.now() - syncStart > 320
+        ? (currentLanguage === 'ru' ? 'Синхронизация · ' : 'Syncing · ') + queue.length
+        : '',
+    );
+  }
+}
+function render() {
+  renderHUD();
+  for (const id of ['storeBalance', 'tasksBalance']) put(id, cw(state.balance) + ' CROWNS');
+  put('profileBalance', cw(state.balance) + ' CW');
+  put('exchangeBalance', cw(state.balance));
+  for (const id of ['starsBalance', 'giftsBalance', 'gamesBalance', 'gamesRequestBalance']) {
+    put(id, cw(state.balance) + ' CW');
   }
 }
 
-
-$('hat').addEventListener('click', tapHat);
-
-$('upgrade').addEventListener('click', () => {
-  alert('Система улучшений будет подключена позже.');
+function updatePlayer(p, serverTime) {
+  if (
+    !p ||
+    ![p.crowns, p.energy, p.max_energy, p.tap_reward].every((v) => v != null && Number.isFinite(+v)) ||
+    +p.max_energy <= 0 || +p.tap_reward <= 0
+  ) throw new Error('Проверь версию game-api');
+  playerData = p;
+  state.balance = +p.crowns;
+  state.energy = +p.energy;
+  state.maxEnergy = +p.max_energy;
+  state.reward = +p.tap_reward;
+  state.updatedAt = Date.parse(p.updated_at) || Date.now();
+  state.energyUpdatedAt = Date.parse(p.energy_updated_at) || state.updatedAt;
+  if (Number.isFinite(Date.parse(serverTime))) {
+    state.serverTimeOffset = Date.parse(serverTime) - Date.now();
+  }
+  render();
+  if (!$('profileScreen').hidden) renderProfile();
+}
+async function loadPlayer() {
+  if (busyInit) return;
+  busyInit = true;
+  showSync('Подключение…');
+  try {
+    await ordered(async () => {
+      const r = await gameRequest('init');
+      if (r.release !== 37 || r.api_version !== 32 || !r.player) {
+        throw new Error('Сначала обнови game-api до версии 3.7');
+      }
+      const key = 'shlyapa:pending31:' + String(r.player.telegram_id);
+      if (storageKey !== key) {
+        storageKey = key;
+        queue = [];
+        try {
+          const saved = JSON.parse(localStorage.getItem(key) || 'null');
+          if (saved && Date.now() - saved.time < 86400000 && Array.isArray(saved.ids)) {
+            queue = [
+              ...new Set(saved.ids.filter((i) =>
+                typeof i === 'string' &&
+                /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(i)
+              )),
+            ].slice(0, 1000);
+          }
+        } catch {}
+        pendingRestore = queue.length;
+      }
+      retry = 0;
+      setAdmin(r.is_admin);
+      installEconomy(r.economy);
+      applyStatus(r.status);
+      ready = true;
+      updatePlayer(r.player, r.server_time);
+      applyInventory(r.inventory);
+      acceptClub(r, true);
+      renderProfile();
+      $('hat').disabled = false;
+    });
+    scheduleSend(0);
+    const active = document.querySelector('.app [id$="Screen"]:not([hidden])')?.id.slice(0, -6);
+    // Backgrounding Telegram must not clear an unsaved administrator form.
+    if (active && isAdmin && adminTabs.some((name) => active === 'admin' + name)) return;
+    if (active && active !== 'home') enterScreen(active).catch(report);
+    else loadFeed().catch(() => {});
+  } catch (err) {
+    ready = false;
+    $('hat').disabled = true;
+    setAdmin(false);
+    showSync((err.name === 'AbortError' ? 'Нет ответа сервера' : err.message) + ' · Повторить');
+  } finally {
+    busyInit = false;
+  }
+}
+function scheduleSend(delay = 24) {
+  if (sending || !queue.length || !ready || syncTimer) return;
+  syncTimer = setTimeout(() => {
+    syncTimer = undefined;
+    flushTaps();
+  }, delay);
+}
+async function flushTaps() {
+  if (!queue.length || sending || !ready) return;
+  sending = true;
+  const ids = queue.slice(0, 32);
+  try {
+    await ordered(async () => {
+      const r = await gameRequest('tap_batch', { ids });
+      if (
+        !r.player || ![r.accepted, r.duplicates, r.rejected].every((v) =>
+          Number.isInteger(v) && v >= 0
+        ) ||
+        r.accepted + r.duplicates + r.rejected !== ids.length || !Number.isFinite(+r.player.crowns)
+      ) throw new Error('Нет подтверждения');
+      queue.splice(0, ids.length);
+      pendingRestore = Math.max(0, pendingRestore - ids.length);
+      storeOutbox();
+      retry = 0;
+      updatePlayer(r.player, r.server_time);
+      if (r.rejected) report('Недостаточно энергии. Баланс уточнён.');
+    });
+    if (!queue.length && !$('tasksScreen').hidden && !taskLoading) refreshTasks().catch(report);
+  } catch (e) {
+    if (!ready) return;
+    if (!canRetry(e)) {
+      queue.splice(0, ids.length);
+      pendingRestore = Math.max(0, pendingRestore - ids.length);
+      storeOutbox();
+      retry = 0;
+      report(e);
+      renderHUD();
+    } else {
+      retry++;
+      showSync('Нет подтверждения · ' + queue.length + ' · Повторить');
+    }
+  } finally {
+    sending = false;
+    if (!queue.length || !ready) {
+      for (const complete of [...tapWaiters]) complete();
+    }
+    scheduleSend(retry ? Math.min(15000, 400 * 2 ** Math.min(6, retry)) : 0);
+  }
+}
+function wake() {
+  clearTimeout(syncTimer);
+  syncTimer = undefined;
+  if (!ready) loadPlayer();
+  else flushTaps();
+}
+let storeFrame = 0, syncStart = 0, frameBounds = null;
+function tapHat(event) {
+  if (!ready || event.button > 0) return;
+  if (queue.length >= 1000) {
+    showSync('Проверь соединение · Повторить');
+    return;
+  }
+  if (getEnergy() <= queue.length) {
+    report('Недостаточно энергии');
+    return;
+  }
+  const id = createTapRequestId();
+  if (!queue.length) {
+    syncStart = performance.now();
+    setTimeout(() => {
+      if (queue.length) renderHUD();
+    }, 355);
+  }
+  const bounds = frameBounds ??= tapTarget.getBoundingClientRect();
+  queue.push(id);
+  renderHUD();
+  showTapEffect({ bounds, clientX: event.clientX, clientY: event.clientY });
+  feedbackSound();
+  if (!storeFrame) {
+    storeFrame = requestAnimationFrame(() => {
+      storeFrame = 0;
+      frameBounds = null;
+      storeOutbox();
+    });
+  }
+  scheduleSend();
+}
+const tapTarget = $('hat');
+if (window.PointerEvent) {
+  tapTarget.addEventListener('pointerdown', tapHat, { passive: true });
+  tapTarget.addEventListener('click', (event) => {
+    if (event.detail === 0 && !event.pointerType) {
+      const b = tapTarget.getBoundingClientRect();
+      tapHat({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2, button: 0 });
+    }
+  });
+} else tapTarget.addEventListener('click', tapHat);
+$('scSync').addEventListener('click', wake);
+window.addEventListener('online', wake);
+window.addEventListener('pagehide', () => {
+  storeOutbox();
+  flushTaps();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    storeOutbox();
+    flushTaps();
+  } else if (!ready || queue.length) wake();
+  else loadPlayer();
 });
 
-$('join')?.addEventListener('click', () => {
-  alert('Ссылка на сообщество будет добавлена позже.');
-});
-
-
+const settingsNav = $('settingsNav'), homeNav = $('homeNav'), tasksNav = $('tasksNav');
 const homeScreen = $('homeScreen');
-const wheelScreen = $('wheelScreen');
 const settingsScreen = $('settingsScreen');
 const profileScreen = $('profileScreen');
-const exchangeScreen = $('exchangeScreen');
-const giftsScreen = $('giftsScreen');
-const starsScreen = $('starsScreen');
-const gamesRequestScreen = $('gamesRequestScreen');
-const gamesScreen = $('gamesScreen');
 const tasksScreen = $('tasksScreen');
 const valorScreen = $('valorScreen');
 const valorNav = $('valorNav');
 const leaderboardScreen = $('leaderboardScreen');
 const clubScreen = $('clubScreen');
 const administrationScreen = $('administrationScreen');
-// ADMIN ECONOMY NAVIGATION
-
-const adminPanelScreen = $('adminPanelScreen');
-const adminEconomyScreen = $('adminEconomyScreen');
-
-$('adminEconomyOpen')?.addEventListener('click', () => {
-  adminPanelScreen.hidden = true;
-  adminEconomyScreen.hidden = false;
-  adminEconomyLoad();
-});
-
-$('adminEconomyBack')?.addEventListener('click', () => {
-  adminEconomyScreen.hidden = true;
-  adminPanelScreen.hidden = false;
-});
 const supportOpen = $('supportOpen');
 const administrationBack = $('administrationBack');
 const memberCard = $('memberCard');
@@ -1513,314 +943,65 @@ const exclusiveStatusScreen = $('exclusiveStatusScreen');
 const privateAccessScreen = $('privateAccessScreen');
 const secretRewardsScreen = $('secretRewardsScreen');
 
-$('exclusiveStatusOpen')?.addEventListener('click', () => {
-  clubScreen.hidden = true;
-  exclusiveStatusScreen.hidden = false;
-});
-
-$('privateAccessOpen')?.addEventListener('click', () => {
-  clubScreen.hidden = true;
-  privateAccessScreen.hidden = false;
-});
-
-$('secretRewardsOpen')?.addEventListener('click', () => {
-  clubScreen.hidden = true;
-  secretRewardsScreen.hidden = false;
-});
-
-$('exclusiveStatusBack')?.addEventListener('click', () => {
-  exclusiveStatusScreen.hidden = true;
-  clubScreen.hidden = false;
-});
-
-$('privateAccessBack')?.addEventListener('click', () => {
-  privateAccessScreen.hidden = true;
-  clubScreen.hidden = false;
-});
-
-$('secretRewardsBack')?.addEventListener('click', () => {
-  secretRewardsScreen.hidden = true;
-  clubScreen.hidden = false;
-});
-
-$('aboutOpen')?.addEventListener('click', () => {
-  settingsScreen.hidden = true;
-  aboutScreen.hidden = false;
-});
-
-$('aboutBack')?.addEventListener('click', () => {
-  aboutScreen.hidden = true;
-  settingsScreen.hidden = false;
-});
+for (const route of ['exclusiveStatus', 'privateAccess', 'secretRewards', 'about']) {
+  onBtn($(route + 'Open'), () => showScreen(route));
+  onBtn($(route + 'Back'), () => showScreen(route === 'about' ? 'settings' : 'club'));
+}
 $('tasksClubLink')?.addEventListener('click', () => {
   showScreen('club');
 });
+function flipMember(back) {
+  memberCard.classList.toggle('flipped', back);
+  memberCard.setAttribute('aria-pressed', String(back));
+  memberCard.querySelector('.member-card-front').inert = back;
+  memberCard.querySelector('.member-card-back').inert = !back;
+}
 memberCard?.addEventListener('click', (event) => {
   if (event.target.closest('#buyMemberCard')) return;
 
-  memberCard.classList.toggle('flipped');
+  flipMember(!memberCard.classList.contains('flipped'));
 });
-// =========================
-// ELITE PLAYER — DEMO PURCHASE
-// =========================
-
-const eliteStatusPrice = 1000000;
-const eliteStatusStorageKey = 'shlyapa_elite_player';
-
-let eliteStatusActive =
-  localStorage.getItem(eliteStatusStorageKey) === 'true';
-
-function updateEliteStatus() {
-  const badge = $('elitePlayerBadge');
-  const button = $('buyEliteStatus');
-
-  if (badge) {
-    badge.hidden = !eliteStatusActive;
-  }
-
-  if (button) {
-    if (eliteStatusActive) {
-      button.textContent = '✓ ELITE STATUS ACTIVE';
-      button.disabled = true;
-    } else {
-      button.textContent = 'PURCHASE ELITE STATUS';
-      button.disabled = false;
-    }
-  }
-}
-
-$('buyEliteStatus')?.addEventListener('click', () => {
-  if (eliteStatusActive) return;
-
-  if (state.balance < eliteStatusPrice) {
-    alert('Недостаточно CROWNS! Нужно 1 000 000.');
-    return;
-  }
-
-  state.balance -= eliteStatusPrice;
-  eliteStatusActive = true;
-
-  localStorage.setItem(eliteStatusStorageKey, 'true');
-
-  updateVoucherBalance();
-  render();
-  renderProfile();
-  updateEliteStatus();
-
-  alert('Поздравляем! Вы получили статус ELITE PLAYER!');
-});
-
-updateEliteStatus();
-// =========================
-// MEMBER CARD — DEMO PURCHASE
-// =========================
-
-const memberCardPrice = 500000;
-const memberCardStorageKey = 'shlyapa_member_card_active';
-const buyMemberCardButton = $('buyMemberCard');
-
-let memberCardActive =
-  localStorage.getItem(memberCardStorageKey) === 'true';
-
-function updateMemberCardButton() {
-  if (!buyMemberCardButton) return;
-
-  if (memberCardActive) {
-    buyMemberCardButton.textContent = '✓ MEMBERSHIP ACTIVE';
-    buyMemberCardButton.disabled = true;
-  } else {
-    buyMemberCardButton.textContent = 'PURCHASE MEMBERSHIP';
-    buyMemberCardButton.disabled = false;
-  }
-}
-
-buyMemberCardButton?.addEventListener('click', () => {
-  if (memberCardActive) return;
-
-  if (state.balance < memberCardPrice) {
-    alert('Недостаточно CROWNS! Нужно 500 000.');
-    return;
-  }
-
-  state.balance -= memberCardPrice;
-  memberCardActive = true;
-
-  localStorage.setItem(memberCardStorageKey, 'true');
-
-  updateVoucherBalance();
-  render();
-  updateMemberCardButton();
-
-  alert('Поздравляем! MEMBER CARD активирована.');
-});
-
-updateMemberCardButton();
-function requireMemberCard() {
-  if (memberCardActive) return true;
-
-  alert('Для обмена необходимо приобрести MEMBER CARD за 500 000 CROWNS.');
-  showScreen('club');
-  return false;
-}
 const storeScreen = $('storeScreen');
 const privateEventsButton = $('privateEventsButton');
 const storeBack = $('storeBack');
 const clubNav = $('clubNav');
-const wheelTimer = $('wheelTimer');
-const wheelCountdown = $('wheelCountdown');
-const wheelCircle = document.querySelector('.wheel-circle');
-let wheelRotation = 0;
-let wheelIsSpinning = false;
-let wheelNextSpin = Number(localStorage.getItem('wheelNextSpin')) || 0;
-let wheelTimerInterval = null;
-
-function spinWheel() {
-  if (wheelIsSpinning || wheelNextSpin > Date.now()) return;
-  if (!wheelCircle) return;
-
-  const prizes = [
-    { index: 0, chance: 0.10, icon: '👑', name: '10 000 CROWNS' },
-    { index: 1, chance: 10, icon: '👑', name: '100 CROWNS' },
-    { index: 2, chance: 10, icon: '👑', name: '300 CROWNS' },
-    { index: 3, chance: 30, icon: '👑', name: '10 CROWNS' },
-    { index: 4, chance: 18.86, icon: '♛', name: '0 CROWNS' },
-    { index: 5, chance: 0.01, icon: '⭐', name: '200 TELEGRAM STARS' },
-    { index: 6, chance: 30, icon: '👑', name: '10 CROWNS' },
-    { index: 7, chance: 0.01, icon: '⭐', name: '100 TELEGRAM STARS' },
-    { index: 8, chance: 1, icon: '👑', name: '1 000 CROWNS' },
-    { index: 9, chance: 0.02, icon: '🎁', name: 'ПОДАРОК' }
-  ];
-
-  const random = Math.random() * 100;
-  let accumulated = 0;
-  let selectedPrize = prizes[0];
-
-  for (const prize of prizes) {
-    accumulated += prize.chance;
-    if (random < accumulated) {
-      selectedPrize = prize;
-      break;
-    }
-  }
-
-  wheelIsSpinning = true;
-  spinButton.disabled = true;
-
-  const fullTurns = 6;
-  const targetAngle = (360 - selectedPrize.index * 36) % 360;
-  const currentAngle = ((wheelRotation % 360) + 360) % 360;
-  const correction = (targetAngle - currentAngle + 360) % 360;
-
-  wheelRotation += fullTurns * 360 + correction;
-
-  const labels = document.querySelectorAll('.wheel-sectors span');
-
-  labels.forEach(label => {
-    label.style.setProperty(
-      '--counter-rotation',
-      `${-wheelRotation}deg`
-    );
-  });
-
-  wheelCircle.style.transform = `rotate(${wheelRotation}deg)`;
-
-  setTimeout(() => {
-    wheelIsSpinning = false;
-    spinButton.disabled = false;
-
-    startWheelCooldown();
-
-    const overlay = $('wheelWinOverlay');
-    const prizeIcon = $('wheelWinPrizeIcon');
-    const prizeName = $('wheelWinPrizeName');
-    const claimButton = $('wheelWinClaim');
-
-    if (overlay && prizeIcon && prizeName) {
-      prizeIcon.textContent = selectedPrize.icon;
-      prizeName.textContent = selectedPrize.name;
-      overlay.hidden = false;
-    }
-
-    if (claimButton && overlay) {
-      claimButton.onclick = () => {
-        overlay.hidden = true;
-      };
-    }
-  }, 5000);
-}
-
-function updateWheelTimer() {
-  if (!wheelTimer || !wheelCountdown) return;
-
-  const remaining = Math.max(0, wheelNextSpin - Date.now());
-
-  if (remaining <= 0) {
-    wheelTimer.hidden = true;
-    if (wheelTimerInterval) {
-      clearInterval(wheelTimerInterval);
-      wheelTimerInterval = null;
-    }
-    return;
-  }
-
-  wheelTimer.hidden = false;
-
-  const hours = Math.floor(remaining / 3600000);
-  const minutes = Math.floor((remaining % 3600000) / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
-
-  wheelCountdown.textContent =
-    String(hours).padStart(2, '0') + ':' +
-    String(minutes).padStart(2, '0') + ':' +
-    String(seconds).padStart(2, '0');
-}
-
-function startWheelCooldown() {
-  wheelNextSpin = Date.now() + 24 * 60 * 60 * 1000;
-  localStorage.setItem('wheelNextSpin', String(wheelNextSpin));
-
-  updateWheelTimer();
-
-  if (wheelTimerInterval) clearInterval(wheelTimerInterval);
-  wheelTimerInterval = setInterval(updateWheelTimer, 1000);
-}
-
-updateWheelTimer();
-
-if (wheelNextSpin > Date.now()) {
-  wheelTimerInterval = setInterval(updateWheelTimer, 1000);
-}
 const leaderboardNav = $('leaderboardNav');
 const leaderboardBack = $('leaderboardBack');
 const profileOpen = $('profileOpen');
 const profileBack = $('profileBack');
-const wheelBanner = $('wheelBanner');
-const wheelBack = $('wheelBack');
-const spinButton = $('spinButton');
-spinButton?.addEventListener('click', spinWheel);
 const settingsBack = $('settingsBack');
-const exchangeBack = $('exchangeBack');
-
-
 let screenTransitionTimer = null;
+const nativeBack = tg?.isVersionAtLeast?.('6.1') ? tg.BackButton : null;
+nativeBack?.onClick?.(() => {
+  if (!$('scWelcome').hidden) return;
+  if (!$('wheelWinOverlay').hidden) {
+    closeReceipt();
+    return;
+  }
+  const screen = document.querySelector('.app [id$="Screen"]:not([hidden])');
+  const back = screen?.querySelector('button[id$="Back"]');
+  if (back) back.click();
+  else if (screen?.id !== 'homeScreen') showScreen('home');
+});
 
 function showScreen(screen) {
+  if (adminTabs.some((name) => 'admin' + name === screen) && !isAdmin) return;
   const screens = document.querySelectorAll(
-    '.app [id$="Screen"]'
+    '.app [id$="Screen"]',
   );
 
   const target = document.getElementById(screen + 'Screen');
 
   if (!target) return;
-
+  if ($('scMessage').hasAttribute('data-scoped')) $('scMessage').hidden = true;
   clearTimeout(screenTransitionTimer);
 
-  screens.forEach(item => {
+  screens.forEach((item) => {
     item.classList.remove('screen-exit');
   });
 
   const current = Array.from(screens).find(
-    item => !item.hidden && item !== target
+    (item) => !item.hidden && item !== target,
   );
 
   if (current) {
@@ -1828,29 +1009,47 @@ function showScreen(screen) {
   }
 
   screenTransitionTimer = setTimeout(() => {
-    screens.forEach(item => {
+    screens.forEach((item) => {
       item.hidden = item !== target;
       item.classList.remove('screen-exit');
     });
 
+    if (adminTabs.some((name) => 'admin' + name === screen) && !isAdmin) {
+      target.hidden = true;
+      $('settingsScreen').hidden = false;
+      return;
+    }
     target.hidden = false;
-  }, current ? 180 : 0);
+    if (screen === 'home') nativeBack?.hide?.();
+    else nativeBack?.show?.();
+    if (screen !== 'profile') $('scActivity').open = false;
+    if (screen !== 'adminPlayers') ++playerCardRevision;
+    window.scrollTo(0, 0);
+    if (ready) enterScreen(screen).catch(report);
+  }, current && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 85 : 0);
 
   homeNav?.classList.toggle('active', screen === 'home');
   clubNav?.classList.toggle('active', screen === 'club');
   tasksNav?.classList.toggle('active', screen === 'tasks');
   valorNav?.classList.toggle('active', screen === 'valor');
 
-  exchangeNav?.classList.toggle(
+  $('exchangeNav').classList.toggle(
     'active',
-    screen === 'exchange' ||
-    screen === 'gifts' ||
-    screen === 'stars'
+    ['exchange', 'stars', 'gifts', 'games', 'gamesRequest'].includes(screen),
   );
-
+  if (screen !== 'wheel' && wheelTurn) {
+    wheelTurn.left = true;
+    wheelTurn.cancel?.();
+  }
+  if (screen !== 'wheel' && !$('wheelWinOverlay').hidden) closeReceipt();
+  if (screen !== 'gifts') $('giftAnimation').hidden = true;
+  if (screen !== 'valor') {
+    ++valorVersion;
+    cancelAnimationFrame(valorAnimationFrame);
+  }
   settingsNav?.classList.toggle(
     'active',
-    screen === 'settings' || screen === 'profile'
+    screen === 'settings' || screen === 'profile',
   );
 }
 
@@ -1871,541 +1070,279 @@ clubChallengesBack?.addEventListener('click', () => {
 storeBack?.addEventListener('click', () => {
   showScreen('club');
 });
-// ADMIN PANEL NAVIGATION
 
-const adminPanelOpen = document.getElementById('adminPanelOpen');
-const adminPanelBack = document.getElementById('adminPanelBack');
+onBtn(homeNav, () => showScreen('home'));
+onBtn(tasksNav, () => showScreen('tasks'));
 
-adminPanelOpen?.addEventListener('click', () => {
-  showScreen('adminPanel');
-});
-
-adminPanelBack?.addEventListener('click', () => {
-  showScreen('settings');
-});
-// ADMIN PANEL — SECTION NAVIGATION
-
-const adminPlayersOpen = document.getElementById('adminPlayersOpen');
-const adminRequestsOpen = document.getElementById('adminRequestsOpen');
-const adminEconomyOpen = document.getElementById('adminEconomyOpen');
-const adminTasksOpen = document.getElementById('adminTasksOpen');
-
-const adminPlayersBack = document.getElementById('adminPlayersBack');
-const adminRequestsBack = document.getElementById('adminRequestsBack');
-const adminEconomyBack = document.getElementById('adminEconomyBack');
-const adminTasksBack = document.getElementById('adminTasksBack');
-
-adminPlayersOpen?.addEventListener('click', () => {
-  showScreen('adminPlayers');
-});
-
-adminRequestsOpen?.addEventListener('click', () => {
-  showScreen('adminRequests');
-});
-
-adminEconomyOpen?.addEventListener('click', () => {
-  showScreen('adminEconomy');
-});
-
-adminTasksOpen?.addEventListener('click', () => {
-  showScreen('adminTasks');
-});
-// ADMIN ADVERTISING NAVIGATION
-
-const adminAdvertisingOpen =
-  document.getElementById('adminAdvertisingOpen');
-
-const adminAdvertisingBack =
-  document.getElementById('adminAdvertisingBack');
-
-adminAdvertisingOpen?.addEventListener('click', () => {
-  showScreen('adminAdvertising');
-});
-
-adminAdvertisingBack?.addEventListener('click', () => {
-  showScreen('adminPanel');
-});
-
-adminPlayersBack?.addEventListener('click', () => {
-  showScreen('adminPanel');
-});
-
-adminRequestsBack?.addEventListener('click', () => {
-  showScreen('adminPanel');
-});
-
-adminEconomyBack?.addEventListener('click', () => {
-  showScreen('adminPanel');
-});
-
-adminTasksBack?.addEventListener('click', () => {
-  showScreen('adminPanel');
-});
-
-
-// SCREEN NAVIGATION
-
-wheelBanner?.addEventListener('click', () => showScreen('wheel'));
-wheelBack?.addEventListener('click', () => showScreen('home'));
-
-homeNav?.addEventListener('click', () => showScreen('home'));
-
-tasksNav?.addEventListener('click', () => {
-  $('tasksBalance').textContent =
-    state.balance.toLocaleString('en-US') + ' CROWNS';
-
-  showScreen('tasks');
-});
-
-valorNav?.addEventListener('click', () => {
-  showScreen('valor');
-});
-
-exchangeNav?.addEventListener('click', () => {
-  $('exchangeBalance').textContent =
-    state.balance.toLocaleString('en-US');
-
-  showScreen('exchange');
-});
-
-
- // VALOR CHART — SMOOTH DYNAMIC INDEX
-
-const valorData = {
-  '1H': {
-    points: [42, 48, 44, 55, 51, 62, 58, 70, 65, 78, 73, 85]
-  },
-  '24H': {
-    points: [30, 38, 35, 48, 43, 55, 50, 64, 59, 72, 68, 85]
-  },
-  '7D': {
-    points: [25, 32, 38, 35, 48, 55, 53, 64, 72, 68, 78, 85]
-  },
-  '30D': {
-    points: [25, 35, 30, 45, 40, 55, 50, 65, 60, 75, 70, 85]
-  }
-};
-
-let valorCurrent = 1.024;
-const valorStart = 1.024;
-let valorActivePeriod = '1H';
-
-let valorDisplayPoints = [...valorData['1H'].points];
-let valorAnimationFrame = null;
-
-function valorEase(t) {
-  return t * t * (3 - 2 * t);
-}
-
-
-function valorDraw(points, price) {
-  const line = $('valorLine');
-  const tip = $('valorTip');
-  const area = $('valorArea');
-  const priceElement = $('valorPrice');
-  const changeElement = $('valorChange');
-
-  if (!line || !tip || !area || !priceElement || !changeElement) return;
-
-  const width = 320;
-  const height = 140;
-  const range = 100;
-
-  const coordinates = points.map((value, index) => ({
-    x: index * (width / (points.length - 1)),
-    y: 128 - (value / range) * 116
-  }));
-
-  let path = `M ${coordinates[0].x} ${coordinates[0].y}`;
-
-  for (let i = 1; i < coordinates.length; i++) {
-    const current = coordinates[i];
-    path += ` L ${current.x} ${current.y}`;
-  }
-
-let historyPath = `M ${coordinates[0].x} ${coordinates[0].y}`;
-
-for (let i = 1; i < coordinates.length - 1; i++) {
-  historyPath += ` L ${coordinates[i].x} ${coordinates[i].y}`;
-}
-
-line.setAttribute('d', historyPath);
-const lastPoint = coordinates[coordinates.length - 1];
-const previousPoint = coordinates[coordinates.length - 2];
-
-tip.setAttribute(
-  'd',
-  `M ${previousPoint.x} ${previousPoint.y} L ${lastPoint.x} ${lastPoint.y}`
+onBtn($('scRankRefresh'), () => loadLeaderboard(leaderboardCurrentPeriod));
+// VALOR follows aggregate club balances. Percentages use the first point in the selected period.
+let valorVersion = 0, valorActivePeriod = '1H', valorAnimationFrame = 0;
+let valorDisplayPoints = Array(13).fill(50), roadmap = Date.parse('2027-11-27T00:00:00+03:00');
+let valorSamples = null, selectedPoint = 12;
+const plot = $('scPlot');
+let activePlotPointer = null, plotSelection = null;
+const dateFormat = Object.fromEntries(
+  ['ru', 'en'].map((lang) => [
+    lang,
+    new Intl.DateTimeFormat(lang === 'ru' ? 'ru-RU' : 'en-GB', {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }),
+  ]),
 );
-  area.setAttribute(
-    'd',
-    `${path} L ${width} ${height} L 0 ${height} Z`
+
+function signedChange(value) {
+  const size = Math.abs(value);
+  if (size < 1e-10) return '0.00%';
+  return (value > 0 ? '+' : '−') + (size < .005 ? '<0.01' : size.toFixed(2)) + '%';
+}
+function paintChange(el, value) {
+  el.textContent = signedChange(value);
+  el.dataset.sign = value > 0 ? 'plus' : value < 0 ? 'minus' : 'equal';
+}
+function showValue(value, change, selected = false) {
+  const ru = currentLanguage === 'ru';
+  put(
+    'scIndexTitle',
+    selected ? (ru ? 'ВЫБРАННАЯ ТОЧКА' : 'SELECTED POINT') : (ru ? 'ТЕКУЩИЙ ИНДЕКС' : 'CURRENT INDEX'),
   );
-
-  priceElement.textContent = price.toFixed(3);
-
-  const percent = ((price / valorStart) - 1) * 100;
-
-  changeElement.textContent =
-    `${percent >= 0 ? '+' : ''}${percent.toFixed(2)}%`;
-
-  changeElement.style.color =
-    percent < 0 ? '#e06b6b' : '#d9b45e';
+  put('valorPrice', value.toFixed(3));
+  paintChange($('valorChange'), change);
+  $('scValorNow').hidden = !selected;
+  put('scValorNow', ru ? 'Сейчас' : 'Now');
 }
-
-
-function valorAnimate(targetPoints, targetPrice, duration = 1400) {
-  if (valorAnimationFrame) {
-    cancelAnimationFrame(valorAnimationFrame);
-  }
-
-  const startPoints = [...valorDisplayPoints];
-  const startPrice = valorCurrent;
-  const startTime = performance.now();
-
-  function frame(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const eased = valorEase(progress);
-
-    valorDisplayPoints = startPoints.map((value, index) =>
-      value + (targetPoints[index] - value) * eased
+function hideValorPoint() {
+  plotSelection = null;
+  activePlotPointer = null;
+  $('scPlotMarker').hidden = true;
+  $('scPlotReadout').hidden = true;
+  $('scValorNow').hidden = true;
+  selectedPoint = 12;
+  plot.setAttribute('aria-valuenow', '12');
+  if (valorSamples) {
+    showValue(valorSamples.points[12], valorSamples.change);
+    plot.setAttribute(
+      'aria-valuetext',
+      valorSamples.points[12].toFixed(6) + ' · ' + signedChange(valorSamples.change),
     );
-
-    const price =
-      startPrice + (targetPrice - startPrice) * eased;
-
-    valorDraw(valorDisplayPoints, price);
-
-    if (progress < 1) {
-      valorAnimationFrame = requestAnimationFrame(frame);
-    } else {
-      valorCurrent = targetPrice;
-      valorDisplayPoints = [...targetPoints];
-      valorAnimationFrame = null;
-    }
   }
-
-  valorAnimationFrame = requestAnimationFrame(frame);
 }
-
-function renderValor(period = valorActivePeriod) {
-  const data = valorData[period];
-  if (!data) return;
-
+// Interpolate with the same tangents as the visible SVG. A released finger settles on a real sample.
+function sampleCurve(samples, x) {
+  const i = Math.floor(x);
+  if (x === i) return samples[i];
+  const t = x - i, u = 1 - t;
+  const a = samples[i], b = samples[i + 1];
+  return a * u * u * (1 + 2 * t) + b * t * t * (3 - 2 * t) +
+    t * u * (u * curveSlope(samples, i) - t * curveSlope(samples, i + 1));
+}
+function placeMarker() {
+  if (plotSelection === null) return;
+  const marker = $('scPlotMarker');
+  marker.style.left = 100 * plotSelection / 12 + '%';
+  const y = 75 - 1.16 * (sampleCurve(valorDisplayPoints, plotSelection) - 50);
+  marker.style.setProperty('--pos', 100 * y / 150 + '%');
+  $('scPlotReadout').classList.toggle('sc-invert', plotSelection > 6);
+  $('scPlotReadout').classList.toggle('sc-lower', y < 68);
+}
+function moveValorPoint(i) {
+  if (!valorSamples) return;
+  const x = plotSelection = Math.max(0, Math.min(12, i));
+  selectedPoint = Math.round(x);
+  const { period, points, updated } = valorSamples;
+  const minutes = ({ '1H': 60, '24H': 1440, '7D': 10080, '30D': 43200 })[period];
+  const stamp = Date.parse(updated) - (12 - x) * minutes * 5000;
+  const time = (dateFormat[currentLanguage] || dateFormat.ru).format(stamp);
+  const v = sampleCurve(points, x);
+  const change = 100 * (v - points[0]) / points[0];
+  const value = (Number.isInteger(x) ? '' : '≈ ') + v.toFixed(6);
+  $('scPlotMarker').hidden = false;
+  $('scPlotReadout').hidden = false;
+  put('scReadTime', time);
+  put('scReadValue', value);
+  paintChange($('scReadPct'), change);
+  placeMarker();
+  showValue(v, change, true);
+  plot.setAttribute('aria-valuenow', String(selectedPoint));
+  plot.setAttribute('aria-valuetext', time + ' · ' + value + ' · ' + signedChange(change));
+}
+function pickValorPoint(event, release = false) {
+  const r = plot.getBoundingClientRect();
+  if (!r.width) return;
+  const x = 12 * (event.clientX - r.left) / r.width;
+  moveValorPoint(release ? Math.round(x) : x);
+}
+plot.addEventListener('pointerdown', (event) => {
+  if (event.button > 0 || !event.isPrimary || !valorSamples) return;
+  activePlotPointer = event.pointerId;
+  try {
+    plot.setPointerCapture(event.pointerId);
+  } catch {}
+  pickValorPoint(event);
+}, { passive: true });
+plot.addEventListener('pointermove', (event) => {
+  if (event.pointerId === activePlotPointer) pickValorPoint(event);
+}, { passive: true });
+plot.addEventListener('pointerup', (event) => {
+  if (event.pointerId !== activePlotPointer) return;
+  activePlotPointer = null;
+  pickValorPoint(event, true);
+}, { passive: true });
+plot.addEventListener('pointercancel', (event) => {
+  if (event.pointerId === activePlotPointer) hideValorPoint();
+});
+plot.addEventListener('lostpointercapture', (event) => {
+  if (event.pointerId === activePlotPointer) {
+    activePlotPointer = null;
+    moveValorPoint(selectedPoint);
+  }
+});
+onBtn($('scValorNow'), () => {
+  hideValorPoint();
+  if (valorSamples && Date.now() + state.serverTimeOffset - Date.parse(valorSamples.updated) > 60000) {
+    return renderValor();
+  }
+});
+plot.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    hideValorPoint();
+    return;
+  }
+  const idx = ({
+    Home: 0,
+    End: 12,
+    ArrowRight: selectedPoint + 1,
+    ArrowUp: selectedPoint + 1,
+    ArrowLeft: selectedPoint - 1,
+    ArrowDown: selectedPoint - 1,
+  })[event.key];
+  if (typeof idx === 'number') {
+    event.preventDefault();
+    moveValorPoint(idx);
+  }
+});
+// Keep the exact samples. Vertical padding stops a single sparse interval from filling the chart.
+function scaleIndex(points) {
+  const lo = Math.min(...points), hi = Math.max(...points), span = hi - lo;
+  let steepest = 0;
+  for (let i = 1; i < points.length; i++) {
+    steepest = Math.max(steepest, Math.abs(points[i] - points[i - 1]));
+  }
+  const range = Math.max(span, steepest * 2.85, .0005);
+  return points.map((y) => 50 + 68 * ((y - lo) - span / 2) / range);
+}
+// Monotone cubic Hermite segments. Flat intervals remain flat, including the last one.
+function curveSlope(values, i) {
+  const n = values.length - 1;
+  if (i === 0) return values[1] - values[0];
+  if (i === n) return values[n] - values[n - 1];
+  const a = values[i] - values[i - 1], b = values[i + 1] - values[i];
+  return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+}
+function indexPaths(values) {
+  const y = values.map((value) => 75 - 1.16 * (value - 50));
+  const n = y.length - 1, dx = 320 / n;
+  const tangent = (i) => curveSlope(y, i);
+  const pos = (i, v) => (dx * i).toFixed(3) + ' ' + v.toFixed(3);
+  const parts = ['M' + pos(0, y[0])];
+  for (let i = 0; i < n; i++) {
+    parts.push(
+      'C' + pos(i + 1 / 3, y[i] + tangent(i) / 3) + ' ' +
+        pos(i + 2 / 3, y[i + 1] - tangent(i + 1) / 3) + ' ' + pos(i + 1, y[i + 1]),
+    );
+  }
+  return {
+    main: parts.slice(0, -1).join(' '),
+    end: 'M' + pos(n - 1, y[n - 1]) + ' ' + parts.at(-1),
+    area: parts.join(' ') + ' L320 150 L0 150 Z',
+    tip: y[n],
+  };
+}
+function drawIndex(values) {
+  const path = indexPaths(values);
+  $('valorLine').setAttribute('d', path.main);
+  $('valorTip').setAttribute('d', path.end);
+  $('valorArea').setAttribute('d', path.area);
+  $('valorSpot').setAttribute('cy', String(path.tip));
+  $('valorSpot').setAttribute('opacity', '1');
+  const base = 75 - 1.16 * (values[0] - 50);
+  $('valorBase').setAttribute('d', 'M0 ' + base + 'H320');
+  $('scBaseLabel').setAttribute('y', String(base + (values[1] > values[0] ? 14 : -7)));
+  $('scBaseLabel').setAttribute('opacity', '1');
+  placeMarker();
+}
+async function renderValor(period = valorActivePeriod) {
+  const version = ++valorVersion;
   valorActivePeriod = period;
-
-  document.querySelectorAll('.valor-period').forEach(button => {
-    button.classList.toggle(
-      'active',
-      button.dataset.period === period
-    );
-  });
-
-  valorAnimate(data.points, valorCurrent, 900);
+  hideValorPoint();
+  valorSamples = null;
+  document.querySelectorAll('.valor-period').forEach((b) =>
+    b.classList.toggle('active', b.dataset.period === period)
+  );
+  put('valorAsOf', 'Обновление…');
+  try {
+    await waitForTaps();
+    const { valor: v } = await gameRequest('get_valor', { period });
+    if (version !== valorVersion || v.period !== period) return;
+    if (
+      !Array.isArray(v.points) || v.points.length !== 13 || !v.points.every((v) =>
+        Number.isFinite(v) && v > 0
+      ) || !Number.isFinite(v.change)
+    ) {
+      throw new Error('Данные индекса недоступны');
+    }
+    valorSamples = v;
+    selectedPoint = 12;
+    plot.setAttribute('aria-valuenow', '12');
+    plot.setAttribute('aria-valuetext', v.points[12].toFixed(6) + ' · ' + signedChange(v.change));
+    roadmap = Date.parse(v.roadmap);
+    const from = [...valorDisplayPoints], dest = scaleIndex(v.points);
+    showValue(v.points.at(-1), v.change);
+    const events = document.querySelectorAll('.valor-event-data strong');
+    events[0].textContent = v.launch.toFixed(3);
+    paintChange(events[1], v.change);
+    events[2].textContent = period;
+    put('valorAsOf', 'Обновлено в ' + new Date(v.updated).toLocaleTimeString('ru-RU'));
+    cancelAnimationFrame(valorAnimationFrame);
+    const start = performance.now(), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frame = (now) => {
+      if (version !== valorVersion || valorScreen.hidden) return;
+      const t = reduce ? 1 : Math.max(0, Math.min(1, (now - start) / 580));
+      valorDisplayPoints = dest.map((y, i) => from[i] + (y - from[i]) * (t * t * (3 - 2 * t)));
+      drawIndex(valorDisplayPoints);
+      if (t < 1) valorAnimationFrame = requestAnimationFrame(frame);
+    };
+    valorAnimationFrame = requestAnimationFrame(frame);
+  } catch (e) {
+    if (version === valorVersion) {
+      if (valorActivePeriod === period) {
+        $('valorLine').setAttribute('d', '');
+        $('valorArea').setAttribute('d', '');
+        $('valorTip').setAttribute('d', '');
+        $('valorSpot').setAttribute('opacity', '0');
+        $('scBaseLabel').setAttribute('opacity', '0');
+        $('valorBase').setAttribute('d', '');
+        plot.removeAttribute('aria-valuetext');
+        delete $('valorChange').dataset.sign;
+        put('valorPrice', '—');
+        put('valorChange', '—');
+        const legend = document.querySelectorAll('.valor-event-data strong');
+        legend[1].textContent = '—';
+        legend[2].textContent = period;
+      }
+      put('valorAsOf', 'Не удалось обновить');
+      report(e);
+    }
+  }
 }
-
-document.querySelectorAll('.valor-period').forEach(button => {
-  button.addEventListener('click', () => {
-    renderValor(button.dataset.period);
-  });
-});
-
-
-// GENTLE TIP MOVEMENT
-
+document.querySelectorAll('.valor-period').forEach((b) => onBtn(b, () => renderValor(b.dataset.period)));
+onBtn($('refreshValor'), () => renderValor());
 setInterval(() => {
-  const data = valorData[valorActivePeriod];
-  if (!data || valorAnimationFrame) return;
-
-  const lastIndex = valorDisplayPoints.length - 1;
-  const startTip = valorDisplayPoints[lastIndex];
-
-  const movement = (Math.random() - 0.48) * 5;
-
-  const targetTip = Math.max(
-    15,
-    Math.min(85, startTip + movement)
-  );
-
-  const startPrice = valorCurrent;
-
-  const priceMovement = (Math.random() - 0.48) * 0.0008;
-
-  const targetPrice = Math.max(
-    0.950,
-    Math.min(1.100, startPrice * (1 + priceMovement))
-  );
-
-  const startTime = performance.now();
-  const duration = 9000;
-
-  function animateTip(now) {
-    const progress = Math.min(
-      (now - startTime) / duration,
-      1
-    );
-
-    const eased = valorEase(progress);
-
-    // Меняем только последнюю точку
-    valorDisplayPoints[lastIndex] =
-      startTip + (targetTip - startTip) * eased;
-
-    const currentPrice =
-      startPrice + (targetPrice - startPrice) * eased;
-
-    valorDraw(valorDisplayPoints, currentPrice);
-
-    if (progress < 1) {
-      valorAnimationFrame = requestAnimationFrame(animateTip);
-    } else {
-      valorDisplayPoints[lastIndex] = targetTip;
-      data.points[lastIndex] = targetTip;
-
-      valorCurrent = targetPrice;
-      valorAnimationFrame = null;
-
-      valorDraw(valorDisplayPoints, valorCurrent);
-    }
-  }
-
-  valorAnimationFrame = requestAnimationFrame(animateTip);
-
-}, 10000);
-
-
-valorDraw(valorDisplayPoints, valorCurrent);
-
-renderValor('1H');
-
-const giftsBack = $('giftsBack');
-const exchangeGifts = $('exchangeGifts');
-const starsBack = $('starsBack');
-const exchangeStars = $('exchangeStars');
-const exchangeGames = $('exchangeGames');
-const gamesBack = $('gamesBack');
-exchangeStars?.addEventListener('click', () => {
-  $('starsBalance').textContent =
-    state.balance.toLocaleString('en-US') + ' CROWNS';
-
-  showScreen('stars');
-});
-exchangeGames?.addEventListener('click', () => {
-  $('gamesBalance').textContent =
-    state.balance.toLocaleString('en-US') + ' CROWNS';
-
-  showScreen('games');
-});
-
-gamesBack?.addEventListener('click', () => {
-  showScreen('exchange');
-});
-const gamesRequestBack = $('gamesRequestBack');
-
-gamesRequestBack?.addEventListener('click', () => {
-  showScreen('games');
-});
-$('gameRequestSubmit')?.addEventListener('click', () => {
-    if (!requireMemberCard()) return;
-  const playerId = $('gamePlayerId').value.trim();
-
-  if (!selectedGamePackage) {
-    alert('Сначала выбери пакет!');
-    return;
-  }
-
-  if (!playerId) {
-    alert('Введи свой игровой ID!');
-    return;
-  }
-
-  const config = gameConfigs[selectedGame];
-
-  alert(
-    'Заявка подготовлена!\n\n' +
-    'Игра: ' + config.title + '\n' +
-    'Количество: ' + selectedGamePackage.amount + ' ' + config.currency + '\n' +
-    'Стоимость: ' + selectedGamePackage.price.toLocaleString('en-US') + ' CROWNS\n' +
-    'Игровой ID: ' + playerId
-  );
-});
-let selectedGame = '';
-let selectedGamePackage = null;
-
-const gameConfigs = {
-  roblox: {
-    title: 'ROBLOX',
-    currency: 'ROBUX'
-  },
-  freefire: {
-    title: 'FREE FIRE',
-    currency: 'DIAMONDS'
-  },
-  standoff: {
-    title: 'STANDOFF 2',
-    currency: 'GOLD'
-  }
-};
-
-document.querySelectorAll('.game-option').forEach(button => {
-  button.addEventListener('click', () => {
-    selectedGame = button.dataset.game;
-
-    const config = gameConfigs[selectedGame];
-    if (!config) return;
-
-    selectedGamePackage = null;
-
-    $('gamesRequestTitle').textContent = config.title;
-    $('gamesRequestBalance').textContent =
-      state.balance.toLocaleString('en-US') + ' CROWNS';
-
-    $('gamePlayerId').value = '';
-    $('gameOrderSummary').textContent = 'Выбери пакет';
-
-    $('gamePackages').innerHTML = '';
-
-    [100, 200, 500, 1000].forEach(amount => {
-      const price = amount * 1000;
-
-      const packageButton = document.createElement('button');
-      packageButton.className = 'exchange-option';
-      packageButton.textContent =
-        `${amount} ${config.currency} — ${price.toLocaleString('en-US')} CROWNS`;
-
-      packageButton.addEventListener('click', () => {
-        selectedGamePackage = { amount, price };
-  document.querySelectorAll('#gamePackages .exchange-option')
-    .forEach(item => item.classList.remove('selected'));
-
-  packageButton.classList.add('selected');
-        $('gameOrderSummary').textContent =
-          `${amount} ${config.currency} за ${price.toLocaleString('en-US')} CROWNS`;
-      });
-
-      $('gamePackages').appendChild(packageButton);
-    });
-
-    showScreen('gamesRequest');
-  });
-});
-starsBack?.addEventListener('click', () => showScreen('exchange'));
-const starsAmount = $('starsAmount');
-
-starsAmount?.addEventListener('input', () => {
-  const amount = Math.max(0, Math.floor(Number(starsAmount.value) || 0));
-  const cost = amount * 1000;
-
-  $('starsCost').textContent =
-    cost.toLocaleString('en-US') + ' CROWNS';
-});
-$('starsRequest')?.addEventListener('click', () => {
-    if (!requireMemberCard()) return;
-  const amount = Math.floor(Number(starsAmount.value) || 0);
-  const cost = amount * 1000;
-
-  if (amount < 100) {
-    alert('Минимальный обмен — 100 Stars');
-    return;
-  }
-
-  if (state.balance < cost) {
-    alert('Недостаточно CROWNS для этого обмена');
-    return;
-  }
-
-  const history = $('starsHistoryList');
-  const item = document.createElement('div');
-
-  item.className = 'gift-history-item';
-
-  const details = document.createElement('div');
-
-  const stars = document.createElement('b');
-  stars.textContent = `${amount} Telegram Stars`;
-
-  const crowns = document.createElement('small');
-  crowns.textContent = `${cost.toLocaleString('en-US')} CROWNS`;
-
-  const date = document.createElement('small');
-  date.textContent = new Date().toLocaleString('ru-RU');
-
-  const status = document.createElement('span');
-  status.className = 'gift-history-status';
-  status.textContent = 'ПРЕДПРОСМОТР';
-
-  details.append(stars, crowns, date);
-  item.append(details, status);
-
-  history.querySelector('.gift-history-empty')?.remove();
-  history.prepend(item);
-
-  alert('Предпросмотр заявки создан. Реальная отправка пока не подключена.');
-});
-exchangeGifts?.addEventListener('click', () => {
-  $('giftsBalance').textContent =
-    state.balance.toLocaleString('en-US') + ' CROWNS';
-
-  $('giftAnimation').hidden = true;
-
-  showScreen('gifts');
-});
-
-giftsBack?.addEventListener('click', () => showScreen('exchange'));
-
-
-document.querySelectorAll('.gift-level').forEach(button => {
-  button.addEventListener('click', () => {
-    if (!requireMemberCard()) return;
-
-    const cost = Number(button.dataset.cost);
-
-    if (state.balance < cost) {
-      alert('Недостаточно CROWNS для этого уровня');
-      return;
-    }
-
-    const animation = $('giftAnimation');
-    const icon = animation.querySelector('.gift-animation-icon');
-    const title = animation.querySelector('h3');
-    const description = animation.querySelector('p');
-    const history = $('giftHistoryList');
-
-    const level = button.querySelector('b').textContent;
-    const date = new Date().toLocaleString('ru-RU');
-
-    animation.hidden = false;
-
-    icon.textContent = '🎁';
-    title.textContent = 'ВАШ УРОВЕНЬ ВЫБРАН';
-
-    description.textContent =
-      `Уровень: ${level}. Стоимость: ${cost.toLocaleString('en-US')} CROWNS. ` +
-      'Подарок выбирает администрация. Это предварительный просмотр, не отправленная заявка.';
-
-    const item = document.createElement('div');
-    item.className = 'gift-history-item';
-
-    item.innerHTML = `
-      <div>
-        <b>${level}</b>
-        <small>${cost.toLocaleString('en-US')} CROWNS</small>
-        <small>${date}</small>
-      </div>
-      <span class="gift-history-status">ПРЕДПРОСМОТР</span>
-    `;
-
-    history.querySelector('.gift-history-empty')?.remove();
-    history.prepend(item);
-
-    animation.scrollIntoView({
-      behavior: 'smooth',
-      block: 'center'
-    });
-  });
-});
-
-exchangeBack?.addEventListener('click', () => showScreen('home'));
+  if (ready && !document.hidden && !valorScreen.hidden && plotSelection === null) renderValor();
+}, 60000);
 
 settingsNav?.addEventListener('click', () => showScreen('settings'));
 supportOpen?.addEventListener('click', () => {
@@ -2416,7 +1353,6 @@ administrationBack?.addEventListener('click', () => {
   showScreen('settings');
 });
 settingsBack?.addEventListener('click', () => showScreen('home'));
-
 
 /* =========================
    SERVER LEADERBOARD
@@ -2442,9 +1378,9 @@ function formatLeaderboardCrowns(value) {
     return '0.00';
   }
 
-  return amount.toLocaleString('ru-RU', {
+  return amount.toLocaleString(currentLanguage === 'ru' ? 'ru-RU' : 'en-US', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   });
 }
 
@@ -2457,19 +1393,13 @@ function setLeaderboardPodiumPlace(selector, player, fallbackName) {
   const crownsElement = place.querySelector('.podium-crowns');
 
   if (nameElement) {
-    const username = player?.username
-      ? String(player.username).replace(/^@/, '')
-      : '';
+    const username = player?.username ? String(player.username).replace(/^@/, '') : '';
 
-    nameElement.textContent = username
-      ? '@' + username
-      : fallbackName;
+    nameElement.textContent = username ? '@' + username : player ? fallbackName : '—';
   }
 
   if (crownsElement) {
-    crownsElement.textContent = player
-      ? formatLeaderboardCrowns(player.crowns) + ' CROWNS'
-      : '0.00 CROWNS';
+    crownsElement.textContent = player ? formatLeaderboardCrowns(player.crowns) + ' CW' : '';
   }
 }
 
@@ -2477,43 +1407,35 @@ function renderLeaderboardPodium() {
   setLeaderboardPodiumPlace(
     '.podium-place.second',
     leaderboardPlayers[1],
-    'PLAYER 2'
+    'PLAYER 2',
   );
 
   setLeaderboardPodiumPlace(
     '.podium-place.first',
     leaderboardPlayers[0],
-    'PLAYER 1'
+    'PLAYER 1',
   );
 
   setLeaderboardPodiumPlace(
     '.podium-place.third',
     leaderboardPlayers[2],
-    'PLAYER 3'
+    'PLAYER 3',
   );
 }
 
 function renderLeaderboardMyPosition(me) {
   if (myLeaderboardName) {
-    const username = me?.username
-      ? String(me.username).replace(/^@/, '')
-      : '';
+    const username = me?.username ? String(me.username).replace(/^@/, '') : '';
 
-    myLeaderboardName.textContent = username
-      ? '@' + username
-      : 'PLAYER';
+    myLeaderboardName.textContent = username ? '@' + username : 'PLAYER';
   }
 
   if (myLeaderboardRank) {
-    myLeaderboardRank.textContent =
-      me?.rank === null || me?.rank === undefined
-        ? '—'
-        : String(me.rank);
+    myLeaderboardRank.textContent = me?.rank === null || me?.rank === undefined ? '—' : String(me.rank);
   }
 
   if (myLeaderboardCrowns) {
-    myLeaderboardCrowns.textContent =
-      formatLeaderboardCrowns(me?.crowns) + ' CW';
+    myLeaderboardCrowns.textContent = formatLeaderboardCrowns(me?.crowns) + ' CW';
   }
 }
 
@@ -2530,16 +1452,12 @@ function createLeaderboardRow(player) {
 
   const name = document.createElement('b');
 
-  const username = player.username
-    ? String(player.username).replace(/^@/, '')
-    : '';
+  const username = player.username ? String(player.username).replace(/^@/, '') : '';
 
-  name.textContent = username
-    ? '@' + username
-    : 'PLAYER';
+  name.textContent = username ? '@' + username : 'PLAYER';
 
   const member = document.createElement('small');
-  member.textContent = 'MEMBER';
+  member.textContent = currentLanguage === 'ru' ? 'ИГРОК' : 'PLAYER';
 
   identity.append(name, member);
 
@@ -2547,8 +1465,8 @@ function createLeaderboardRow(player) {
 
   crowns.appendChild(
     document.createTextNode(
-      formatLeaderboardCrowns(player.crowns) + ' '
-    )
+      formatLeaderboardCrowns(player.crowns) + ' ',
+    ),
   );
 
   const currency = document.createElement('small');
@@ -2568,16 +1486,18 @@ function renderLeaderboard() {
 
   renderLeaderboardPodium();
 
-  leaderboardPlayers.slice(3).forEach(player => {
+  leaderboardPlayers.slice(3).forEach((player) => {
     leaderboardList.appendChild(
-      createLeaderboardRow(player)
+      createLeaderboardRow(player),
     );
   });
 
   if (leaderboardPlayers.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'leaderboard-empty';
-    empty.textContent = 'Пока нет игроков в этом рейтинге.';
+    empty.textContent = currentLanguage === 'ru'
+      ? 'В этом периоде пока нет игроков.'
+      : 'No players in this period yet.';
     leaderboardList.appendChild(empty);
   }
 
@@ -2586,9 +1506,9 @@ function renderLeaderboard() {
 
     loadMore.type = 'button';
     loadMore.className = 'leaderboard-load-more';
-    loadMore.textContent = leaderboardIsLoading
-      ? 'LOADING...'
-      : 'LOAD MORE';
+    loadMore.textContent = currentLanguage === 'ru'
+      ? (leaderboardIsLoading ? 'ЗАГРУЗКА…' : 'ПОКАЗАТЬ ЕЩЁ')
+      : (leaderboardIsLoading ? 'LOADING…' : 'LOAD MORE');
 
     loadMore.disabled = leaderboardIsLoading;
 
@@ -2627,7 +1547,7 @@ function showLeaderboardMessage(message) {
 
 async function loadLeaderboard(
   period = leaderboardCurrentPeriod,
-  append = false
+  append = false,
 ) {
   if (!['week', 'month', 'all'].includes(period)) {
     console.error('Недопустимый период лидерборда:', period);
@@ -2649,20 +1569,21 @@ async function loadLeaderboard(
     leaderboardHasMore = false;
 
     renderLeaderboardMyPosition(null);
-    showLeaderboardMessage('LOADING...');
+    renderLeaderboardPodium();
+    put('scRankCount', '…');
+    showLeaderboardMessage(currentLanguage === 'ru' ? 'ЗАГРУЗКА…' : 'LOADING…');
   } else {
     renderLeaderboard();
   }
 
-  const offset = append
-    ? leaderboardPlayers.length
-    : 0;
+  const offset = append ? leaderboardPlayers.length : 0;
 
   try {
+    await waitForTaps();
     const result = await gameRequest('get_leaderboard', {
       period,
       limit: leaderboardPageSize,
-      offset
+      offset,
     });
 
     if (requestVersion !== leaderboardRequestVersion) {
@@ -2678,11 +1599,11 @@ async function loadLeaderboard(
       typeof result.me !== 'object'
     ) {
       throw new Error(
-        'Сервер вернул ответ лидерборда неправильного формата.'
+        'Сервер вернул ответ лидерборда неправильного формата.',
       );
     }
 
-    const validPlayers = result.players.every(player =>
+    const validPlayers = result.players.every((player) =>
       player &&
       typeof player === 'object' &&
       Number.isFinite(Number(player.rank)) &&
@@ -2691,27 +1612,27 @@ async function loadLeaderboard(
 
     if (!validPlayers) {
       throw new Error(
-        'В списке лидерборда обнаружены некорректные данные.'
+        'В списке лидерборда обнаружены некорректные данные.',
       );
     }
 
+    put(
+      'scRankCount',
+      (currentLanguage === 'ru' ? 'Игроков · ' : 'Players · ') + result.pagination.total,
+    );
     const sortedPlayers = result.players
       .slice()
       .sort((a, b) => Number(a.rank) - Number(b.rank));
 
-    leaderboardPlayers = append
-      ? leaderboardPlayers.concat(sortedPlayers)
-      : sortedPlayers;
+    leaderboardPlayers = append ? leaderboardPlayers.concat(sortedPlayers) : sortedPlayers;
 
-    leaderboardHasMore =
-      result.pagination.has_more === true &&
+    leaderboardHasMore = result.pagination.has_more === true &&
       sortedPlayers.length > 0;
 
     leaderboardIsLoading = false;
 
     renderLeaderboard();
     renderLeaderboardMyPosition(result.me);
-
   } catch (error) {
     if (requestVersion !== leaderboardRequestVersion) {
       return;
@@ -2728,14 +1649,16 @@ async function loadLeaderboard(
       renderLeaderboardMyPosition(null);
 
       showLeaderboardMessage(
-        'Не удалось загрузить рейтинг. Попробуй ещё раз.'
+        currentLanguage === 'ru'
+          ? 'Не удалось загрузить рейтинг. Попробуй ещё раз.'
+          : 'Unable to load ranking. Please try again.',
       );
 
       const retryButton = document.createElement('button');
 
       retryButton.type = 'button';
       retryButton.className = 'leaderboard-load-more';
-      retryButton.textContent = 'RETRY';
+      retryButton.textContent = currentLanguage === 'ru' ? 'ПОВТОРИТЬ' : 'RETRY';
 
       retryButton.addEventListener('click', () => {
         loadLeaderboard(leaderboardCurrentPeriod);
@@ -2755,7 +1678,6 @@ async function loadLeaderboard(
 
       leaderboardList?.appendChild(retryButton);
     }
-
   } finally {
     if (requestVersion === leaderboardRequestVersion) {
       leaderboardIsLoading = false;
@@ -2766,7 +1688,6 @@ async function loadLeaderboard(
 // Открытие лидерборда
 leaderboardNav?.addEventListener('click', () => {
   showScreen('leaderboard');
-  loadLeaderboard(leaderboardCurrentPeriod);
 });
 
 // Навигация Club — СОХРАНЯЕМ
@@ -2780,7 +1701,7 @@ leaderboardBack?.addEventListener('click', () => {
 });
 
 // Переключение периодов
-document.querySelectorAll('.leaderboard-period').forEach(button => {
+document.querySelectorAll('.leaderboard-period').forEach((button) => {
   button.addEventListener('click', () => {
     const period = button.dataset.period;
 
@@ -2788,14 +1709,13 @@ document.querySelectorAll('.leaderboard-period').forEach(button => {
       return;
     }
 
-    document.querySelectorAll('.leaderboard-period').forEach(item => {
+    document.querySelectorAll('.leaderboard-period').forEach((item) => {
       item.classList.toggle('active', item === button);
     });
 
     loadLeaderboard(period);
   });
 });
-
 
 profileOpen?.addEventListener('click', () => {
   renderProfile();
@@ -2811,37 +1731,22 @@ profileBack?.addEventListener('click', () => {
 const langRu = $('langRu');
 const langEn = $('langEn');
 
-
 const navLabels = document.querySelectorAll('nav button small');
 const translations = {
   ru: {
-    join: 'ВСТУПИТЬ В СООБЩЕСТВО ↗',
+    join: 'ВСТУПИТЬ В СООБЩЕСТВО ›',
     balance: 'ВАШ БАЛАНС',
     crowns: 'КОРОНЫ',
     energy: '⚡ ЭНЕРГИЯ',
     tap: 'НАЖМИ НА ШЛЯПУ',
     hint: 'НАЖИМАЙ И ПОЛУЧАЙ CROWNS',
-    wheelSmall: 'КОЛЕСО УДАЧИ',
-    wheelTitle: 'Колесо удачи',
-    wheelText: 'Испытай удачу и забери награду',
-    spinNow: 'КРУТИТЬ ↗',
-    wheelHeading: 'ИСПЫТАЙ СВОЮ УДАЧУ',
-    spin: 'КРУТИТЬ',
-    wheelDescription: 'Крути колесо и выигрывай CROWNS',
     back: '← НАЗАД',
     home: 'ГЛАВНАЯ',
     tasks: 'ЗАДАНИЯ',
-    exchange: 'ОБМЕН',
-    exchangeTitle: 'ОБМЕН',
-exchangeDescription: 'Обменивай CROWNS на награды',
-availableExchange: 'ДОСТУПНЫЙ ОБМЕН',
-starsDescription: 'Обмен CROWNS на Telegram Stars',
-giftsDescription: 'Обмен CROWNS на подарки',
-exchangeRateTitle: 'КУРС ОБМЕНА',
-currentRate: 'Текущий курс',
-minimumExchange: 'Минимальный обмен',
-requestHistory: 'ИСТОРИЯ ЗАЯВОК',
-emptyHistory: 'История обменов пока пуста',
+    currentRate: 'Текущий курс',
+
+    requestHistory: 'ИСТОРИЯ ЗАЯВОК',
+
     rewards: 'НАГРАДЫ',
     settings: 'НАСТРОЙКИ',
     settingsTitle: 'НАСТРОЙКИ',
@@ -2862,37 +1767,23 @@ emptyHistory: 'История обменов пока пуста',
     about: 'О SHLYAPACOIN',
     aboutDescription: 'Информация о проекте',
     on: 'ВКЛ',
-    off: 'ВЫКЛ'
+    off: 'ВЫКЛ',
   },
 
   en: {
-    join: 'JOIN COMMUNITY ↗',
+    join: 'JOIN COMMUNITY ›',
     balance: 'YOUR BALANCE',
     crowns: 'CROWNS',
     energy: '⚡ ENERGY',
     tap: 'TAP THE HAT',
     hint: 'TAP TO EARN CROWNS',
-    wheelSmall: 'LUCKY WHEEL',
-    wheelTitle: 'Lucky Wheel',
-    wheelText: 'Try your luck and win a reward',
-    spinNow: 'SPIN NOW ↗',
-    wheelHeading: 'TRY YOUR LUCK',
-    spin: 'SPIN',
-    wheelDescription: 'Spin the wheel and win CROWNS',
     back: '← BACK',
     home: 'HOME',
     tasks: 'TASKS',
-    exchange: 'EXCHANGE',
-    exchangeTitle: 'EXCHANGE',
-exchangeDescription: 'Exchange CROWNS for rewards',
-availableExchange: 'AVAILABLE EXCHANGE',
-starsDescription: 'Exchange CROWNS for Telegram Stars',
-giftsDescription: 'Exchange CROWNS for gifts',
-exchangeRateTitle: 'EXCHANGE RATE',
-currentRate: 'Current rate',
-minimumExchange: 'Minimum exchange',
-requestHistory: 'REQUEST HISTORY',
-emptyHistory: 'Exchange history is empty',
+    currentRate: 'Current rate',
+
+    requestHistory: 'REQUEST HISTORY',
+
     rewards: 'REWARDS',
     settings: 'SETTINGS',
     settingsTitle: 'SETTINGS',
@@ -2913,8 +1804,8 @@ emptyHistory: 'Exchange history is empty',
     about: 'ABOUT SHLYAPACOIN',
     aboutDescription: 'Project information',
     on: 'ON',
-    off: 'OFF'
-  }
+    off: 'OFF',
+  },
 };
 
 function setText(selector, value) {
@@ -2922,11 +1813,14 @@ function setText(selector, value) {
   if (element) element.textContent = value;
 }
 
-
 function applyLanguage() {
   const t = translations[currentLanguage];
 
   document.documentElement.lang = currentLanguage;
+  put(
+    'scActivityTitle',
+    currentLanguage === 'ru' ? 'История начислений и покупок' : 'Rewards and purchases',
+  );
 
   setText('.join', t.join);
   setText('.stats > div:first-child small', t.balance);
@@ -2936,66 +1830,48 @@ function applyLanguage() {
 
   const tapnote = document.querySelector('.tapnote');
   if (tapnote) {
-    const textNode = [...tapnote.childNodes].find(node => node.nodeType === 3);
+    const textNode = [...tapnote.childNodes].find((node) => node.nodeType === 3);
     if (textNode) textNode.textContent = t.tap + ' ';
   }
 
-  setText('.wheel-banner-text small', t.wheelSmall);
-  setText('.wheel-banner-text b', t.wheelTitle);
-  setText('.wheel-banner-text span', t.wheelText);
-  setText('.wheel-banner-text strong', t.spinNow);
-
-  setText('.wheel-heading small', 'THE CROWN CLUB');
-  setText('.wheel-heading h2', 'LUCKY WHEEL');
-  setText('.wheel-heading p', t.wheelHeading);
-  setText('#spinButton', t.spin);
-  setText('.wheel-description', t.wheelDescription);
-  setText('#wheelBack', t.back);
+  const ru = currentLanguage === 'ru';
   setText('#settingsBack', t.back);
-  setText('#exchangeBack', t.back);
+  setText('#leaderboardBack', t.back);
+  setText('#wheelBack', t.back);
+  setText('#leaderboardScreen .leaderboard-heading h2', ru ? 'РЕЙТИНГ' : 'LEADERBOARD');
+  setText(
+    '#leaderboardScreen .leaderboard-heading p',
+    ru ? 'Лучшие игроки SHLYAPACOIN' : 'Top SHLYAPACOIN players',
+  );
+  setText('.leaderboard-my-position > small', ru ? 'ТВОЯ ПОЗИЦИЯ' : 'YOUR POSITION');
+  setText('.leaderboard-my-identity span', ru ? 'ТЫ' : 'YOU');
+  setText('#myLeaderboardRank + span', ru ? 'МЕСТО' : 'YOUR RANK');
+  put('scRankRefresh', ru ? 'Обновить' : 'Refresh');
+  put('wheelUntil', ru ? 'ДО СЛЕДУЮЩЕЙ НАГРАДЫ' : 'NEXT REWARD IN');
+  put('wheelWinClaim', ru ? 'ГОТОВО' : 'DONE');
+  setText('#wheelWinOverlay h2', ru ? 'ПОЗДРАВЛЯЕМ!' : 'CONGRATULATIONS!');
+  setText('.wheel-win-subtitle', ru ? 'ЗАЧИСЛЕНО НА БАЛАНС' : 'CREDITED TO YOUR BALANCE');
 
-  setText('#exchangeScreen .settings-heading h2', t.exchangeTitle);
-  setText('#exchangeScreen .settings-heading p', t.exchangeDescription);
-
-  const exchangeCards = document.querySelectorAll('#exchangeScreen .settings-card');
-  const exchangeTitles = [
-    t.balance,
-    t.availableExchange,
-    t.exchangeRateTitle,
-    t.requestHistory
-  ];
-
-  exchangeCards.forEach((card, index) => {
-    const heading = card.querySelector(':scope > small');
-    if (heading && exchangeTitles[index]) {
-      heading.textContent = exchangeTitles[index];
-    }
-  });
-
-  setText('#exchangeStars p', t.starsDescription);
-  setText('#exchangeGifts p', t.giftsDescription);
-  setText('#exchangeHistory p', t.emptyHistory);
-
-  const exchangeRows = document.querySelectorAll('#exchangeScreen .settings-item');
-  const exchangeRowTexts = [
-    t.currentRate,
-    t.minimumExchange
-  ];
-
-  exchangeRows.forEach((row, index) => {
-    const title = row.querySelector('b');
-    if (title && exchangeRowTexts[index]) {
-      title.textContent = exchangeRowTexts[index];
-    }
-  });
-
+  setText('#leaderboardNav small', ru ? 'РЕЙТИНГ' : 'RANKING');
+  setText('#settingsNav small', t.settings);
+  setText('#wheelBanner b', ru ? 'Колесо наград' : 'Daily wheel');
+  put('scReferralRefresh', ru ? 'Обновить статистику' : 'Refresh statistics');
+  put('referralCopyButton', ru ? 'СКОПИРОВАТЬ ССЫЛКУ' : 'COPY LINK');
+  put(
+    'scIndexGuide',
+    ru
+      ? 'Проведи пальцем по графику. Изменение показано с начала периода.'
+      : 'Drag along the line. Change is measured from the start of the period.',
+  );
+  setText('#settingsScreen .settings-heading h2', t.settingsTitle);
+  setText('#settingsScreen .settings-heading p', t.settingsDescription);
   const navTexts = [
-  t.home,
-  t.tasks,
-  t.exchange,
-  'CLUB',
-  'VALOR'
-];
+    t.home,
+    t.tasks,
+    currentLanguage === 'ru' ? 'ОБМЕН' : 'EXCHANGE',
+    'CLUB',
+    'VALOR',
+  ];
 
   navLabels.forEach((element, index) => {
     if (navTexts[index]) element.textContent = navTexts[index];
@@ -3018,7 +1894,14 @@ function applyLanguage() {
     [t.sound, t.soundDescription],
     [t.notifications, t.notificationsDescription],
     [t.support, t.supportDescription],
-    [t.about, t.aboutDescription]
+    [t.about, t.aboutDescription],
+    ru
+      ? ['ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ', 'Обработка и защита данных']
+      : ['PRIVACY POLICY', 'How your data is handled'],
+    ru
+      ? ['ОБРАЩЕНИЯ', 'Написать администрации и увидеть ответы']
+      : ['INBOX', 'Contact the team and read replies'],
+    ['ADMIN PANEL', ru ? 'Управление SHLYAPACOIN' : 'Manage SHLYAPACOIN'],
   ];
 
   rows.forEach((row, index) => {
@@ -3033,19 +1916,25 @@ function applyLanguage() {
   langEn?.classList.toggle('selected', currentLanguage === 'en');
 
   updateToggleLabels();
+  renderHUD();
+  if (club) {
+    paintClub();
+    showCollection();
+  }
 }
-
 
 langRu?.addEventListener('click', () => {
   currentLanguage = 'ru';
-  localStorage.setItem('shlyapa_language', 'ru');
+  prefs.setItem('shlyapa_language', 'ru');
   applyLanguage();
+  updatePreferences();
 });
 
 langEn?.addEventListener('click', () => {
   currentLanguage = 'en';
-  localStorage.setItem('shlyapa_language', 'en');
+  prefs.setItem('shlyapa_language', 'en');
   applyLanguage();
+  updatePreferences();
 });
 
 // SOUND AND NOTIFICATIONS
@@ -3053,8 +1942,8 @@ langEn?.addEventListener('click', () => {
 const soundToggle = $('soundToggle');
 const notificationsToggle = $('notificationsToggle');
 
-let soundEnabled = localStorage.getItem('shlyapa_sound') === 'true';
-let notificationsEnabled = localStorage.getItem('shlyapa_notifications') === 'true';
+let soundEnabled = prefs.getItem('shlyapa_sound') === 'true';
+let notificationsEnabled = prefs.getItem('shlyapa_notifications') === 'true';
 
 function updateToggleLabels() {
   const t = translations[currentLanguage];
@@ -3062,36 +1951,44 @@ function updateToggleLabels() {
   if (soundToggle) {
     soundToggle.textContent = soundEnabled ? t.on : t.off;
     soundToggle.classList.toggle('enabled', soundEnabled);
+    soundToggle.setAttribute('aria-pressed', String(soundEnabled));
   }
 
   if (notificationsToggle) {
     notificationsToggle.textContent = notificationsEnabled ? t.on : t.off;
     notificationsToggle.classList.toggle('enabled', notificationsEnabled);
+    notificationsToggle.setAttribute('aria-pressed', String(notificationsEnabled));
   }
 }
 
 soundToggle?.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
-  localStorage.setItem('shlyapa_sound', String(soundEnabled));
+  if (soundEnabled) feedbackSound();
+  prefs.setItem('shlyapa_sound', String(soundEnabled));
   updateToggleLabels();
+  renderHUD();
+  if (club) {
+    paintClub();
+    showCollection();
+  }
+  updatePreferences();
 });
 
 notificationsToggle?.addEventListener('click', () => {
   notificationsEnabled = !notificationsEnabled;
-  localStorage.setItem('shlyapa_notifications', String(notificationsEnabled));
+  prefs.setItem('shlyapa_notifications', String(notificationsEnabled));
   updateToggleLabels();
+  renderHUD();
+  if (club) {
+    paintClub();
+    showCollection();
+  }
+  updatePreferences();
 });
-
-applyLanguage();
-showScreen('home');
-
-setInterval(render, 1000);
 
 // VALOR LISTING COUNTDOWN
 
 (function () {
-  const targetDate = new Date('2027-11-27T00:00:00+03:00').getTime();
-
   function updateListingCountdown() {
     const daysElement = document.getElementById('countDays');
     const hoursElement = document.getElementById('countHours');
@@ -3102,7 +1999,7 @@ setInterval(render, 1000);
       return;
     }
 
-    let remaining = Math.max(0, targetDate - Date.now());
+    let remaining = Math.max(0, roadmap - Date.now() - state.serverTimeOffset);
 
     const days = Math.floor(remaining / 86400000);
     remaining %= 86400000;
@@ -3120,852 +2017,21 @@ setInterval(render, 1000);
   }
 
   updateListingCountdown();
-  setInterval(updateListingCountdown, 1000);
+  setInterval(() => {
+    if (!document.hidden && !valorScreen.hidden) updateListingCountdown();
+  }, 1000);
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) updateListingCountdown();
   });
 })();
-
-
-
-// ADMIN ADVERTISING — CAMPAIGN MANAGER
-// ADVERTISING FORM HELPERS
-
-function adGetValue(id) {
-  const element = document.getElementById(id);
-  return element ? element.value.trim() : '';
-}
-
-function adSetValue(id, value) {
-  const element = document.getElementById(id);
-  if (!element) return;
-
-  element.value = value ?? '';
-}
-function adSaveCampaigns() {
-  localStorage.setItem(
-    'shlyapa_ad_campaigns',
-    JSON.stringify(adCampaigns)
-  );
-}
-// ADVERTISING CAMPAIGNS — STATS
-
-function adUpdateStats() {
-  const total = adCampaigns.length;
-
-  const active = adCampaigns.filter(
-    item => item.status === 'active'
-  ).length;
-
-  const paused = adCampaigns.filter(
-    item => item.status === 'paused'
-  ).length;
-
-  const impressions = adCampaigns.reduce(
-    (sum, item) => sum + Number(item.impressions || 0),
-    0
-  );
-
-  const clicks = adCampaigns.reduce(
-    (sum, item) => sum + Number(item.clicks || 0),
-    0
-  );
-
-  const totalElement = document.getElementById('adTotalCampaigns');
-  const activeElement = document.getElementById('adActiveCampaigns');
-  const pausedElement = document.getElementById('adPausedCampaigns');
-  const impressionsElement = document.getElementById('adTotalImpressions');
-  const clicksElement = document.getElementById('adTotalClicks');
-
-  if (totalElement) totalElement.textContent = total;
-  if (activeElement) activeElement.textContent = active;
-  if (pausedElement) pausedElement.textContent = paused;
-  if (impressionsElement) impressionsElement.textContent = impressions;
-  if (clicksElement) clicksElement.textContent = clicks;
-}
-// ADVERTISING CAMPAIGNS STORAGE
-
-let adCampaigns = [];
-
-try {
-  const savedCampaigns = JSON.parse(
-    localStorage.getItem('shlyapa_ad_campaigns') || '[]'
-  );
-
-  adCampaigns = Array.isArray(savedCampaigns)
-    ? savedCampaigns
-    : [];
-
-} catch (error) {
-  adCampaigns = [];
-}
-// ADMIN ADVERTISING — RENDER CAMPAIGNS
-
-function adRenderCampaigns() {
-  const list = document.getElementById('adCampaignList');
-
-  if (!list) return;
-
-  list.replaceChildren();
-
-  adCampaigns.forEach((campaign, index) => {
-    const card = document.createElement('div');
-    card.className = 'settings-card ad-campaign-card';
-
-    const title = document.createElement('h3');
-    title.textContent = campaign.name || 'UNTITLED CAMPAIGN';
-
-    const description = document.createElement('p');
-    description.textContent = campaign.description || '';
-
-    const status = document.createElement('p');
-    status.textContent = `STATUS: ${campaign.status || 'paused'}`;
-
-    const type = document.createElement('p');
-    type.textContent = `TYPE: ${(campaign.type || 'banner').toUpperCase()}`;
-
-    const placement = document.createElement('p');
-    placement.textContent = `PLACEMENT: ${(campaign.placement || 'home').toUpperCase()}`;
-
-    const actions = document.createElement('div');
-    actions.className = 'ad-campaign-actions';
-
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.dataset.action = 'toggle';
-    toggle.dataset.index = index;
-    toggle.textContent =
-      campaign.status === 'active' ? 'PAUSE' : 'ACTIVATE';
-
-    const edit = document.createElement('button');
-    edit.type = 'button';
-    edit.dataset.action = 'edit';
-    edit.dataset.index = index;
-    edit.textContent = 'EDIT';
-
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.dataset.action = 'delete';
-    remove.dataset.index = index;
-    remove.textContent = 'DELETE';
-
-    actions.append(toggle, edit, remove);
-    card.append(title, description, status, type, placement, actions);
-    list.appendChild(card);
-  });
-
-  if (typeof adUpdateStats === 'function') {
-    adUpdateStats();
-  }
-
-  if (typeof adRenderHome === 'function') {
-    adRenderHome();
-  }
-
-  if (typeof adRenderPartnerMissions === 'function') {
-    adRenderPartnerMissions();
-  }
-    if (typeof adRenderClub === 'function') {
-    adRenderClub();
-  }
-
-  if (typeof adRenderStore === 'function') {
-    adRenderStore();
-  }
-  if (typeof adRenderSpecialChallenges === 'function') {
-  adRenderSpecialChallenges();
-}
-  if (typeof adSaveCampaigns === 'function') {
-  adSaveCampaigns();
-}
-
-}
-// UNIVERSAL ADVERTISING ENGINE
-
-window.adImpressionsTracked =
-  window.adImpressionsTracked || new WeakSet();
-
-window.adVideoObserver =
-  window.adVideoObserver || (
-    'IntersectionObserver' in window
-      ? new IntersectionObserver(entries => {
-
-    entries.forEach(entry => {
-      const element = entry.target;
-
-      if (element.classList.contains('home-ad-card')) {
-        const campaign = element._adCampaign;
-
-        if (
-          entry.isIntersecting &&
-          entry.intersectionRatio >= 0.5 &&
-          campaign &&
-          !window.adImpressionsTracked.has(campaign)
-        ) {
-          window.adImpressionsTracked.add(campaign);
-
-          campaign.impressions =
-            Number(campaign.impressions || 0) + 1;
-
-          adSaveCampaigns();
-          adUpdateStats();
-        }
-      }
-
-      if (element.tagName === 'VIDEO') {
-        if (
-          entry.isIntersecting &&
-          entry.intersectionRatio >= 0.5 &&
-          !document.hidden
-        ) {
-          element.play().catch(() => {});
-        } else {
-          element.pause();
-        }
-      }
-    });
-
-        }, {
-          threshold: 0.5
-        })
-      : {
-          observe: element => {
-            if (element.tagName === 'VIDEO' && !document.hidden) {
-              element.play().catch(() => {});
-            }
-          },
-          unobserve: element => {
-            if (element.tagName === 'VIDEO') {
-              element.pause();
-            }
-          }
-        }
-  );
-
-
-function adRenderPlacement(placement, wrapperId, contentId) {
-  const wrapper = document.getElementById(wrapperId);
-  const content = document.getElementById(contentId);
-
-  if (!wrapper || !content) return;
-
-  content.querySelectorAll('video').forEach(video => {
-    video.pause();
-    window.adVideoObserver.unobserve(video);
-  });
-
-  content.querySelectorAll('.home-ad-card').forEach(card => {
-    window.adVideoObserver.unobserve(card);
-  });
-
-  content.replaceChildren();
-
-  const now = Date.now();
-
-  const campaigns = adCampaigns.filter(campaign => {
-    if (campaign.status !== 'active') return false;
-
-    if (
-      String(campaign.placement || '').toLowerCase() !== placement
-    ) return false;
-
-    if (campaign.start && now < new Date(campaign.start).getTime()) {
-      return false;
-    }
-
-    if (campaign.end && now > new Date(campaign.end).getTime()) {
-      return false;
-    }
-
-    const limit = Number(campaign.limit) || 0;
-
-    if (limit > 0 &&
-        Number(campaign.impressions || 0) >= limit) {
-      return false;
-    }
-
-    return true;
-  });
-
-  if (!campaigns.length) {
-    wrapper.hidden = true;
-    return;
-  }
-
-  campaigns.forEach(campaign => {
-    const card = document.createElement('div');
-    card.className = 'settings-card home-ad-card';
-    card._adCampaign = campaign;
-
-    const sponsor = document.createElement('small');
-    sponsor.textContent =
-      'SPONSORED · ' + (campaign.advertiser || 'PARTNER');
-
-    const title = document.createElement('h3');
-    title.textContent = campaign.name || 'PARTNER OFFER';
-
-    const description = document.createElement('p');
-    description.textContent = campaign.description || '';
-
-    card.append(sponsor, title, description);
-
-    if (campaign.media) {
-      const isVideo =
-        String(campaign.type || '').toLowerCase() === 'video';
-
-      const media = document.createElement(
-        isVideo ? 'video' : 'img'
-      );
-
-      media.className = 'home-ad-media';
-      media.src = campaign.media;
-
-      if (isVideo) {
-        media.controls = false;
-        media.autoplay = true;
-        media.muted = true;
-        media.defaultMuted = true;
-        media.loop = true;
-        media.playsInline = true;
-        media.preload = 'auto';
-
-        media.setAttribute('autoplay', '');
-        media.setAttribute('muted', '');
-        media.setAttribute('loop', '');
-        media.setAttribute('playsinline', '');
-
-        media.style.pointerEvents = 'none';
-
-        media.addEventListener('contextmenu', event => {
-          event.preventDefault();
-        });
-
-        window.adVideoObserver.observe(media);
-      } else {
-        media.alt = campaign.name || 'Advertisement';
-      }
-
-      card.append(media);
-    }
-
-    if (campaign.link) {
-      const link = document.createElement('a');
-
-      link.className = 'home-ad-link';
-      link.href = campaign.link;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'LEARN MORE ↗';
-
-      link.addEventListener('click', () => {
-        campaign.clicks = Number(campaign.clicks || 0) + 1;
-        adSaveCampaigns();
-        adUpdateStats();
-      });
-
-      card.append(link);
-    }
-
-    content.append(card);
-    window.adVideoObserver.observe(card);
-  });
-
-  wrapper.hidden = false;
-}
-// SPECIAL CHALLENGES ADVERTISING
-
-function adRenderSpecialChallenges() {
-  adRenderPlacement(
-    'specialchallenges',
-    'specialChallengesAdvertising',
-    'specialChallengesAdContent'
-  );
-}
-
-// UNIVERSAL VIDEO VISIBILITY CONTROL
-
-if (!window.adVideoVisibilityHandler) {
-  window.adVideoVisibilityHandler = () => {
-    document.querySelectorAll(
-      '#homeAdContent video, #clubAdContent video, #storeAdContent video, #partnerMissionsList video'
-    ).forEach(video => {
-      if (document.hidden) {
-        video.pause();
-      } else {
-        window.adVideoObserver.unobserve(video);
-        window.adVideoObserver.observe(video);
-      }
-    });
-  };
-
-  document.addEventListener(
-    'visibilitychange',
-    window.adVideoVisibilityHandler
-  );
-}
-// HOME ADVERTISING RENDERER
-
-function adRenderHome() {
-  adRenderPlacement(
-    'home',
-    'homeAdvertising',
-    'homeAdContent'
-  );
-}
-function adRenderClub() {
-  adRenderPlacement(
-    'club',
-    'clubAdvertising',
-    'clubAdContent'
-  );
-}
-
-function adRenderStore() {
-  adRenderPlacement(
-    'store',
-    'storeAdvertising',
-    'storeAdContent'
-  );
-}
-
-
-function adRenderPartnerMissions() {
-  const list = document.getElementById('partnerMissionsList');
-  if (!list) return;
-
-  list.replaceChildren();
-
-  const now = Date.now();
-  const goal = 10;
-
-  const missions = adCampaigns.filter(campaign => {
-    if (campaign.status !== 'active') return false;
-    if (String(campaign.placement || '').toLowerCase() !== 'challenges') return false;
-    if (campaign.start && now < new Date(campaign.start).getTime()) return false;
-    if (campaign.end && now > new Date(campaign.end).getTime()) return false;
-
-const limit = Number(campaign.limit) || 0;
-
-if (
-  limit > 0 &&
-  Number(campaign.impressions || 0) >= limit
-) return false;
-
-return true;
-  });
-
-  if (!missions.length) {
-    const empty = document.createElement('p');
-    empty.textContent = 'Новых партнёрских заданий пока нет.';
-    list.append(empty);
-    return;
-  }
-
-  missions.forEach(campaign => {
-    const card = document.createElement('div');
-    card.className = 'settings-card partner-mission-card';
-
-    const storageKey = 'shlyapa_mission_views_' + campaign.id;
-    const claimedKey = 'shlyapa_mission_claimed_' + campaign.id;
-
-    const views = Number(localStorage.getItem(storageKey)) || 0;
-    const progress = Math.min(views, goal);
-    const isVideo = String(campaign.type || '').toLowerCase() === 'video';
-    const isClaimed = localStorage.getItem(claimedKey) === 'true';
-    const isCompleted = progress >= goal;
-
-    const sponsor = document.createElement('small');
-    sponsor.textContent = 'PARTNER · ' + (campaign.advertiser || 'SHLYAPACOIN');
-
-    const title = document.createElement('h3');
-    title.textContent = campaign.name || 'PARTNER MISSION';
-
-    const description = document.createElement('p');
-    description.textContent = campaign.description || '';
-
-    const requirements = document.createElement('p');
-    requirements.textContent =
-      campaign.missionDetails || 'Посмотри рекламное видео полностью 10 раз.';
-
-    card.append(sponsor, title, description, requirements);
-
-    if (campaign.media) {
-      const media = document.createElement(isVideo ? 'video' : 'img');
-
-      media.className = 'home-ad-media';
-      media.src = campaign.media;
-
-      if (isVideo) {
-        media.controls = false;
-        media.autoplay = true;
-        media.muted = true;
-        media.defaultMuted = true;
-        media.loop = false;
-        media.playsInline = true;
-        media.preload = 'auto';
-
-        media.setAttribute('autoplay', '');
-        media.setAttribute('muted', '');
-        media.setAttribute('playsinline', '');
-
-        media.style.pointerEvents = 'none';
-
-        media.addEventListener('contextmenu', event => {
-          event.preventDefault();
-        });
-
-        media.addEventListener('ended', () => {
-          const currentViews =
-            Number(localStorage.getItem(storageKey)) || 0;
-
-          if (currentViews >= goal) return;
-          if (localStorage.getItem(claimedKey) === 'true') return;
-
-          localStorage.setItem(storageKey, String(currentViews + 1));
-          adRenderPartnerMissions();
-        });
-
-        window.adVideoObserver.observe(media);
-      } else {
-        media.alt = campaign.name || 'Advertisement';
-      }
-
-      card.append(media);
-    }
-
-    const reward = document.createElement('div');
-    reward.className = 'home-ad-title';
-    reward.textContent =
-      '+' + (Number(campaign.reward) || 0).toLocaleString('ru-RU') +
-      ' CROWNS';
-
-    card.append(reward);
-
-    if (isVideo) {
-      const progressLabel = document.createElement('p');
-      progressLabel.className = 'mission-progress-label';
-      progressLabel.textContent = 'COMPLETED VIEWS: ' + progress + ' / ' + goal;
-      card.append(progressLabel);
-
-      const progressBar = document.createElement('div');
-      progressBar.style.cssText =
-        'height:8px;background:#29251d;border-radius:20px;overflow:hidden;margin:10px 0 16px;';
-
-      const fill = document.createElement('div');
-      fill.style.cssText =
-        'height:100%;width:' + (progress / goal * 100) +
-        '%;background:linear-gradient(90deg,#b68b3d,#f0d28b);transition:width .4s ease;';
-
-      progressBar.append(fill);
-      card.append(progressBar);
-
-      const status = document.createElement('p');
-      status.className = 'mission-status';
-
-      if (isClaimed) {
-        status.textContent = 'REWARD CLAIMED — DEMO ONLY';
-      } else if (isCompleted) {
-        status.textContent = 'MISSION COMPLETED — REWARD READY';
-      } else {
-        status.textContent =
-          'Посмотри видео до конца, чтобы засчитать просмотр.';
-      }
-
-      card.append(status);
-
-      const claimButton = document.createElement('button');
-      claimButton.className = 'home-ad-link mission-claim-button';
-      claimButton.type = 'button';
-
-      if (isClaimed) {
-        claimButton.textContent = 'REWARD CLAIMED';
-        claimButton.disabled = true;
-      } else if (isCompleted) {
-        claimButton.textContent = 'CLAIM REWARD';
-        claimButton.addEventListener('click', () => {
-          localStorage.setItem(claimedKey, 'true');
-          adRenderPartnerMissions();
-        });
-      } else {
-        claimButton.textContent = 'WATCH VIDEO · ' + progress + '/' + goal;
-        claimButton.disabled = true;
-      }
-
-      card.append(claimButton);
-
-      const demoNote = document.createElement('small');
-      demoNote.className = 'mission-demo-note';
-      demoNote.textContent = 'DEMO MODE · CROWNS are not credited yet.';
-      card.append(demoNote);
-
-    } else {
-      const notice = document.createElement('p');
-      notice.textContent =
-        'Для задания с подсчётом просмотров необходимо рекламное видео.';
-      card.append(notice);
-    }
-
-    if (campaign.link) {
-      const link = document.createElement('a');
-      link.className = 'home-ad-link';
-      link.href = campaign.link;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'OPEN PARTNER ↗';
-      card.append(link);
-    }
-
-    list.append(card);
-  });
-}
-
-// CREATE CAMPAIGN — EVENT DELEGATION
-
-document.addEventListener('click', event => {
-  const createButton = event.target.closest('#adCampaignCreate');
-
-  if (!createButton) return;
-
-  event.preventDefault();
-
-  const name = adGetValue('adCampaignName');
-
-  if (!name) {
-    alert('Введите название рекламной кампании.');
-    return;
-  }
-
-  const description = adGetValue('adCampaignDescription');
-  const type = adGetValue('adCampaignType');
-  const media = adGetValue('adCampaignMedia');
-  const link = adGetValue('adCampaignLink');
-  const placement = adGetValue('adCampaignPlacement');
-  const start = adGetValue('adCampaignStart');
-  const end = adGetValue('adCampaignEnd');
-  const limit = adGetValue('adCampaignImpressionLimit');
-  const advertiser = adGetValue('adCampaignAdvertiser');
-const missionDetails =
-  adGetValue('adCampaignMissionDetails');
-
-const reward =
-  Number(adGetValue('adCampaignReward')) || 0;
-  if (start && end && new Date(end) <= new Date(start)) {
-    alert('Дата окончания должна быть позже даты начала.');
-    return;
-  }
-
-  if (limit && Number(limit) < 0) {
-    alert('Лимит показов не может быть отрицательным.');
-    return;
-  }
-
-  const editingId = createButton.dataset.editingId;
-  const existing = editingId
-    ? adCampaigns.find(item => item.id === editingId)
-    : null;
-
-  const campaign = {
-  id: editingId || String(Date.now()),
-  name,
-  description,
-  type,
-  media,
-  link,
-  placement,
-  start,
-  end,
-  limit,
-  advertiser,
-  missionDetails,
-  reward,
-  impressions: existing
-    ? Number(existing.impressions || 0)
-    : 0,
-  clicks: existing
-    ? Number(existing.clicks || 0)
-    : 0,
-  status: existing?.status || 'paused'
-};
-
-  if (existing) {
-    Object.assign(existing, campaign);
-  } else {
-    adCampaigns.unshift(campaign);
-  }
-
-  delete createButton.dataset.editingId;
-  createButton.textContent = 'CREATE CAMPAIGN';
-
-  [
-    'adCampaignName',
-    'adCampaignDescription',
-    'adCampaignMedia',
-    'adCampaignLink',
-    'adCampaignStart',
-    'adCampaignEnd',
-        'adCampaignImpressionLimit',
-    'adCampaignAdvertiser',
-    'adCampaignMissionDetails',
-    'adCampaignReward'
-  ].forEach(id => adSetValue(id, ''));
-
-  adRenderCampaigns();
-
-  document.getElementById('adCreateCard')
-    ?.classList.remove('ad-form-open');
-
-  const toggle = document.getElementById('adCreateToggle');
-  if (toggle) {
-    toggle.innerHTML = '<span>＋</span> CREATE NEW CAMPAIGN';
-  }
-
-  alert(existing
-    ? 'Кампания обновлена.'
-    : 'Кампания добавлена в черновики.');
-});
-
-// CAMPAIGN ACTIONS — FIXED
-
-document.addEventListener('click', event => {
-  const button = event.target.closest(
-    '#adCampaignList button[data-action]'
-  );
-
-  if (!button) return;
-
-  const index = Number(button.dataset.index);
-
-  if (!Number.isInteger(index) || !adCampaigns[index]) return;
-
-  const campaign = adCampaigns[index];
-
-  if (button.dataset.action === 'toggle') {
-    campaign.status =
-      campaign.status === 'active' ? 'paused' : 'active';
-
-    adRenderCampaigns();
-  }
-
-  if (button.dataset.action === 'delete') {
-    if (!confirm('Удалить эту рекламную кампанию?')) return;
-
-    adCampaigns.splice(index, 1);
-    adRenderCampaigns();
-  }
-
-  if (button.dataset.action === 'edit') {
-    [
-      ['adCampaignName', campaign.name],
-      ['adCampaignDescription', campaign.description],
-      ['adCampaignType', campaign.type],
-      ['adCampaignMedia', campaign.media],
-      ['adCampaignLink', campaign.link],
-      ['adCampaignPlacement', campaign.placement],
-      ['adCampaignStart', campaign.start],
-      ['adCampaignEnd', campaign.end],
-      ['adCampaignImpressionLimit', campaign.limit],
-      ['adCampaignAdvertiser', campaign.advertiser],
-      ['adCampaignMissionDetails', campaign.missionDetails],
-      ['adCampaignReward', campaign.reward]
-    ].forEach(([id, value]) => adSetValue(id, value));
-
-    const createButton =
-      document.getElementById('adCampaignCreate');
-
-    if (createButton) {
-      createButton.dataset.editingId = campaign.id;
-      createButton.textContent = 'SAVE CHANGES';
-    }
-
-    document.getElementById('adCreateCard')
-      ?.classList.add('ad-form-open');
-
-    document.getElementById('adCreateToggle')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-});
-
-adRenderCampaigns();
-// ADVERTISING FORM TOGGLE — FINAL
-
-document.addEventListener('click', function(event) {
-  const toggle = event.target.closest('#adCreateToggle');
-
-  if (!toggle) return;
-
-  event.preventDefault();
-
-  const form = document.getElementById('adCreateCard');
-
-  if (!form) {
-    alert('CAMPAIGN FORM NOT FOUND');
-    return;
-  }
-
-  const isOpen = !form.classList.contains('ad-form-open');
-
-  form.classList.toggle('ad-form-open', isOpen);
-
-  toggle.innerHTML = isOpen
-    ? '<span>−</span> CLOSE CAMPAIGN FORM'
-    : '<span>＋</span> CREATE NEW CAMPAIGN';
-
-  console.log('FORM OPEN:', isOpen);
-});
-
-// ADMIN PLAYERS — SEARCH VALIDATION
-
-const adminPlayerSearchInput = document.getElementById('adminPlayerSearch');
-const adminPlayerSearchButton = document.getElementById('adminPlayerSearchButton');
-const adminPlayerResult = document.getElementById('adminPlayerResult');
-
-adminPlayerSearchButton?.addEventListener('click', () => {
-  const telegramId = adminPlayerSearchInput?.value.trim();
-
-  if (!telegramId) {
-    alert('Введи Telegram ID игрока.');
-    return;
-  }
-
-  if (!/^\d+$/.test(telegramId)) {
-    alert('Telegram ID должен содержать только цифры.');
-    return;
-  }
-
-  if (adminPlayerResult) {
-    adminPlayerResult.innerHTML = `
-      <small>PLAYER PROFILE</small>
-
-      <div class="admin-player-empty">
-        <div class="admin-player-avatar">♛</div>
-
-        <h3>SERVER CONNECTION REQUIRED</h3>
-
-        <p>
-          Telegram ID: ${telegramId}
-        </p>
-
-        <p>
-          Поиск игроков станет доступен
-          после подключения серверной функции.
-        </p>
-      </div>
-    `;
-  }
-});
-
-
-loadPlayer();
-
-
 // COMMUNITY TASK — OPEN TELEGRAM CHANNEL
 
 const communityJoinButton = $('communityJoinButton');
 
 if (communityJoinButton) {
   communityJoinButton.addEventListener('click', () => {
-    const channelLink = 'https://t.me/shlyapacoin_channel';
+    const channelLink = channelURL;
 
     if (tg?.openTelegramLink) {
       tg.openTelegramLink(channelLink);
@@ -3974,37 +2040,2352 @@ if (communityJoinButton) {
     }
   });
 }
-
-// COMMUNITY TASK — CLAIM BUTTON
-
-(() => {
-  const claimButton = document.getElementById('communityClaimButton');
-
-  if (!claimButton) return;
-
-  const storageKey = 'shlyapa_community_reward_claimed';
-
-  function updateButton() {
-    const claimed = localStorage.getItem(storageKey) === 'true';
-
-    claimButton.textContent = claimed
-      ? 'ПОЛУЧЕНО ✓'
-      : 'ПОЛУЧИТЬ';
-
-    claimButton.disabled = claimed;
-    claimButton.classList.toggle('claimed', claimed);
+function applyStatus(flags = {}) {
+  memberCardActive = !!flags.member;
+  eliteStatusActive = !!flags.elite;
+  $('elitePlayerBadge').hidden = !eliteStatusActive;
+  $('scMemberBadge').hidden = !memberCardActive;
+  $('goMembership').hidden = memberCardActive;
+  memberCard.toggleAttribute('data-owned', memberCardActive);
+  memberCard.querySelector('.club-card-top span:last-child').textContent = memberCardActive
+    ? '✓ ACTIVE'
+    : '♛';
+  memberCard.querySelector('.member-card-back h3').textContent = memberCardActive
+    ? 'CLUB MEMBER'
+    : 'MEMBERSHIP ACCESS';
+  put('scEliteSummary', eliteStatusActive ? '♛ ELITE PLAYER · ACTIVE' : 'Особый статус участника клуба');
+  put('scEliteLabel', eliteStatusActive ? 'ELITE PLAYER' : 'STATUS PRICE');
+  $('scElitePrice').hidden = eliteStatusActive;
+  for (
+    const [kind, id, owned, selector] of [
+      ['member', 'buyMemberCard', memberCardActive, '.member-card-price strong'],
+      [
+        'elite',
+        'buyEliteStatus',
+        eliteStatusActive,
+        '#scElitePrice',
+      ],
+    ]
+  ) {
+    const price = settings[kind + 'Price'];
+    const label = document.querySelector(selector);
+    if (label && price) {
+      label.textContent = cw(price, Number.isInteger(+price) ? 0 : 2) + (kind === 'elite' ? ' CW' : '');
+    }
+    $(id).disabled = owned || !price;
+    put(id, owned ? '✓ ACTIVE' : kind === 'member' ? 'PURCHASE MEMBERSHIP' : 'PURCHASE ELITE STATUS');
   }
-
-  updateButton();
-
-  claimButton.addEventListener('click', () => {
-    if (localStorage.getItem(storageKey) === 'true') return;
-
-    localStorage.setItem(storageKey, 'true');
-
-    updateButton();
+}
+for (const [kind, id] of [['member', 'buyMemberCard'], ['elite', 'buyEliteStatus']]) {
+  onBtn($(id), async () => {
+    const expected = settings[kind + 'Price'];
+    if (expected && confirm('Подтвердить покупку за ' + cw(expected) + ' CW?')) {
+      try {
+        await changePlayer('buy_status', { status: kind, expected });
+        report(kind === 'member' ? 'Карта клуба активна' : 'Статус Elite Player активен');
+      } catch (e) {
+        await loadPlayer();
+        throw e;
+      }
+    }
   });
-})();
+}
+function requireMemberCard() {
+  if (memberCardActive) return true;
+  report('Требуется MEMBER CARD · ' + cw(settings.memberPrice) + ' CW');
+  showScreen('club');
+  return false;
+}
+const fixedTasks = {
+  daily_login: 'dailyLoginClaim',
+  active_100: 'activePlayerClaim',
+  community: 'communityClaimButton',
+  balance_10000: 'first10000Claim',
+  balance_100000: 'first100000Claim',
+  balance_500000: 'first500000Claim',
+};
+let refreshAt = 0, taskLoading = false;
+function taskClock() {
+  if ($('tasksScreen').hidden) return;
+  const time = Date.now() + state.serverTimeOffset;
+  let reload = false;
+  for (const t of tasks) {
+    const button = $(fixedTasks[t.code] || t.code);
+    if (!button) continue;
+    const next = Date.parse(t.next_claim_at), diff = next - time;
+    if (diff > 0) button.textContent = clockLabel(diff);
+    else if (next && next > refreshAt) reload = true;
+  }
+  if (reload) {
+    refreshAt = time;
+    refreshTasks().catch(report);
+  }
+}
+async function refreshTasks() {
+  const version = ++latestTasks;
+  taskLoading = true;
+  let r;
+  try {
+    await waitForTaps();
+    await ordered(async () => {
+      if (version !== latestTasks) return;
+      r = await gameRequest('get_tasks');
+      if (version !== latestTasks) return;
+      if (r.player) updatePlayer(r.player, r.server_time);
+      if (r.club) acceptClub(r);
+      $('scTasksRetry').hidden = true;
+    });
+  } catch (error) {
+    if (version === latestTasks) $('scTasksRetry').hidden = false;
+    throw error;
+  } finally {
+    if (version === latestTasks) taskLoading = false;
+  }
+  if (version !== latestTasks) return;
+  showTasks(r, true);
+}
+function showTasks(r, notifyReady) {
+  tasks = r.tasks;
+  refreshAt = Date.parse(r.server_time);
+  const extra = $('scExtraTasks');
+  extra.replaceChildren();
+  for (const [code, id] of Object.entries(fixedTasks)) {
+    $(id).closest('.task-card').hidden = !tasks.some((t) => t.code === code);
+  }
+  for (const t of tasks) {
+    let b = $(fixedTasks[t.code] || t.code);
+    if (!b) {
+      const card = ui('div', 'task-card'), info = ui('div');
+      info.append(ui('b'), ui('p'), ui('strong'));
+      b = ui('button', 'task-action');
+      b.id = t.code;
+      card.append(info, b);
+      extra.append(card);
+    }
+    b.dataset.claim = t.code;
+    const card = b.closest('.task-card');
+    card.querySelector('b').textContent = t.title;
+    card.querySelector('strong').textContent = '+' + cw(t.reward) + ' CW';
+    if (t.kind === 'taps') card.querySelector('p').textContent = cw(t.target, 0) + ' нажатий за 24 часа';
+    if (t.kind === 'balance') {
+      card.querySelector('p').textContent = 'Накопи ' + cw(t.target, 0) + ' CW';
+      card.querySelector('[id$="ProgressFill"]').style.width =
+        Math.min(100, t.progress / t.target * 100) + '%';
+      card.querySelector('[id$="ProgressText"]').textContent = cw(t.progress) + ' / ' + cw(t.target, 0) +
+        ' CW';
+    }
+    const done = !!t.last_claim_at && !t.next_claim_at;
+    b.textContent = done
+      ? 'ПОЛУЧЕНО ✓'
+      : t.needs_verification
+      ? 'ПРОВЕРИТЬ'
+      : t.can_claim
+      ? 'ПОЛУЧИТЬ'
+      : cw(t.progress, 0) + ' / ' + cw(t.target, 0);
+    b.disabled = !(t.can_claim || t.needs_verification);
+    b.classList.toggle('claimed', done);
+  }
+  for (const section of document.querySelectorAll('#tasksScreen .tasks-section:not(.voucher-section)')) {
+    section.hidden = !section.querySelector('.task-card:not([hidden])');
+  }
+  extra.hidden = !extra.childElementCount;
+  taskClock();
+  if (notifyReady && notificationsEnabled && !$('tasksScreen').hidden) {
+    const can = tasks.filter((t) => t.can_claim).map((t) => t.code).join('|');
+    const key = 'sc:notice:' + playerData.telegram_id;
+    if (can && prefs.getItem(key) !== can) {
+      report(
+        (currentLanguage === 'ru' ? 'Доступные награды · ' : 'Rewards available · ') +
+          tasks.filter((t) => t.can_claim).length,
+        true,
+      );
+    }
+    prefs.setItem(key, can);
+  }
+  renderSpecialTasks();
+}
+for (const id of Object.values(fixedTasks)) $(id).disabled = true;
+onBtn($('scTasksRetry'), () => refreshTasks());
+$('tasksScreen').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-claim]');
+  if (!button || button.disabled) return;
+  button.disabled = true;
+  try {
+    const t = tasks.find((t) => t.code === button.dataset.claim);
+    if (!t) return;
+    const result = await changePlayer('claim_task', {
+      task: t.code,
+      expected: t.reward,
+      target: t.target,
+    });
+    report('+' + cw(result.reward) + ' CW');
+    if (!Array.isArray(result.tasks)) await refreshTasks();
+    if (!$('clubChallengesScreen').hidden) historyView().catch(report);
+  } catch (e) {
+    report(e);
+    try {
+      await refreshTasks();
+    } catch {
+      $('scTasksRetry').hidden = false;
+    }
+  }
+});
+async function historyView() {
+  const r = await gameRequest('get_history');
+  const list = $('missionHistoryList');
+  list.replaceChildren(...r.history.map((o) => {
+    const box = ui('div', 'settings-card');
+    box.append(
+      ui('b', '', o.title),
+      ui('p', '', '+' + cw(o.reward) + ' CW'),
+      ui('small', '', new Date(o.created_at).toLocaleString('ru-RU')),
+    );
+    return box;
+  }));
+  if (!list.childElementCount) list.textContent = 'Здесь появятся выполненные задания';
+}
+function renderSpecialTasks() {
+  const list = $('specialChallengesList');
+  list.replaceChildren();
+  for (const t of tasks.filter((t) => t.kind === 'balance' || t.code.startsWith('custom_'))) {
+    const row = ui('div', 'sc-row');
+    const done = !!t.last_claim_at && !t.next_claim_at;
+    row.append(
+      ui('b', '', t.title + ' · +' + cw(t.reward) + ' CW'),
+      ui(
+        'small',
+        '',
+        done ? 'Получено ✓' : (cw(t.progress, t.kind === 'balance' ? 2 : 0) + ' / ' + cw(t.target, 0) +
+          (t.kind === 'balance' ? ' CW' : ' нажатий')),
+      ),
+    );
+    const b = taskButton(t.can_claim ? 'Получить' : 'К заданию', () => {
+      if (t.can_claim) $(fixedTasks[t.code] || t.code).click();
+      else showScreen('tasks');
+    });
+    if (!done) row.append(b);
+    list.append(row);
+  }
+}
+async function enterScreen(screen) {
+  if (screen === 'leaderboard') await loadLeaderboard(leaderboardCurrentPeriod);
+  if (screen === 'valor') await renderValor();
+  if (screen === 'privateAccess') await loadAccess();
+  if (
+    [
+      'exchange',
+      'stars',
+      'gifts',
+      'games',
+      'gamesRequest',
+      'profile',
+      'store',
+      'club',
+      'exclusiveStatus',
+      'wheel',
+    ].includes(
+      screen,
+    )
+  ) await refreshClub();
+  if (screen === 'profile' && $('scActivity').open) await reloadActivity();
+  if (screen === 'profile') showCloset();
+  if (screen === 'store') collectionClock();
+  if (screen === 'stars') starsQuote();
+  if (screen === 'exchange') await showOrders(false);
+  if (screen === 'adminRequests' && $('exchangeLog').open) await showOrders(true);
+  if (screen === 'tasks') await refreshTasks();
+  if (screen === 'clubChallenges') await Promise.all([historyView(), refreshTasks()]);
+  if (screen === 'settings') {
+    if (ready) {
+      const r = await gameRequest('admin_check');
+      setAdmin(r.is_admin);
+    }
+  }
+  if (screen === 'adminPanel') {
+    const r = await gameRequest('admin_check');
+    setAdmin(r.is_admin);
+    if (isAdmin) await renderLog();
+  }
+  if (screen === 'adminPlayers') {
+    ++playerCardRevision;
+    $('adminPlayerResult').textContent = 'Выбери игрока в списке';
+    await playerList();
+  }
+  if (screen === 'adminEconomy') await loadEconomy();
+  if (screen === 'adminTasks') {
+    resetTask();
+    await adminTaskList();
+  }
+  if (screen === 'adminRequests') await tickets(true);
+  if (screen === 'adminAdvertising') {
+    const open = quickMission;
+    quickMission = false;
+    adForm(open, open ? { type: 'channel', placement: 'challenges' } : {});
+    if (open) $('adCreateToggle').scrollIntoView({ block: 'start' });
+    await adminAds();
+  }
+  if (screen === 'inbox') await tickets(false);
+  if (ready && ['tasks', 'home', 'club', 'clubChallenges', 'store'].includes(screen)) await loadFeed();
+}
+const adminTabs = ['Panel', 'Players', 'Requests', 'Economy', 'Tasks', 'Advertising'];
+for (const name of adminTabs) {
+  onBtn($('admin' + name + 'Open'), async () => {
+    if (!isAdmin) return;
+    showScreen('admin' + name);
+  });
+  onBtn($('admin' + name + 'Back'), () => showScreen(name === 'Panel' ? 'settings' : 'adminPanel'));
+}
+
+// Admin. No server-supplied values go into HTML strings.
+const valueOf = (id) => $(id).value.trim();
+const topics = {
+  private_access: 'Private Access',
+  game: 'Игра',
+  tasks: 'Задания',
+  feedback: 'Предложение',
+  support: 'Поддержка',
+};
+const ticketState = { new: 'Новое', review: 'На проверке', resolved: 'Решено', declined: 'Отклонено' };
+const line = (label, v) => {
+  const box = ui('div', 'admin-player-data-row');
+  box.append(ui('span', '', label), ui('strong', '', v));
+  return box;
+};
+async function renderLog() {
+  const r = await gameRequest('admin_log');
+  if (!isAdmin) return;
+  $('scStats').replaceChildren();
+  const list = $('scLog');
+  list.replaceChildren(ui('summary', '', 'Журнал действий · ' + r.entries.length));
+  for (
+    const [key, label] of Object.entries({
+      players: 'Игроки',
+      tasks: 'Активные задания',
+      campaigns: 'Реклама в эфире',
+      messages: 'Новые обращения',
+    })
+  ) {
+    const tile = ui('div');
+    tile.append(ui('small', '', label), ui('strong', '', cw(r.counts[key], 0)));
+    $('scStats').append(tile);
+  }
+  const names = {
+    admin_adjust: 'Корректировка',
+    admin_save_task: 'Изменение задания',
+    admin_toggle_task: 'Публикация задания',
+    admin_block: 'Статус игрока',
+    admin_reply: 'Ответ на обращение',
+    admin_save_ad: 'Изменение рекламы',
+    admin_ad_status: 'Статус рекламы',
+    admin_review: 'Проверка партнёрского задания',
+    admin_save_economy: 'Экономика',
+  };
+  for (const row of r.entries) {
+    list.append(
+      ui(
+        'p',
+        '',
+        new Date(row.created_at).toLocaleString('ru-RU') + ' · ' + row.actor + ' · ' +
+          (names[row.operation] || row.operation) + (row.target ? ' · ' + row.target : '') +
+          (row.adjustment
+            ? ' · ' + row.adjustment.before + ' → ' + row.adjustment.after + ' CW · ' +
+              row.adjustment.reason
+            : ''),
+      ),
+    );
+  }
+}
+function setupActivity(details, user) {
+  const panel = ui('div', 'sc-lines');
+  const admin = user != null;
+  let revision = 0;
+  details.append(panel);
+  function label(r) {
+    switch (r.kind) {
+      case 'exchange':
+        return 'Обмен · ' + assetName(r.label);
+      case 'buy_status':
+        return r.label === 'elite' ? 'Elite Player' : 'Member Card';
+      case 'buy_item':
+        return [...hatSkins, ...nftProducts].find((p) => p.id === r.label)?.name || 'Crown Store';
+      case 'buy_voucher':
+        return 'Покупка ваучера';
+      default:
+        return r.label;
+    }
+  }
+  async function load(offset = 0, asOf) {
+    const req = ++revision;
+    const valid = () => req === revision && details.isConnected && details.open && (!admin || isAdmin);
+    panel.setAttribute('aria-busy', 'true');
+    try {
+      if (!admin) await waitForTaps();
+      if (!valid()) return;
+      const data = await gameRequest(admin ? 'admin_activity' : 'get_activity', { user, offset, asOf });
+      if (!valid()) return;
+      const fragment = document.createDocumentFragment();
+      const ru = currentLanguage === 'ru';
+      const loc = ru ? 'ru-RU' : 'en-US';
+      const dt = new Intl.DateTimeFormat(loc, {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      function add(title, amount, meta) {
+        const row = ui('div', 'sc-receipt');
+        const col = ui('div');
+        col.append(ui('b', '', title), ui('small', '', meta));
+        const score = ui(
+          'strong',
+          Number(amount) < 0 ? 'sc-debit' : '',
+          (Number(amount) > 0 ? '+' : '') + cw(amount) + ' CW',
+        );
+        row.append(col, score);
+        fragment.append(row);
+      }
+      add(
+        (ru ? 'Нажатия · ' : 'Taps · ') + cw(data.taps.count, 0),
+        data.taps.amount,
+        ru ? 'Последние 24 часа' : 'Last 24 hours',
+      );
+      for (const row of data.entries) add(label(row), row.amount, dt.format(new Date(row.created_at)));
+      if (!data.entries.length) {
+        fragment.append(ui('p', 'sc-help', ru ? 'Других операций пока нет' : 'No other activity yet'));
+      }
+      const actions = ui('div', 'sc-activity-nav');
+      if (offset) {
+        actions.append(
+          taskButton(ru ? 'Назад' : 'Previous', () => load(Math.max(0, offset - 15), data.asOf)),
+        );
+      }
+      actions.append(taskButton(ru ? 'Обновить' : 'Refresh', () => load()));
+      if (data.has_more) {
+        actions.append(
+          taskButton(ru ? 'Далее' : 'Next', () => load(offset + data.entries.length, data.asOf)),
+        );
+      }
+      fragment.append(actions);
+      panel.replaceChildren(fragment);
+    } catch (error) {
+      if (valid()) {
+        panel.replaceChildren(
+          ui('p', 'sc-help', error.message),
+          taskButton('Повторить', () => load(offset, asOf)),
+        );
+      }
+    } finally {
+      if (req === revision) panel.removeAttribute('aria-busy');
+    }
+  }
+  details.addEventListener('toggle', () => {
+    if (details.open) load();
+    else {
+      revision++;
+      panel.replaceChildren();
+      panel.removeAttribute('aria-busy');
+    }
+  });
+  return load;
+}
+const reloadActivity = setupActivity($('scActivity'));
+
+let playerCardRevision = 0;
+async function searchPlayer(user) {
+  const request = ++playerCardRevision;
+  const box = $('adminPlayerResult');
+  box.textContent = 'Поиск…';
+  try {
+    const { account: a } = await gameRequest('admin_find', { user });
+    if (request !== playerCardRevision || !isAdmin) return;
+    box.replaceChildren(
+      ui('small', '', 'PLAYER PROFILE'),
+      line('Telegram ID', a.telegram_id),
+      line('Username', a.username ? '@' + a.username : '—'),
+      line('CROWNS', cw(a.crowns)),
+      line('Энергия', a.energy + ' / ' + a.max_energy),
+      line('Member Card', a.member ? 'Да' : 'Нет'),
+      line('Elite Player', a.elite ? 'Да' : 'Нет'),
+      line('Статус', a.admin ? 'Администратор' : a.blocked ? 'Заблокирован' : 'Активен'),
+    );
+    if (!a.admin) {
+      const label = a.blocked ? 'Разблокировать' : 'Заблокировать';
+      box.append(taskButton(label, async () => {
+        if (!confirm(label + ' игрока ' + a.telegram_id + '?')) return;
+        await command('admin_block', { user: a.telegram_id, blocked: !a.blocked });
+        await searchPlayer(a.telegram_id);
+        await playerList(playerPage);
+      }));
+      const edit = ui('details', 'sc-log');
+      const delta = ui('input'), reason = ui('input');
+      delta.type = 'text';
+      delta.inputMode = 'decimal';
+      delta.placeholder = 'Сумма CW';
+      delta.maxLength = 11;
+      reason.placeholder = 'Причина изменения';
+      reason.maxLength = 180;
+      const direction = ui('select');
+      direction.append(new Option('Начислить', '1'), new Option('Списать', '-1'));
+      edit.append(
+        ui('summary', '', 'Скорректировать баланс'),
+        direction,
+        delta,
+        reason,
+        taskButton('Проверить и сохранить', async () => {
+          const amount = delta.value.trim().replace(',', '.');
+          const detail = reason.value.trim();
+          if (
+            !/^\d{1,8}(\.\d{1,2})?$/.test(amount) || +amount <= 0 || detail.length < 3
+          ) throw new Error('Введи сумму и причину изменения');
+          const sign = direction.value === '1' ? '' : '-';
+          if (
+            !confirm(
+              (sign ? 'Списать ' : 'Начислить ') + cw(amount) + ' CW · ID ' + a.telegram_id + '\n' +
+                detail + '?',
+            )
+          ) return;
+          await command('admin_adjust', {
+            user: a.telegram_id,
+            amount: sign + amount,
+            expected: a.crowns,
+            reason: detail,
+          });
+          await searchPlayer(a.telegram_id);
+          await playerList(playerPage);
+          report('Баланс скорректирован');
+        }),
+      );
+      box.append(edit);
+    }
+    const history = ui('details', 'sc-log sc-activity');
+    history.id = 'scAdminActivity';
+    history.append(ui('summary', '', 'История начислений и покупок'));
+    setupActivity(history, a.telegram_id);
+    box.append(history);
+  } catch (e) {
+    if (request !== playerCardRevision || !isAdmin) return;
+    box.textContent = e.message;
+    throw e;
+  }
+}
+let listVersion = 0, playerPage = 0;
+async function playerList(offset = 0) {
+  const version = ++listVersion, list = $('scPlayerList');
+  const query = valueOf('adminPlayerSearch');
+  const r = await gameRequest('admin_players', { query, offset });
+  if (version !== listVersion || !isAdmin) return;
+  playerPage = offset;
+  list.replaceChildren(ui('small', '', 'ИГРОКИ · ' + r.total));
+  for (const a of r.players) {
+    const button = taskButton('', async () => {
+      await searchPlayer(a.telegram_id);
+      $('adminPlayerResult').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    button.classList.add('sc-person');
+    button.append(
+      ui('b', '', (a.username ? '@' + a.username : 'PLAYER') + (a.blocked ? ' · заблокирован' : '')),
+      ui('span', '', 'ID ' + a.telegram_id + ' · ' + cw(a.crowns) + ' CW'),
+    );
+    list.append(button);
+  }
+  if (!r.total) list.append(ui('p', '', 'Игроки не найдены'));
+  if (offset) list.append(taskButton('Назад', () => playerList(offset - 20)));
+  if (offset + 20 < r.total) list.append(taskButton('Далее', () => playerList(offset + 20)));
+}
+onBtn($('adminPlayerSearchButton'), async () => {
+  const q = valueOf('adminPlayerSearch');
+  $('adminPlayerResult').textContent = 'Выбери игрока в списке';
+  await playerList();
+  if (/^[1-9]\d{0,17}$/.test(q)) await searchPlayer(q);
+});
+
+$('adminPlayerSearch').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('adminPlayerSearchButton').click();
+});
+const ecoFields = ['TapReward', 'DailyReward', 'ActiveReward', 'MemberPrice', 'ElitePrice'];
+function dateInput(iso) {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '';
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+onBtn($('adminCollectionClear'), () => {
+  $('adminCollectionEnd').value = '';
+});
+const products = [...nftProducts, ...hatSkins];
+let economyRevision = '';
+function installEconomy(data) {
+  if (
+    !data?.prices ||
+    !products.every(({ id }) => Number.isFinite(+data.prices[id]) && +data.prices[id] > 0)
+  ) {
+    throw new Error('Временно нет цен магазина. Обнови игру.');
+  }
+  const changed = products.some((item) => item.price !== +data.prices[item.id]);
+  for (const item of products) item.price = Number(data.prices[item.id]);
+  settings = data;
+  if (changed) {
+    renderNftProducts();
+    renderHatSkins();
+    collectionClock();
+  }
+}
+function drawPrices(holder, items, data) {
+  const box = $(holder);
+  box.replaceChildren();
+  for (const item of items) {
+    const row = ui('label', 'sc-cost');
+    const icon = ui('img');
+    icon.src = item.image;
+    icon.alt = '';
+    const name = ui('span', '', item.name);
+    name.append(ui('small', '', item.id.startsWith('skin') ? '7 дней · CW' : 'Коллекция · CW'));
+    const field = ui('input');
+    field.id = 'scPrice-' + item.id;
+    field.type = 'text';
+    field.inputMode = 'decimal';
+    field.autocomplete = 'off';
+    field.maxLength = 11;
+    field.value = String(data.prices[item.id]);
+    row.htmlFor = field.id;
+    row.append(icon, name, field);
+    box.append(row);
+  }
+}
+function pickRate() {
+  const v = Number(valueOf('adminTapReward').replace(',', '.'));
+  for (const b of document.querySelectorAll('#scRates button')) {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.rate) === v));
+  }
+}
+$('adminTapReward').addEventListener('input', pickRate);
+for (const b of document.querySelectorAll('#scRates button')) {
+  onBtn(b, () => {
+    $('adminTapReward').value = b.dataset.rate;
+    pickRate();
+  });
+}
+function fillEconomy(data) {
+  installEconomy(data);
+  economyRevision = data.revision;
+  $('adminCollectionEnd').value = dateInput(data.collectionEnd);
+  for (const key of ecoFields) {
+    const field = $('admin' + key);
+    field.min = '0.01';
+    field.step = '0.01';
+    field.value = data[key[0].toLowerCase() + key.slice(1)];
+  }
+  pickRate();
+  drawPrices('scNftCosts', nftProducts, data);
+  drawPrices('scSkinCosts', hatSkins, data);
+  $('adminEconomySave').disabled = false;
+}
+async function loadEconomy() {
+  $('adminEconomySave').disabled = true;
+  const r = await gameRequest('admin_economy');
+  if (isAdmin && !$('adminEconomyScreen').hidden) fillEconomy(r.economy);
+}
+function inputPrice(id) {
+  const field = $(id);
+  const x = field.value.replace(/\s+/g, '').replace(',', '.');
+  if (!/^[0-9]{1,8}([.][0-9]{1,2})?$/.test(x) || Number(x) <= 0) {
+    const box = field.closest('details');
+    if (box) box.open = true;
+    field.focus();
+    throw new Error('Укажи цену от 0,01 CW, до двух знаков после запятой.');
+  }
+  return x;
+}
+onBtn($('adminEconomySave'), async () => {
+  const data = { prices: {}, revision: economyRevision };
+  for (const key of ecoFields) data[key[0].toLowerCase() + key.slice(1)] = inputPrice('admin' + key);
+  for (const item of products) data.prices[item.id] = inputPrice('scPrice-' + item.id);
+  const until = valueOf('adminCollectionEnd');
+  data.collectionEnd = until ? new Date(until).toISOString() : '';
+  if (!confirm('Сохранить цены и награды для всех игроков? Ранее купленные предметы сохранятся.')) return;
+  await command('admin_save_economy', data);
+  await loadPlayer();
+  await loadEconomy();
+  report('Настройки сохранены');
+});
+function resetTask() {
+  for (const id of ['adminTaskTitle', 'adminTaskGoal', 'adminTaskReward']) $(id).value = '';
+  $('adminTaskGoal').disabled = false;
+  delete $('adminTaskCreate').dataset.code;
+  put('adminTaskCreate', 'СОЗДАТЬ ЗАДАНИЕ');
+  $('adminTaskGoal').placeholder = 'Число нажатий';
+  $('scTaskHint').textContent =
+    'Засчитываются нажатия после публикации за последние 24 часа. Повторное получение через 24 часа.';
+  $('scCancelTask').hidden = true;
+}
+onBtn($('scCancelTask'), resetTask);
+async function adminTaskList() {
+  const r = await gameRequest('admin_tasks'), list = $('adminTasksList');
+  list.replaceChildren(ui('small', '', 'ЗАДАНИЯ · ' + r.tasks.length));
+  for (const t of r.tasks) {
+    const card = ui('div', 'sc-row');
+    card.append(
+      ui('b', '', t.title),
+      ui(
+        'p',
+        '',
+        (t.kind === 'taps'
+          ? t.target + ' нажатий · '
+          : t.kind === 'balance'
+          ? cw(t.target, 0) + ' CW · '
+          : '') + cw(t.reward) + ' CW · ' + (t.enabled ? 'Включено' : 'Приостановлено'),
+      ),
+      taskButton('Изменить', () => {
+        $('adminTaskTitle').value = t.title;
+        $('adminTaskGoal').value = t.target;
+        $('adminTaskReward').value = t.reward;
+        $('adminTaskGoal').disabled = ['community', 'daily'].includes(t.kind);
+        $('adminTaskGoal').placeholder = t.kind === 'balance' ? 'Баланс CW' : 'Число нажатий';
+        $('scTaskHint').textContent = ({
+          daily: 'Награда раз в 24 часа',
+          taps: 'Цель в нажатиях за 24 часа',
+          community: 'Подписка на сообщество, один раз',
+          balance: 'Цель по балансу CW, один раз',
+        })[t.kind] + '. Изменения не сбросят историю получения.';
+        $('adminTaskCreate').dataset.code = t.code;
+        put('adminTaskCreate', 'СОХРАНИТЬ');
+        $('scCancelTask').hidden = false;
+        $('adminTaskTitle').scrollIntoView({ block: 'center' });
+      }),
+      taskButton(t.enabled ? 'Отключить' : 'Включить', async () => {
+        await command('admin_toggle_task', { code: t.code, enabled: !t.enabled });
+        await adminTaskList();
+        refreshTasks().catch(report);
+      }),
+    );
+    list.append(card);
+  }
+}
+onBtn($('adminTaskCreate'), async () => {
+  await command('admin_save_task', {
+    title: valueOf('adminTaskTitle'),
+    target: valueOf('adminTaskGoal'),
+    reward: valueOf('adminTaskReward').replace(',', '.'),
+    code: $('adminTaskCreate').dataset.code || '',
+  });
+  resetTask();
+  await adminTaskList();
+  refreshTasks().catch(report);
+  report('Задание сохранено');
+});
+let reqVersion = 0;
+async function tickets(asAdmin, offset = 0) {
+  const version = ++reqVersion;
+  const list = $(asAdmin ? 'adminRequestsList' : 'scMyRequests');
+  const topic = asAdmin ? valueOf('scTopic') : '';
+  const result = await gameRequest(asAdmin ? 'admin_requests' : 'my_requests', { topic, offset });
+  if (version !== reqVersion) return;
+  list.replaceChildren(ui('small', '', asAdmin ? 'ОБРАЩЕНИЯ' : 'МОИ ОБРАЩЕНИЯ'));
+  for (const item of result.tickets) {
+    const card = ui('div', 'sc-row');
+    const access = item.topic === 'private_access';
+    card.append(
+      ui('b', '', topics[item.topic] + ' · ' + (access ? accessStates : ticketState)[item.status]),
+      ui(
+        'small',
+        '',
+        (item.sender ? item.sender + ' · ' : '') + new Date(item.created_at).toLocaleString('ru-RU'),
+      ),
+      ui('p', '', item.body),
+    );
+    if (item.response) card.append(ui('strong', '', 'Ответ'), ui('p', '', item.response));
+    if (access) accessControls(card, item, asAdmin, offset);
+    else if (asAdmin && ['new', 'review'].includes(item.status)) {
+      const input = ui('textarea');
+      input.placeholder = 'Ответ игроку';
+      input.maxLength = 700;
+      input.value = item.response || '';
+      card.append(input);
+      for (const state of ['review', 'resolved', 'declined']) {
+        card.append(taskButton(ticketState[state], async () => {
+          await command('admin_reply', {
+            id: item.id,
+            status: state,
+            response: input.value,
+            version: item.updated_at,
+          });
+          await tickets(true, offset);
+        }));
+      }
+    }
+    list.append(card);
+  }
+  if (!result.tickets.length) list.append(ui('p', '', 'Обращений нет'));
+  if (offset) list.append(taskButton('Назад', () => tickets(asAdmin, offset - 40)));
+  if (result.tickets.length === 40) {
+    list.append(taskButton('Далее', () => tickets(asAdmin, offset + 40)));
+  }
+}
+for (const [key, title] of Object.entries(topics)) {
+  $('scTopic').append(new Option(title, key));
+  if (key !== 'private_access') $('scNewTopic').append(new Option(title, key));
+}
+$('scNewTopic').value = 'support';
+$('scTopic').addEventListener('change', () => tickets(true).catch(report));
+onBtn($('scReqRefresh'), () => tickets(true));
+onBtn($('scMyRefresh'), () => tickets(false));
+onBtn($('scOpenInbox'), () => showScreen('inbox'));
+onBtn($('scInboxBack'), () => showScreen('settings'));
+onBtn($('scSend'), async () => {
+  const body = valueOf('scBody');
+  if (!body) throw new Error('Напиши сообщение');
+  await command('new_request', { topic: valueOf('scNewTopic'), body });
+  $('scBody').value = '';
+  await tickets(false);
+  report('Отправлено администрации');
+});
+
+function passiveAd(c) {
+  return ['banner', 'video'].includes(c.type) && !(+c.reward > 0) &&
+    (c.displayOnly === true || (c.displayOnly == null && c.placement === 'home' && !c.link));
+}
+function adInputs() {
+  const kind = valueOf('adCampaignType');
+  const video = kind === 'video',
+    channel = kind === 'channel',
+    manual = kind === 'manual',
+    partner = channel || manual;
+  if (partner && !['challenges', 'specialChallenges'].includes(valueOf('adCampaignPlacement'))) {
+    $('adCampaignPlacement').value = 'challenges';
+  }
+  for (const option of $('adCampaignPlacement').options) {
+    option.disabled = partner && !['challenges', 'specialChallenges'].includes(option.value);
+  }
+  $('scChannelFields').hidden = !channel;
+  $('scVideoFields').hidden = !video;
+  $('scMediaFields').hidden = partner;
+  const mission = ['challenges', 'specialChallenges'].includes(valueOf('adCampaignPlacement'));
+  const eligible = (kind === 'banner' || video) && !mission;
+  $('scPassiveFields').hidden = !eligible;
+  const passive = eligible && $('adDisplayOnly').checked;
+  $('scLinkFields').hidden = passive;
+  $('adCampaignLink').disabled = passive;
+  $('scRewardFields').hidden = !(partner || (mission && video));
+  put(
+    'adPassiveHint',
+    passive
+      ? (video
+        ? 'Видео повторяется без звука, кнопок и переходов.'
+        : 'Баннер без кнопок и переходов. Прокрутка страницы остаётся доступной.')
+      : 'Можно добавить ссылку для перехода к партнёру.',
+  );
+  put(
+    'scMediaLabel',
+    kind === 'carousel'
+      ? 'Ссылки на изображения HTTPS через |'
+      : video
+      ? 'Прямая ссылка на видео · HTTPS'
+      : kind === 'banner'
+      ? 'Прямая ссылка на баннер · HTTPS'
+      : 'Изображение · HTTPS',
+  );
+  put(
+    'scMissionLabel',
+    channel
+      ? 'Канал Telegram · подписка'
+      : manual
+      ? 'Партнёр · проверка заявки'
+      : 'Видео · зачтённые просмотры',
+  );
+  put(
+    'scMissionHint',
+    channel
+      ? 'Подписку подтверждает Telegram. Добавь бота администратором канала. Ссылка может вести на приглашение этого канала.'
+      : manual
+      ? 'Укажи условие и способ сверки с партнёром. Выполнение подтверждается в разделе «Заявки партнёров».'
+      : 'Для задания выбери Club Challenges или Special Challenges. Укажи прямую ссылку на видео, его длительность и общую награду. Для обычной рекламы оставь награду 0.',
+  );
+  $('adCampaignMissionDetails').placeholder = manual
+    ? 'Что нужно выполнить и какой публичный код указать'
+    : channel
+    ? 'Подписаться на канал и нажать «Проверить»'
+    : 'Условия задания для игрока';
+  $('adCampaignLink').placeholder = channel ? 'https://t.me/...' : 'https://...';
+}
+for (const id of ['adCampaignType', 'adCampaignPlacement', 'adDisplayOnly']) {
+  $(id).addEventListener('change', adInputs);
+}
+let quickMission = false;
+onBtn($('scPartnerShortcut'), () => {
+  if (!isAdmin) return;
+  quickMission = true;
+  showScreen('adminAdvertising');
+});
+function normalizeAd(data) {
+  if (data.start && data.end && data.start >= data.end) throw new Error('Проверь время окончания');
+  if (!data.name) throw new Error('Укажи название');
+  const partner = ['channel', 'manual'].includes(data.type);
+  if (data.type !== 'channel') data.channel = '';
+  if (partner) data.media = '';
+  if (data.type !== 'video') {
+    data.seconds = '0';
+    data.goal = '10';
+    if (!partner) data.reward = '0';
+  }
+  data.reward = (data.reward || '0').replace(/\s+/g, '').replace(',', '.');
+  if (data.type === 'channel') {
+    const chat = data.channel.replace(/^https:\/\/t\.me\/([a-z0-9_]+)\/?$/i, '@$1');
+    data.channel = /^[a-zA-Z]/.test(chat) ? '@' + chat : chat;
+    if (!/^(@[a-zA-Z][a-zA-Z0-9_]{3,31}|-100[0-9]{5,15})$/.test(data.channel)) {
+      throw new Error('Укажи @имя канала или числовой ID канала');
+    }
+    if (!data.link && data.channel.startsWith('@')) data.link = 'https://t.me/' + data.channel.slice(1);
+    if (!/^https:\/\/t\.me\/[^\s]+$/i.test(data.link)) {
+      throw new Error('Нужна ссылка на канал в Telegram');
+    }
+  }
+  if (data.type === 'manual' && (data.missionDetails.length < 2 || data.missionDetails.length > 480)) {
+    throw new Error('Опиши условие и подтверждение, до 480 символов');
+  }
+  if (partner && (!secureLink(data.link) || !(+data.reward > 0))) {
+    throw new Error('Укажи ссылку HTTPS и сумму награды');
+  }
+  if (!/^\d{1,8}([.]\d{1,2})?$/.test(data.reward)) throw new Error('Проверь сумму награды в CW');
+  if (+data.reward > 0 && !['challenges', 'specialChallenges'].includes(data.placement)) {
+    throw new Error('Выбери CLUB CHALLENGES или SPECIAL CHALLENGES');
+  }
+  if (data.type === 'video' && +data.reward > 0) {
+    if (!(+data.seconds >= 1 && +data.seconds <= 3600 && Number.isInteger(+data.seconds))) {
+      throw new Error('Укажи длительность ролика от 1 до 3600 секунд');
+    }
+    if (!/^(?:[1-9]\d?|100)$/.test(data.goal)) throw new Error('Укажи от 1 до 100 просмотров');
+  }
+  if (data.type === 'video' && !+data.reward) data.goal = '10';
+}
+let reviewVersion = 0;
+async function reviewList(offset = 0) {
+  const stamp = ++reviewVersion;
+  const out = await gameRequest('admin_reviews', { offset });
+  if (!isAdmin || stamp !== reviewVersion) return;
+  const dest = $('scReviewList');
+  dest.replaceChildren();
+  put('scReviewCount', out.total);
+  if (!out.total) dest.append(ui('p', 'sc-help', 'Новых заявок пока нет.'));
+  for (const item of out.reviews) {
+    const card = ui('div', 'sc-review sc-row');
+    const sender = item.username ? '@' + item.username + ' · ' + item.account : item.account;
+    const comment = ui('input');
+    comment.maxLength = 240;
+    comment.placeholder = 'Комментарий к решению';
+    comment.setAttribute('aria-label', 'Комментарий к решению');
+    card.append(
+      ui('small', '', sender),
+      ui('b', '', item.name + ' · ' + cw(item.reward) + ' CW'),
+      ui('p', '', item.terms),
+      ui('p', 'sc-proof', item.proof),
+      ui('small', '', new Date(item.submitted_at).toLocaleString('ru-RU')),
+    );
+    if (item.self) card.append(ui('p', 'sc-help', 'Свою заявку может проверить другой администратор.'));
+    else {
+      const review = async (decision) => {
+        const reply = comment.value.trim();
+        if (decision === 'declined' && reply.length < 2) {
+          throw new Error('Укажи, что нужно исправить игроку.');
+        }
+        if (
+          decision === 'approved' &&
+          !confirm(
+            'Условие проверено у партнёра? Начислить ' + cw(item.reward) + ' CW игроку ' + sender + '?',
+          )
+        ) return;
+        if (card.dataset.locked) return;
+        card.dataset.locked = '1';
+        try {
+          const r = await command('admin_review', { submission: item.submission, decision, reply });
+          report(r.reward ? 'Игроку начислено ' + cw(r.reward) + ' CW' : 'Заявка возвращена игроку');
+          await adminAds();
+          await loadFeed();
+        } finally {
+          delete card.dataset.locked;
+        }
+      };
+      card.append(
+        comment,
+        taskButton('Подтвердить', () => review('approved')),
+        taskButton('Вернуть', () => review('declined')),
+      );
+    }
+    dest.append(card);
+  }
+  if (offset > 0) dest.append(taskButton('Назад', () => reviewList(Math.max(0, offset - 15))));
+  if (offset + 15 < out.total) dest.append(taskButton('Далее', () => reviewList(offset + 15)));
+}
+function campaignStats(c) {
+  const summary = ui('div', 'sc-ad-stats');
+  const rows = [['Показы', c.impressions + (c.limit ? ' / ' + c.limit : '')], ['Переходы', c.clicks]];
+  if (+c.reward > 0) {
+    if (c.type === 'video') rows.push(['Досмотры', c.finishes]);
+    rows.push(['Участники', c.participants], ['Начисления', c.paid]);
+    if (c.type === 'manual') rows.push(['Ожидают', c.pending]);
+  }
+  for (const [name, value] of rows) {
+    const tile = ui('div');
+    tile.append(ui('small', '', name), ui('strong', '', String(value ?? 0)));
+    summary.append(tile);
+  }
+  if (+c.reward > 0) {
+    summary.append(
+      ui(
+        'p',
+        '',
+        (c.type === 'video' ? 'Цель · ' + (c.goal || 10) + ' просмотров  /  ' : 'Награда · ') +
+          cw(c.reward) + ' CW',
+      ),
+    );
+  }
+  return summary;
+}
+const adFields = {
+  Name: 'name',
+  Description: 'description',
+  Type: 'type',
+  Media: 'media',
+  Link: 'link',
+  Placement: 'placement',
+  Start: 'start',
+  End: 'end',
+  ImpressionLimit: 'limit',
+  Advertiser: 'advertiser',
+  MissionDetails: 'missionDetails',
+  Reward: 'reward',
+  Seconds: 'seconds',
+  Goal: 'goal',
+  Channel: 'channel',
+};
+function adForm(open, campaign = {}) {
+  $('adCreateCard').classList.toggle('ad-form-open', open);
+  put('adCreateToggle', open ? '− ЗАКРЫТЬ ФОРМУ' : '+ НОВАЯ КАМПАНИЯ');
+  $('adCampaignCreate').dataset.edit = campaign.id || '';
+  put('adCampaignCreate', campaign.id ? 'СОХРАНИТЬ' : 'СОЗДАТЬ КАМПАНИЮ');
+  for (const [suffix, prop] of Object.entries(adFields)) {
+    const el = $('adCampaign' + suffix);
+    let v = campaign[prop] ?? (prop === 'goal' ? 10 : undefined);
+    if (v && el.type === 'datetime-local') {
+      const time = new Date(v);
+      v = new Date(time.getTime() - time.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+    el.value = v ?? (el.options?.[0]?.value || '');
+  }
+  $('adDisplayOnly').checked = campaign.id ? passiveAd(campaign) : true;
+  adInputs();
+}
+onBtn($('adCreateToggle'), () => adForm(!$('adCreateCard').classList.contains('ad-form-open')));
+onBtn($('adCampaignCreate'), async () => {
+  const data = { id: $('adCampaignCreate').dataset.edit || '' };
+  for (const [suffix, prop] of Object.entries(adFields)) {
+    const el = $('adCampaign' + suffix);
+    let v = el.value.trim();
+    if (v && el.type === 'datetime-local') v = new Date(v).toISOString();
+    if (!v && el.type === 'number') v = '0';
+    data[prop] = v;
+  }
+  data.displayOnly = !$('scPassiveFields').hidden && $('adDisplayOnly').checked;
+  if (data.displayOnly) data.link = '';
+  if ($('scRewardFields').hidden) {
+    data.reward = '0';
+    data.seconds = '0';
+    data.goal = '10';
+    data.missionDetails = '';
+  }
+  if (['video', 'banner'].includes(data.type) && !secureLink(data.media)) {
+    throw new Error('Вставь прямую HTTPS-ссылку на файл');
+  }
+  normalizeAd(data);
+  await command('admin_save_ad', data);
+  adForm(false);
+  await adminAds();
+  await loadFeed();
+  report('Кампания сохранена');
+});
+function adStatus(c) {
+  const now = Date.now() + state.serverTimeOffset;
+  if (c.status !== 'active') return 'На паузе';
+  if (c.end && Date.parse(c.end) <= now) return 'Завершено';
+  if (c.start && Date.parse(c.start) > now) return 'Запланировано';
+  if (c.limit > 0 && c.impressions >= c.limit) return 'Лимит исчерпан';
+  return 'В эфире';
+}
+async function adminAds() {
+  const [{ campaigns }] = await Promise.all([gameRequest('admin_ads'), reviewList()]);
+  if (!isAdmin) return;
+  const list = $('adCampaignList');
+  list.replaceChildren();
+  const count = campaigns.filter((c) => adStatus(c) === 'В эфире').length;
+  put('adTotalCampaigns', campaigns.length);
+  put('adActiveCampaigns', count);
+  put('adPausedCampaigns', campaigns.filter((c) => c.status === 'paused').length);
+  for (const key of ['Impressions', 'Clicks']) {
+    put(
+      'adTotal' + key,
+      campaigns.reduce((sum, c) => sum + Number(c[key.toLowerCase()]), 0),
+    );
+  }
+  if (!campaigns.length) list.textContent = 'Кампаний пока нет';
+  for (const c of campaigns) {
+    const card = ui('div', 'settings-card sc-row');
+    const status = async (status) => {
+      if (status === 'archived' && !confirm('Убрать кампанию в архив?')) return;
+      await command('admin_ad_status', { id: c.id, status });
+      await adminAds();
+      await loadFeed();
+    };
+    card.append(
+      ui(
+        'small',
+        '',
+        c.placement + ' · ' + c.type + ' · ' + adStatus(c) + (passiveAd(c) ? ' · Только показ' : ''),
+      ),
+      ui('b', '', c.name),
+      campaignStats(c),
+      taskButton(
+        c.status === 'active' ? 'Пауза' : 'Запуск',
+        () => status(c.status === 'active' ? 'paused' : 'active'),
+      ),
+      taskButton('Изменить', () => {
+        adForm(true, c);
+        $('adCreateToggle').scrollIntoView({ block: 'center' });
+      }),
+      taskButton('В архив', () => status('archived')),
+    );
+    list.append(card);
+  }
+}
+const placements = {
+  home: ['homeAdvertising', 'homeAdContent'],
+  club: ['clubAdvertising', 'clubAdContent'],
+  store: ['storeAdvertising', 'storeAdContent'],
+  specialChallenges: ['specialChallengesAdvertising', 'specialChallengesAdContent'],
+  tasks: ['scAds', 'scAdsList'],
+  challenges: ['partnerMissionsList', 'partnerMissionsList'],
+};
+let adVersion = 0, adObserver, feedKey = '';
+const visibleAds = new Map();
+function syncVisibleAds() {
+  for (const [card, show] of visibleAds) {
+    if (!card.isConnected) {
+      visibleAds.delete(card);
+      continue;
+    }
+    if (document.hidden || card.closest('[hidden]')) card.querySelector('video')?.pause();
+    else show();
+  }
+}
+document.addEventListener('visibilitychange', syncVisibleAds);
+window.addEventListener('pageshow', syncVisibleAds);
+window.addEventListener('pagehide', () => {
+  for (const el of visibleAds.keys()) el.querySelector('video')?.pause();
+});
+function secureLink(v) {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && !u.username && !u.password ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+function partnerCard(card, c, shown) {
+  const channel = c.type === 'channel';
+  const paid = !!c.claimed;
+  const waiting = c.review === 'pending';
+  const status = paid
+    ? 'Начислено ✓'
+    : waiting
+    ? 'На проверке'
+    : channel
+    ? 'Подписка на канал'
+    : 'По подтверждению партнёра';
+  const top = ui('div', 'sc-mission-summary');
+  top.append(ui('span', '', status), ui('strong', '', '+' + cw(c.reward) + ' CW'));
+  card.append(top);
+  if (c.missionDetails) card.append(ui('p', 'sc-help', c.missionDetails));
+  if (c.reply) card.append(ui('p', 'sc-proof', c.reply));
+  if (paid) return;
+  if (waiting) {
+    card.append(
+      ui('p', 'sc-help', 'После подтверждения награда поступит на баланс.'),
+      taskButton('Проверить статус', async () => {
+        await Promise.all([loadFeed(), refreshClub(), historyView()]);
+      }),
+    );
+    return;
+  }
+  const params = { id: c.id, expected: c.reward, link: c.link, terms: c.missionDetails || '' };
+  if (channel) {
+    card.append(
+      ui(
+        'p',
+        'sc-help',
+        'Telegram проверит подписку · ' + (c.channel.startsWith('@') ? c.channel : 'закрытый канал'),
+      ),
+    );
+    const check = taskButton('Проверить подписку', async () => {
+      await shown();
+      const r = await changePlayer('channel_claim', params);
+      check.disabled = true;
+      check.textContent = 'Начислено ✓';
+      report('+' + cw(r.reward) + ' CW');
+      await Promise.all([loadFeed(), historyView()]);
+    });
+    check.classList.add('sc-action');
+    card.append(check);
+    return;
+  }
+  const label = ui('label', 'sc-confirm-label', 'Подтверждение для администратора');
+  const code = ui('input', 'sc-evidence');
+  code.maxLength = 240;
+  code.autocomplete = 'off';
+  code.placeholder = 'Имя или номер заявки';
+  label.append(code);
+  const submit = taskButton(
+    c.review === 'declined' ? 'Отправить повторно' : 'Отправить на проверку',
+    async () => {
+      const proof = code.value.trim();
+      if (proof.length < 2) throw new Error('Введи публичное имя или номер заявки');
+      await shown();
+      await command('ad_submit', { ...params, proof });
+      submit.disabled = true;
+      submit.textContent = 'На проверке';
+      code.value = '';
+      report('Заявка на проверке');
+      feedKey = '';
+      await loadFeed();
+    },
+  );
+  submit.classList.add('sc-action');
+  card.append(
+    label,
+    ui('p', 'sc-help', 'Укажи только публичные данные. Пароли и коды входа здесь не нужны.'),
+    submit,
+  );
+}
+async function loadFeed() {
+  const version = ++adVersion;
+  const { campaigns } = await gameRequest('feed');
+  if (version !== adVersion) return;
+  const key = JSON.stringify(campaigns);
+  if (key === feedKey) return;
+  if (
+    [...document.querySelectorAll('.sc-ad .sc-evidence')].some((el) =>
+      (el.value || el === document.activeElement) && el.getClientRects().length
+    )
+  ) return;
+  // Do not tear down the media element while a player is watching a mission.
+  if (
+    Array.from(document.querySelectorAll('.sc-ad video[data-mission]')).some((v) =>
+      v.dataset.finishing || (!v.ended && (!v.paused || v.currentTime > 0) && v.getClientRects().length)
+    )
+  ) return;
+  feedKey = key;
+  adObserver?.disconnect();
+  for (const el of visibleAds.keys()) el.querySelector('video')?.pause();
+  visibleAds.clear();
+  const track = new WeakMap();
+  adObserver = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const elem = e.target.closest('.sc-ad');
+      if (!elem) continue;
+      if (e.intersectionRatio >= .5 && e.isIntersecting && elem.isConnected && track.has(elem)) {
+        const show = track.get(elem);
+        visibleAds.set(elem, show);
+        if (!document.hidden) show();
+      } else {
+        visibleAds.delete(elem);
+        delete elem.dataset.seen;
+        elem.querySelector('video')?.pause();
+      }
+    }
+  }, {
+    threshold: [0, 0.5],
+    rootMargin: '0px 0px -' +
+      Math.ceil(document.querySelector('nav.premium-nav')?.getBoundingClientRect().height || 0) +
+      'px 0px',
+  });
+  for (const [placement, [outer, node]] of Object.entries(placements)) {
+    const holder = $(outer), dest = $(node), items = campaigns.filter((c) => c.placement === placement);
+    holder.hidden = !items.length && placement !== 'challenges';
+    dest.replaceChildren();
+    if (!items.length && placement === 'challenges') dest.textContent = 'Активных кампаний пока нет';
+    for (const c of items) {
+      const card = ui('div', 'settings-card sc-ad');
+      const passive = passiveAd(c);
+      if (passive) {
+        card.dataset.passive = 'true';
+        card.inert = true;
+        card.draggable = false;
+      }
+      card.append(
+        ui('small', 'home-ad-label', 'РЕКЛАМА · ' + (c.advertiser || 'PARTNER')),
+        ui('h3', 'home-ad-title', c.name),
+        ui('p', 'home-ad-description', c.description || ''),
+      );
+      const record = (act) => command(act, { id: c.id });
+      let receipt, recorded = 0;
+      const shown = () => {
+        if (Date.now() - recorded >= 30000) {
+          receipt = null;
+          recorded = Date.now();
+        }
+        return receipt ??= record('ad_show').catch((e) => {
+          receipt = null;
+          if (e.code === 'NOT_FOUND' || e.code === 'OUTDATED') {
+            visibleAds.delete(card);
+            card.querySelector('video')?.pause();
+            card.remove();
+          }
+          throw e;
+        });
+      };
+      const visible = () =>
+        !document.hidden && $('scWelcome').hidden && card.isConnected && visibleAds.has(card) &&
+        !card.closest('[hidden]');
+      const seen = () => {
+        if (!visible() || (passive && card.dataset.seen)) return;
+        if (passive) card.dataset.seen = '1';
+        shown().catch(() => {
+          delete card.dataset.seen;
+        });
+      };
+      const broken = () => {
+        if (!passive) return;
+        visibleAds.delete(card);
+        adObserver?.unobserve(card.querySelector('.home-ad-media') || card);
+        card.hidden = true;
+        if (!dest.querySelector('.sc-ad:not([hidden])')) holder.hidden = true;
+      };
+      track.set(card, () => {
+        if (!visible()) return;
+        const clip = card.querySelector('video:not([data-mission])');
+        if (clip?.muted) clip.play().catch(() => {});
+        const pic = card.querySelector('img');
+        if (
+          !passive || (pic?.complete && pic.naturalWidth) ||
+          (clip && !clip.paused && clip.readyState >= 2)
+        ) seen();
+      });
+      const media = String(c.media || '').split('|').map(secureLink).filter(Boolean);
+      if (media.length && c.type === 'video') {
+        const video = ui('video', 'home-ad-media');
+        video.controls = !passive;
+        if (passive) {
+          video.defaultMuted = true;
+          video.setAttribute('muted', '');
+          video.setAttribute('playsinline', '');
+          video.setAttribute('webkit-playsinline', '');
+          video.setAttribute('disablepictureinpicture', '');
+          video.setAttribute('disableremoteplayback', '');
+          video.disablePictureInPicture = true;
+          video.disableRemotePlayback = true;
+          video.draggable = false;
+          video.tabIndex = -1;
+          video.addEventListener('error', broken, { once: true });
+          video.addEventListener('playing', () => {
+            if (visible()) seen();
+            else video.pause();
+          });
+        }
+        video.playsInline = true;
+        video.muted = true;
+        video.preload = 'metadata';
+        video.src = media[0];
+        card.append(video);
+        if (['challenges', 'specialChallenges'].includes(placement) && +c.reward > 0) {
+          video.dataset.mission = '1';
+          const goal = Number(c.goal) || 10;
+          const note = ui(
+            'p',
+            '',
+            [c.missionDetails, 'Цель · ' + goal + ' полных просмотров'].filter(Boolean).join(' · '),
+          );
+          const badge = ui('span');
+          const summary = ui('div', 'sc-mission-summary');
+          summary.append(badge, ui('strong', '', '+' + cw(c.reward) + ' CW'));
+          const bar = ui('progress');
+          bar.max = goal;
+          bar.setAttribute('aria-label', 'Полные просмотры');
+          let claimed = c.claimed, views = c.views, start = null;
+          const btn = taskButton('Получить ' + cw(c.reward) + ' CW', async () => {
+            const r = await changePlayer('ad_claim', { id: c.id });
+            claimed = r.claimed;
+            report('+' + cw(r.reward) + ' CW');
+            refresh();
+            historyView().catch(report);
+          });
+          function refresh() {
+            badge.textContent = 'Досмотры · ' + views + ' / ' + goal;
+            bar.value = views;
+            btn.disabled = claimed || views < goal;
+            if (claimed) btn.textContent = 'Получено ✓';
+          }
+          btn.classList.add('sc-action');
+          card.append(note, summary, bar, btn);
+          refresh();
+          let previous = 0, watched = 0, startedAt = 0;
+          video.addEventListener('timeupdate', () => {
+            const elapsed = video.currentTime - previous;
+            if (!video.seeking && !document.hidden && elapsed > 0 && elapsed < 1.6) watched += elapsed;
+            previous = video.currentTime;
+          });
+          video.addEventListener('seeking', () => {
+            previous = video.currentTime;
+          });
+          video.addEventListener('play', () => {
+            if (video.dataset.finishing) {
+              video.pause();
+              return;
+            }
+            if (!start && !claimed && views < goal) {
+              previous = 0;
+              watched = 0;
+              startedAt = 0;
+              video.playbackRate = 1;
+              start = shown().then(() => record('ad_start')).then((r) => {
+                startedAt = Date.now();
+                return r;
+              }).catch((e) => {
+                report(e);
+                start = null;
+                return false;
+              });
+            }
+          });
+          video.addEventListener('ended', async () => {
+            const old = start;
+            if (!old || video.dataset.finishing) return;
+            video.dataset.finishing = '1';
+            badge.textContent = 'Проверяем просмотр…';
+            try {
+              if (!(await old)) return;
+              if (
+                Number.isFinite(video.duration) &&
+                watched < video.duration - Math.min(1, video.duration * .1)
+              ) {
+                report('Для зачёта посмотри ролик без перемотки');
+                return;
+              }
+              const wait = Math.max(
+                0,
+                startedAt + Math.max(1, Number(c.seconds) || 1) * 1000 - Date.now(),
+              );
+              if (wait > 3500) throw new Error('Продолжительность ролика отличается от условия задания');
+              if (wait > 0) await sleep(wait + 60);
+              const r = await record('ad_finish');
+              views = r.views;
+            } catch (e) {
+              report(e);
+            } finally {
+              start = null;
+              delete video.dataset.finishing;
+              refresh();
+            }
+          });
+        } else {
+          video.loop = true;
+        }
+      } else if (media.length) {
+        const roll = ui('div', 'sc-slides');
+        for (const url of c.type === 'carousel' ? media : media.slice(0, 1)) {
+          const image = ui('img', 'home-ad-media');
+          if (passive) {
+            image.draggable = false;
+            image.addEventListener('load', seen, { once: true });
+            image.addEventListener('error', broken, { once: true });
+          }
+          image.src = url;
+          image.loading = 'lazy';
+          image.alt = c.name;
+          roll.append(image);
+        }
+        card.append(roll);
+      }
+      const url = passive ? '' : secureLink(c.link);
+      if (url) {
+        const link = ui(
+          'a',
+          'home-ad-link',
+          c.type === 'channel'
+            ? 'Открыть канал ›'
+            : c.type === 'manual'
+            ? 'Перейти к партнёру ›'
+            : 'Подробнее ›',
+        );
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.addEventListener('click', () => shown().then(() => record('ad_click')).catch(() => {}));
+        card.append(link);
+      }
+      if (['channel', 'manual'].includes(c.type)) partnerCard(card, c, shown);
+      dest.append(card);
+      const target = passive ? card.querySelector('.home-ad-media') : card;
+      if (target) adObserver.observe(target);
+    }
+  }
+}
+setInterval(() => {
+  if (!ready || document.hidden) return;
+  if (['home', 'club', 'tasks', 'clubChallenges', 'store'].some((key) => !$(key + 'Screen').hidden)) {
+    loadFeed().catch(() => {});
+  }
+  if (!$('tasksScreen').hidden || !$('clubChallengesScreen').hidden) refreshTasks().catch(() => {});
+  if (
+    ['home', 'store', 'wheel', 'exchange', 'stars', 'gifts', 'games', 'gamesRequest'].some((x) =>
+      !$(x + 'Screen').hidden
+    ) && !queue.length && !sending && !wheelTurn
+  ) {
+    refreshClub().catch(() => {});
+  }
+}, 60000);
+onBtn($('scAdRefresh'), adminAds);
+
+function collectionClock() {
+  const until = Date.parse(settings?.collectionEnd || '');
+  const left = until - Date.now() - state.serverTimeOffset;
+  const closed = Number.isFinite(until) && left <= 0;
+  const ru = currentLanguage === 'ru';
+  for (const product of nftProducts) {
+    const el = $('timer-' + product.id);
+    if (!el) continue;
+    const btn = el.parentElement.querySelector('[data-nft-id]');
+    const owned = nftOwned.includes(product.id);
+    el.hidden = !Number.isFinite(until) || owned;
+    if (closed && !owned) {
+      btn.disabled = true;
+      btn.dataset.expired = '1';
+    } else if (btn.dataset.expired) {
+      delete btn.dataset.expired;
+      btn.disabled = owned;
+    }
+    if (!el.hidden) {
+      put(
+        el.id,
+        closed
+          ? (ru ? 'ВЫПУСК ЗАВЕРШЁН' : 'DROP ENDED')
+          : (ru ? 'ОСТАЛОСЬ ' : 'ENDS IN ') + Math.floor(left / 86400000) + (ru ? ' ДН. ' : 'D ') +
+            clockLabel(left % 86400000),
+      );
+    }
+  }
+}
+let closet = [];
+function showCloset() {
+  const ru = currentLanguage === 'ru';
+  const panel = $('scCloset');
+  panel.hidden = !closet.length;
+  const container = $('scOwned');
+  container.replaceChildren();
+  put('scClosetTitle', (ru ? 'Моя коллекция · ' : 'My collection · ') + closet.length);
+  for (const item of products) {
+    const owned = closet.find((x) => x.id === item.id);
+    if (!owned) continue;
+    const row = ui('div', 'sc-owned-row');
+    const icon = ui('img');
+    icon.src = item.image;
+    icon.alt = '';
+    icon.loading = 'lazy';
+    const name = ui('b', '', item.name);
+    const subtitle = owned.expires
+      ? (owned.equipped ? (ru ? 'Надето · ' : 'Equipped · ') : '') + (ru ? 'До ' : 'Until ') +
+        new Date(owned.expires).toLocaleString(ru ? 'ru-RU' : 'en-GB', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : (ru ? 'Карточка · бессрочно' : 'Card · permanent');
+    name.append(ui('small', '', subtitle));
+    row.append(icon, name);
+    container.append(row);
+  }
+}
+function applyInventory(list) {
+  closet = list.filter((i) => !i.expires || Date.parse(i.expires) > Date.now() + state.serverTimeOffset);
+  nftOwned = closet.filter((i) => !i.expires).map((i) => i.id);
+  ownedHatSkins = closet.filter((i) => i.expires).map((i) => i.id);
+  showCloset();
+  const chosen = closet.find((i) => i.equipped)?.id || '';
+  if (chosen !== equippedHatSkin) {
+    equippedHatSkin = chosen;
+    applyEquippedHatSkin();
+  }
+  renderNftProducts();
+  collectionClock();
+  renderHatSkins();
+}
+$('storeScreen').addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-nft-id],button[data-skin-id]');
+  if (!button || button.disabled || !ready) return;
+  const item = button.dataset.skinId || button.dataset.nftId;
+  const equip = item === 'default' || ownedHatSkins.includes(item);
+  const entry = [...hatSkins, ...nftProducts].find((e) => e.id === item);
+  if (
+    !equip &&
+    (!entry ||
+      !confirm(
+        entry.name + (item.startsWith('skin') ? ' · 7 дней' : '') + ' · ' + cw(entry.price) + ' CW?',
+      ))
+  ) return;
+  button.disabled = true;
+  try {
+    const r = await changePlayer(
+      equip ? 'equip_skin' : 'buy_item',
+      equip ? { item } : { item, expected: entry.price },
+    );
+    applyInventory(r.inventory);
+    report(equip ? 'Шляпа выбрана' : 'Добавлено в коллекцию');
+  } catch (e) {
+    button.disabled = false;
+    if (['PRICE_CHANGED', 'ALREADY_OWNED', 'COLLECTION_CLOSED'].includes(e.code)) {
+      await refreshClub().catch(() => {});
+    }
+    report(e);
+  }
+});
+setInterval(() => {
+  if (closet.some((i) => i.expires && Date.parse(i.expires) <= Date.now() + state.serverTimeOffset)) {
+    applyInventory(closet);
+  }
+}, 10000);
+
+let hatMotion, lastBurst;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const tapWaiters = new Set();
+async function waitForTaps() {
+  if (!queue.length && !sending) return;
+  if (ready && !sending) wake();
+  if (ready && (queue.length || sending)) {
+    await new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        tapWaiters.delete(done);
+        resolve();
+      };
+      const timer = setTimeout(done, 4500);
+      tapWaiters.add(done);
+    });
+  }
+  if (queue.length || sending) throw new Error('Сначала дождись синхронизации нажатий');
+}
+function clockLabel(diff) {
+  const sec = Math.max(0, Math.ceil(diff / 1000));
+  return [Math.floor(sec / 3600), Math.floor(sec % 3600 / 60), sec % 60].map((n) =>
+    String(n).padStart(2, '0')
+  ).join(':');
+}
+// Server snapshots · CROWN CLUB
+let club = null, channelURL = 'https://t.me/shlyapacoin_channel', refreshingClub = false;
+let lastCheck = 0, dailyReady = null, pointsPack = 0, prefVersion = 0;
+const giftNames = ['Обычный', 'Редкий', 'Премиальный', 'Эпический', 'Легендарный'];
+const marks = ['✧', '❖', '✦', '♜', '♛'];
+const assetName = (id) =>
+  id === 'stars'
+    ? 'Club Stars'
+    : id === 'points'
+    ? 'Club Points'
+    : (marks[Number(id.slice(-1)) - 1] || '') + ' ' + (giftNames[Number(id.slice(-1)) - 1] || '');
+const clubNow = () => Date.now() + state.serverTimeOffset;
+function showCollection() {
+  showRates();
+  const rates = catalog();
+  put('scReloadOrders', currentLanguage === 'ru' ? 'Обновить' : 'Refresh');
+  const values = club?.collection || {};
+  const bag = [];
+  if (club?.active_gift) bag.push(assetName(club.active_gift));
+  if (values.stars) bag.push('✦ ' + cw(values.stars, 0));
+  if (values.points) bag.push('◈ ' + cw(values.points, 0) + ' CP');
+  $('profileClub').hidden = !bag.length;
+  put('profileClub', bag.join('  ·  '));
+  put('starsHistoryList', cw(values.stars || 0, 0) + ' ✦');
+  const list = $('giftHistoryList');
+  list.replaceChildren();
+  document.querySelectorAll('#giftsScreen .gift-level').forEach((btn, n) => {
+    const id = 'gift' + (n + 1), owned = !!values[id], active = id === club?.active_gift;
+    btn.disabled = owned || !rates;
+    btn.querySelector('span').textContent = marks[n];
+    btn.querySelector('small').textContent = owned
+      ? (active ? 'В ПРОФИЛЕ' : 'В КОЛЛЕКЦИИ')
+      : rates
+      ? cw(rates.gifts[n], 0) + ' CROWNS'
+      : '—';
+    if (owned) {
+      list.append(taskButton(assetName(id) + (active ? ' · Снять' : ' · Надеть'), async () => {
+        await changePlayer('set_gift', { asset: active ? 'default' : id });
+        $('giftAnimation').hidden = true;
+        report('Профиль обновлён');
+      }));
+    }
+  });
+  if (!list.children.length) list.append(ui('p', 'sc-help', 'Здесь появятся твои знаки'));
+  put('referralInvitedCount', cw(club?.count, 0));
+  put('scInviteReward', cw(club?.inviteCredit) + ' CW');
+  put('scInviteShare', cw(club?.shareCredit) + ' CW');
+  put('referralEarnedCrowns', cw(club?.bonus) + ' CW');
+  $('goMembership').hidden = memberCardActive;
+  updateReferralLink();
+}
+function acceptClub(r, preferences = false) {
+  if (!r.club) return;
+  club = r.club;
+  if (r.channel && /^https:\/\/t\.me\/[a-zA-Z0-9_]+$/.test(r.channel)) channelURL = r.channel;
+  if (preferences && club.prefs?.language) {
+    currentLanguage = club.prefs.language;
+    soundEnabled = club.prefs.sound === true;
+    notificationsEnabled = club.prefs.notifications === true;
+    prefs.setItem('shlyapa_language', currentLanguage);
+    prefs.setItem('shlyapa_sound', String(soundEnabled));
+    prefs.setItem('shlyapa_notifications', String(notificationsEnabled));
+    applyLanguage();
+  }
+  showCollection();
+  paintClub();
+  if (+r.settled > 0) report('Daily Crown Voucher · +' + cw(r.settled) + ' CW');
+}
+async function refreshClub() {
+  if (!ready || refreshingClub) return;
+  refreshingClub = true;
+  lastCheck = Date.now();
+  try {
+    await waitForTaps();
+    await ordered(async () => {
+      const r = await gameRequest('get_club');
+      installEconomy(r.economy);
+      applyStatus(r.status);
+      setAdmin(r.is_admin);
+      updatePlayer(r.player, r.server_time);
+      acceptClub(r);
+      if (JSON.stringify(r.inventory) !== JSON.stringify(closet)) applyInventory(r.inventory);
+    });
+  } finally {
+    refreshingClub = false;
+  }
+}
+// Daily club bonus. No balance is spent. The server returns the credited CW only after the claim.
+let wheelTurn = null;
+const disk = $('wheelCircle');
+const sectors = $('wheelLabels');
+let numberFaces = [];
+let parkedIndex = -1;
+const mod360 = (degrees) => (degrees % 360 + 360) % 360;
+
+function rotateWheel(angle) {
+  disk.style.transform = 'rotate(' + angle + 'deg)';
+  const reverse = 'rotate(' + (-angle) + 'deg)';
+  for (const face of numberFaces) face.style.transform = reverse;
+}
+function wheelAt(index) {
+  if (index === parkedIndex) return;
+  parkedIndex = index;
+  rotateWheel(-360 * index / numberFaces.length);
+}
+function wheelPosition() {
+  const idx = club.daily.indexOf(club.last);
+  return idx < 0 ? 0 : idx;
+}
+// Integral of smoothstep. Velocity and acceleration match at both ends of each phase.
+const travel = (t) => t * t * t * (1 - t / 2);
+function startMotion(turn) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduce.matches || document.hidden || turn.left) return Promise.resolve();
+  const start = performance.now(), ramp = 820, speed = .48;
+  const from = -360 * turn.start / numberFaces.length;
+  const glide = (t) => from + speed * (t - ramp / 2);
+  let stopAt, braking, distance, duration, raf;
+  parkedIndex = -1;
+  disk.dataset.moving = '1';
+  return new Promise((resolve) => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(raf);
+      delete disk.dataset.moving;
+      document.removeEventListener('visibilitychange', onHide);
+      resolve();
+    };
+    const onHide = () => {
+      if (document.hidden) finish();
+    };
+    turn.cancel = finish;
+    document.addEventListener('visibilitychange', onHide);
+    const frame = (stamp) => {
+      if (turn.left || reduce.matches || document.hidden) return finish();
+      const elapsed = Math.max(0, stamp - start);
+      if (turn.target !== null && braking === undefined) {
+        // Keep turning at one speed while the network is busy. Enter the coast from that exact angle.
+        braking = Math.max(elapsed, ramp + 200);
+        const here = glide(braking), end = -360 * turn.target / numberFaces.length;
+        distance = 584 + mod360(end - here - 584);
+        stopAt = here + distance;
+        duration = 2 * distance / speed;
+      }
+      let angle;
+      if (elapsed < ramp) angle = from + speed * ramp * travel(elapsed / ramp);
+      else if (braking === undefined || elapsed < braking) angle = glide(elapsed);
+      else {
+        const t = Math.min(1, (elapsed - braking) / duration);
+        angle = stopAt - 2 * distance * travel(1 - t);
+        if (t === 1) {
+          rotateWheel(stopAt);
+          return finish();
+        }
+      }
+      rotateWheel(angle);
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  });
+}
+function paintDaily(ru, due, left) {
+  if (!Array.isArray(club.daily) || club.daily.length !== 10) {
+    $('spinButton').disabled = true;
+    return;
+  }
+  if (numberFaces.length !== club.daily.length) {
+    numberFaces = club.daily.map((value) => ui('b', '', String(value)));
+    sectors.replaceChildren(...numberFaces.map((face) => {
+      const slot = ui('span', '');
+      slot.append(face);
+      return slot;
+    }));
+    parkedIndex = -1;
+  }
+  const busy = !!wheelTurn;
+  if (!busy) wheelAt(wheelPosition());
+  $('wheelTimer').hidden = busy || due;
+  put('wheelCountdown', clockLabel(left));
+  put(
+    'spinButton',
+    busy
+      ? (ru ? 'ВРАЩЕНИЕ…' : 'SPINNING…')
+      : due
+      ? (ru ? 'КРУТИТЬ' : 'SPIN')
+      : (ru ? 'НАГРАДА ПОЛУЧЕНА' : 'CLAIMED'),
+  );
+  $('spinButton').disabled = !ready || !due || busy;
+  disk.toggleAttribute('data-landed', !busy && !due);
+}
+function paintClub() {
+  if (!club) return;
+  const ru = currentLanguage === 'ru';
+  const left = Math.max(0, (Date.parse(club.next) || 0) - clubNow()), due = left === 0;
+  put('wheelBannerDay', ru ? 'Раз в 24 часа' : 'Once every 24 hours');
+  put('wheelBannerAction', wheelTurn ? '…' : due ? (ru ? 'КРУТИТЬ ›' : 'SPIN ›') : clockLabel(left));
+  paintDaily(ru, due, left);
+  if (dailyReady === false && due && notificationsEnabled) {
+    report(ru ? 'Открыта награда дня' : 'Daily reward available');
+  }
+  dailyReady = due;
+  const v = club.voucher, active = !!v.start && v.paid < 30;
+  const remaining = Date.parse(v.next) - clubNow();
+  put('voucherProgressText', v.paid + ' / 30 ' + (ru ? 'ДНЕЙ' : 'DAYS'));
+  $('voucherProgressFill').style.width = (v.paid / 30 * 100) + '%';
+  $('voucherTimer').hidden = !active;
+  $('voucherTimer').querySelector('strong').textContent = active ? clockLabel(remaining) : '24:00:00';
+  $('voucherBuy').disabled = !ready || active;
+  put(
+    'voucherBuy',
+    active
+      ? (ru ? 'ВАУЧЕР ДЕЙСТВУЕТ' : 'ACTIVE')
+      : (ru ? 'КУПИТЬ ЗА ' : 'PURCHASE · ') + cw(10000, 0) + ' CW',
+  );
+  put(
+    'voucherStatus',
+    v.start
+      ? (ru ? 'Начислено ' : 'Credited ') + cw(v.paid * 700, 0) + ' / ' + cw(21000, 0) + ' CW'
+      : (ru ? 'Первая награда через 24 часа после активации' : 'First reward 24 hours after activation'),
+  );
+  if (active && remaining <= 0 && Date.now() - lastCheck > 10000) {
+    refreshClub().then(() => {
+      if (!$('tasksScreen').hidden) return refreshTasks();
+    }).catch(report);
+  }
+}
+onBtn($('wheelBanner'), () => showScreen('wheel'));
+onBtn($('wheelBack'), () => showScreen('home'));
+onBtn($('spinButton'), async () => {
+  if (!club || !ready || wheelTurn || (Date.parse(club.next) || 0) > clubNow()) return;
+  const turn = { days: club.days, start: wheelPosition(), target: null, left: false, cancel: null };
+  wheelTurn = turn;
+  paintClub();
+  const motion = startMotion(turn);
+  let result;
+  try {
+    result = await changePlayer('claim_calendar', { days: turn.days });
+    const index = club.daily.indexOf(Number(result.reward));
+    if (
+      index < 0 || result.days !== turn.days + 1 || club.days !== result.days ||
+      Number(result.reward) !== club.last
+    ) {
+      throw new Error(
+        currentLanguage === 'ru' ? 'Проверь награду в истории начислений' : 'Check your activity history',
+      );
+    }
+    turn.target = index;
+    await motion;
+  } catch (e) {
+    turn.cancel?.();
+    try {
+      await refreshClub();
+    } catch { /* Show the original error. */ }
+    throw e;
+  } finally {
+    turn.cancel?.();
+    wheelTurn = null;
+    paintClub();
+  }
+  const receipt = '+' + cw(result.reward, 0) + ' CROWNS';
+  if (turn.left || $('wheelScreen').hidden) {
+    report(receipt);
+    return;
+  }
+  feedbackSound();
+  await new Promise((resolve) =>
+    setTimeout(resolve, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280)
+  );
+  if ($('wheelScreen').hidden || $('wheelScreen').classList.contains('screen-exit')) {
+    report(receipt);
+    return;
+  }
+  put('wheelWinPrizeName', receipt);
+  $('wheelWinOverlay').hidden = false;
+  document.querySelector('main').inert = true;
+  $('wheelWinClaim').focus({ preventScroll: true });
+});
+function closeReceipt() {
+  $('wheelWinOverlay').hidden = true;
+  document.querySelector('main').inert = !$('scWelcome').hidden;
+}
+onBtn($('wheelWinClaim'), closeReceipt);
+$('wheelWinOverlay').addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeReceipt();
+});
+onBtn($('voucherBuy'), async () => {
+  if (!ready || !confirm('Активировать ваучер за 10 000 CW? За 30 дней на баланс поступит 21 000 CW.')) {
+    return;
+  }
+  try {
+    const done = await changePlayer('buy_voucher', { expected: 10000 });
+    if (!Array.isArray(done.tasks)) await refreshTasks();
+    report('Ваучер активирован', true);
+  } catch (e) {
+    await refreshTasks().catch(() => {});
+    throw e;
+  }
+});
+onBtn($('exchangeNav'), () => showScreen('exchange'));
+onBtn($('exchangeBack'), () => showScreen('home'));
+onBtn($('goMembership'), () => {
+  showScreen('club');
+  flipMember(true);
+});
+for (const part of ['Stars', 'Gifts', 'Games']) {
+  onBtn($('exchange' + part), () => {
+    if (ready && requireMemberCard()) showScreen(part.toLowerCase());
+  });
+  onBtn($(part.toLowerCase() + 'Back'), () => showScreen('exchange'));
+}
+// The same database settings drive both quotes and atomic debits.
+let catalogKey = '', converting = false;
+function catalog() {
+  const x = club?.catalog;
+  const positive = (v) => Number.isSafeInteger(v) && v > 0;
+  return x && [x.stars, x.min, x.max, x.point].every(positive) && x.min <= x.max &&
+      Array.isArray(x.gifts) && x.gifts.length === 5 && x.gifts.every(positive) &&
+      Array.isArray(x.packs) && x.packs.length > 0 && x.packs.every(positive)
+    ? x
+    : null;
+}
+function showRates() {
+  const x = catalog();
+  for (const name of ['exchangeStars', 'exchangeGifts', 'exchangeGames', 'choosePoints']) {
+    $(name).disabled = !x;
+  }
+  if (!x) {
+    for (
+      const id of [
+        'exchangeRate',
+        'exchangeGiftRate',
+        'exchangeMinimum',
+        'exchangeGameRate',
+        'scStarUnit',
+        'scStarMinimum',
+        'starsCost',
+      ]
+    ) put(id, '—');
+    $('starsRequest').disabled = $('gameRequestSubmit').disabled = true;
+    $('gamePackages').replaceChildren();
+    catalogKey = '';
+    return;
+  }
+  const ru = currentLanguage === 'ru';
+  const min = cw(x.min, 0) + ' Stars';
+  put('exchangeRate', cw(x.stars * x.min, 0) + ' CW = ' + min);
+  put('exchangeGiftRate', (ru ? 'от ' : 'from ') + cw(Math.min(...x.gifts), 0) + ' CW');
+  put('exchangeMinimum', min);
+  put('exchangeGameRate', cw(x.point, 0) + ' CW = 1 CP');
+  put('scStarUnit', cw(x.stars, 0) + ' CW = 1 Star');
+  put('scStarMinimum', min);
+  const input = $('starsAmount');
+  const key = currentLanguage + JSON.stringify(x);
+  if (catalogKey !== key) {
+    const wasMin = input.value === input.min;
+    input.min = String(x.min);
+    input.max = String(x.max);
+    input.placeholder = input.min;
+    if (wasMin || !catalogKey) input.value = input.min;
+    if (!$('gamesRequestScreen').hidden) drawPacks();
+    catalogKey = key;
+  }
+  starsQuote();
+}
+function starsQuote() {
+  const x = catalog();
+  if (!x) {
+    $('starsRequest').disabled = true;
+    return 0;
+  }
+  const q = Number(valueOf('starsAmount'));
+  const valid = Number.isSafeInteger(q) && q >= x.min && q <= x.max;
+  put('starsCost', valid ? cw(q * x.stars, 0) + ' CW' : cw(x.min, 0) + ' – ' + cw(x.max, 0));
+  $('starsRequest').disabled = !valid || converting;
+  return valid ? q : 0;
+}
+$('starsAmount').addEventListener('input', starsQuote);
+async function convert(asset, qty, expected) {
+  if (
+    !ready || !qty || !catalog() || !requireMemberCard() || converting ||
+    !Number.isSafeInteger(expected) || expected <= 0
+  ) return;
+  const label = asset.startsWith('gift') ? assetName(asset) : cw(qty, 0) + ' ' + assetName(asset);
+  const amount = cw(expected, 0) + ' CW';
+  const message = currentLanguage === 'ru'
+    ? 'Обменять ' + amount + ' на ' + label + ' в SHLYAPACOIN?'
+    : 'Exchange ' + amount + ' for ' + label + ' in SHLYAPACOIN?';
+  if (!confirm(message)) return;
+  converting = true;
+  starsQuote();
+  try {
+    const result = await changePlayer('exchange', { asset, qty, expected });
+    if (result.asset !== asset || Number(result.qty) !== qty || Number(result.spent) !== expected) {
+      throw new Error('Проверь историю обмена');
+    }
+    report(label + ' · −' + cw(result.spent, 0) + ' CW');
+    if (asset === 'points' && !$('gamesRequestScreen').hidden) showScreen('exchange');
+    if (asset.startsWith('gift') && !$('giftsScreen').hidden) $('giftAnimation').hidden = false;
+    if (!$('exchangeScreen').hidden) showOrders(false).catch(report);
+  } catch (e) {
+    await refreshClub().catch(() => {});
+    throw e;
+  } finally {
+    converting = false;
+    starsQuote();
+  }
+}
+onBtn($('starsRequest'), () => {
+  const q = starsQuote();
+  if (q) return convert('stars', q, catalog().stars * q);
+});
+document.querySelectorAll('#giftsScreen .gift-level').forEach((b, i) =>
+  onBtn(b, () => convert('gift' + (i + 1), 1, catalog()?.gifts[i]))
+);
+function drawPacks() {
+  const x = catalog();
+  pointsPack = 0;
+  put('gameOrderSummary', currentLanguage === 'ru' ? 'Выбери пакет' : 'Select a package');
+  $('gameRequestSubmit').disabled = true;
+  $('gamePackages').replaceChildren(...(x?.packs || []).map((q) => {
+    const cost = cw(q * x.point, 0) + ' CW';
+    const b = taskButton(cw(q, 0) + ' CP   ·   ' + cost, () => {
+      for (const row of $('gamePackages').children) row.classList.toggle('selected', row === b);
+      pointsPack = q;
+      $('gameRequestSubmit').disabled = false;
+      put('gameOrderSummary', cost + '  →  ' + cw(q, 0) + ' CP');
+    });
+    return b;
+  }));
+}
+onBtn($('choosePoints'), () => {
+  if (!catalog()) return;
+  drawPacks();
+  showScreen('gamesRequest');
+});
+onBtn($('gamesRequestBack'), () => showScreen('games'));
+onBtn($('gameRequestSubmit'), () => convert('points', pointsPack, pointsPack * catalog()?.point));
+const exchangeVersion = [0, 0];
+async function showOrders(admin, offset = 0) {
+  const key = Number(admin), revision = ++exchangeVersion[key];
+  const { entries, has_more } = await gameRequest(admin ? 'admin_exchanges' : 'exchange_history', {
+    offset,
+  });
+  if (revision !== exchangeVersion[key] || (admin && !isAdmin)) return;
+  const list = $(admin ? 'adminOrders' : 'clubOrders');
+  list.replaceChildren();
+  if (!entries.length) list.append(ui('p', 'sc-help', 'История пока пуста'));
+  for (const entry of entries) {
+    const row = ui('div', 'sc-row');
+    row.append(
+      ui(
+        'b',
+        '',
+        assetName(entry.asset) + ' × ' + cw(entry.qty, 0) + ' · −' + cw(entry.spent, 0) + ' CW',
+      ),
+      ui(
+        'small',
+        '',
+        (admin ? entry.sender + ' · ' : '') + new Date(entry.created_at).toLocaleString('ru-RU'),
+      ),
+    );
+    list.append(row);
+  }
+  if (offset) list.append(taskButton('Назад', () => showOrders(admin, offset - 20)));
+  if (has_more) list.append(taskButton('Далее', () => showOrders(admin, offset + 20)));
+}
+onBtn($('scReloadOrders'), async () => {
+  await refreshClub();
+  await showOrders(false);
+  report(currentLanguage === 'ru' ? 'Обмен обновлён' : 'Exchange refreshed');
+});
+$('exchangeLog').addEventListener('toggle', () => {
+  if ($('exchangeLog').open && isAdmin) showOrders(true).catch(report);
+});
+onBtn($('allChallenges'), () => showScreen('tasks'));
+onBtn($('secretTasks'), () => showScreen('tasks'));
+onBtn($('clubNews'), () => communityJoinButton.click());
+const accessStates = {
+  new: 'Заявка отправлена',
+  review: 'На рассмотрении',
+  resolved: 'Доступ одобрен',
+  declined: 'Заявка отклонена',
+};
+const invitePattern = /^https:\/\/t\.me\/(?:\+|joinchat\/)[A-Za-z0-9_-]{1,128}$/;
+function openInvitation(event) {
+  const href = event.currentTarget.getAttribute('href');
+  if (!invitePattern.test(href || '')) {
+    event.preventDefault();
+    return;
+  }
+  if (tg?.openTelegramLink) {
+    try {
+      tg.openTelegramLink(href);
+      event.preventDefault();
+    } catch {}
+  }
+}
+function accessControls(card, item, asAdmin, offset) {
+  if (!asAdmin) {
+    if (item.status === 'resolved' && invitePattern.test(item.inviteUrl)) {
+      const open = ui('a', 'sc-ctl sc-access-url', 'Открыть приглашение ›');
+      open.href = item.inviteUrl;
+      open.target = '_blank';
+      open.rel = 'noopener noreferrer';
+      open.addEventListener('click', openInvitation);
+      card.append(open);
+    }
+    return;
+  }
+  if (item.status === 'declined') return;
+  const approved = item.status === 'resolved';
+  const form = ui(approved ? 'details' : 'div', 'sc-access-admin');
+  if (approved) form.append(ui('summary', '', 'Заменить приглашение'));
+  const memo = ui('textarea');
+  memo.maxLength = 700;
+  memo.placeholder = 'Комментарий для игрока';
+  memo.setAttribute('aria-label', memo.placeholder);
+  memo.value = item.response || '';
+  const url = ui('input', 'sc-invite-field');
+  url.type = 'url';
+  url.inputMode = 'url';
+  url.autocomplete = 'off';
+  url.spellcheck = false;
+  url.maxLength = 160;
+  url.placeholder = 'https://t.me/+…';
+  const label = ui('label', '', 'Приглашение в закрытый канал');
+  label.append(url);
+  const hint = ui('p', 'sc-help', 'Для одобрения вставь индивидуальную ссылку из Telegram.');
+  form.append(memo, label, hint);
+  const decide = async (status) => {
+    if (form.dataset.sending) return;
+    const args = { id: item.id, status, response: memo.value.trim(), version: item.updated_at };
+    if (status === 'resolved') {
+      args.inviteUrl = url.value.trim();
+      if (!invitePattern.test(args.inviteUrl)) {
+        url.focus();
+        throw new Error('Вставь ссылку-приглашение вида https://t.me/+…');
+      }
+    }
+    form.dataset.sending = '1';
+    try {
+      await command('admin_reply', args);
+      url.value = '';
+      await tickets(true, offset);
+      report(approved ? 'Приглашение обновлено' : accessStates[status]);
+    } finally {
+      delete form.dataset.sending;
+    }
+  };
+  if (item.status === 'new') form.append(taskButton('На рассмотрение', () => decide('review')));
+  form.append(taskButton(approved ? 'Сохранить ссылку' : 'Одобрить', () => decide('resolved')));
+  if (!approved) form.append(taskButton('Отклонить', () => decide('declined')));
+  card.append(form);
+}
+let accessVersion = 0;
+function paintAccess(ticket) {
+  const state = ticket?.status;
+  const open = $('scAccessJoin');
+  const apply = !ticket || state === 'declined';
+  open.hidden = true;
+  open.removeAttribute('href');
+  const messages = {
+    new: 'Заявка поступила администрации. Ответ появится здесь и в разделе «Обращения».',
+    review: 'Администрация проверяет заявку. Отправлять её повторно не нужно.',
+    resolved: 'Приглашение в Telegram готово. Если срок ссылки истёк, напиши в поддержку.',
+    declined: 'Можно дополнить описание своего вклада и отправить новую заявку.',
+  };
+  put('scAccessStatus', accessStates[state] || 'Заявка в закрытый канал');
+  put(
+    'scAccessInfo',
+    messages[state] || 'После одобрения здесь появится приглашение в канал разработчиков.',
+  );
+  put('scAccessReply', ticket?.response || '');
+  $('scAccessReply').hidden = !ticket?.response;
+  $('scAccessForm').hidden = !apply;
+  put('accessApply', state === 'declined' ? 'Подать заново' : 'Подать заявку');
+  if (state === 'resolved' && invitePattern.test(ticket.inviteUrl)) {
+    open.href = ticket.inviteUrl;
+    open.hidden = false;
+  }
+}
+async function loadAccess() {
+  const version = ++accessVersion;
+  $('scAccessRefresh').disabled = true;
+  $('accessApply').disabled = true;
+  $('scAccessJoin').hidden = true;
+  $('scAccessJoin').removeAttribute('href');
+  try {
+    const r = await gameRequest('my_requests', { topic: 'private_access' });
+    if (version !== accessVersion) return;
+    paintAccess(r.tickets.find((t) => t.topic === 'private_access'));
+  } catch (error) {
+    if (version !== accessVersion) return;
+    put('scAccessStatus', 'Не удалось проверить статус');
+    put('scAccessInfo', 'Обнови статус, когда соединение восстановится.');
+    $('scAccessReply').hidden = true;
+    $('scAccessForm').hidden = true;
+    throw error;
+  } finally {
+    if (version === accessVersion) {
+      $('scAccessRefresh').disabled = false;
+      $('accessApply').disabled = false;
+    }
+  }
+}
+$('scAccessJoin').addEventListener('click', openInvitation);
+onBtn($('scAccessRefresh'), loadAccess);
+onBtn($('accessApply'), async () => {
+  const text = $('scContribution'), body = text.value.trim();
+  if (!body) {
+    text.focus();
+    throw new Error('Коротко расскажи о своём вкладе');
+  }
+  text.readOnly = true;
+  $('scAccessRefresh').disabled = true;
+  try {
+    try {
+      await command('new_request', { topic: 'private_access', body });
+    } catch (e) {
+      if (e.code !== 'ACCESS_EXISTS' && !canRetry(e)) throw e;
+      await loadAccess();
+      if (!$('scAccessForm').hidden) throw e;
+      text.value = '';
+      return;
+    }
+    text.value = '';
+    await loadAccess();
+    $('scAccessCard').scrollIntoView({ block: 'center' });
+  } finally {
+    text.readOnly = false;
+    $('scAccessRefresh').disabled = false;
+  }
+});
+['exclusiveStatusOpen', 'privateAccessOpen', 'secretRewardsOpen', 'memberCard'].forEach((id) => {
+  $(id).tabIndex = 0;
+  $(id).setAttribute('role', 'button');
+});
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('[role="button"]') && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+function updatePreferences() {
+  if (!ready) return;
+  const version = ++prefVersion;
+  const data = { language: currentLanguage, sound: soundEnabled, notifications: notificationsEnabled };
+  ordered(async () => {
+    if (version !== prefVersion) return;
+    await command('save_prefs', data);
+  }).catch(() => report('Пока удалось сохранить настройки только на устройстве'));
+}
+let soundContext;
+function feedbackSound() {
+  if (!soundEnabled) return;
+  try {
+    soundContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = soundContext;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const note = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
+    note.frequency.setValueAtTime(930, now);
+    note.frequency.exponentialRampToValueAtTime(620, now + .07);
+    gain.gain.setValueAtTime(.026, now);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .075);
+    note.connect(gain);
+    gain.connect(ctx.destination);
+    note.start();
+    note.stop(now + .08);
+    note.onended = () => {
+      note.disconnect();
+      gain.disconnect();
+    };
+  } catch {}
+}
+const firstEntry = !prefs.getItem('shlyapa_welcome_seen') && !prefs.getItem('shlyapa_welcome_shown') &&
+  !new URLSearchParams(location.search).has('screen');
+if (firstEntry) {
+  $('scWelcome').hidden = false;
+  document.querySelector('main').inert = true;
+  $('scWelcomeStart').focus({ preventScroll: true });
+}
+onBtn($('scWelcomeStart'), () => {
+  prefs.setItem('shlyapa_welcome_seen', '1');
+  $('scWelcome').hidden = true;
+  syncVisibleAds();
+  document.querySelector('main').inert = false;
+});
+onBtn(valorNav, () => showScreen('valor'));
+setInterval(() => {
+  if (!document.hidden && ready) {
+    if (!$('homeScreen').hidden) {
+      renderHUD();
+      // The tap and voucher views share the same server clock.
+    }
+    if (!$('profileScreen').hidden) put('profileEnergy', getEnergy() + ' / ' + state.maxEnergy);
+    if (
+      club && (['home', 'wheel', 'tasks'].some((screen) => !$(screen + 'Screen').hidden) ||
+        (club.voucher?.next && Date.parse(club.voucher.next) <= clubNow()))
+    ) paintClub();
+    if (!$('storeScreen').hidden) collectionClock();
+    taskClock();
+  }
+}, 1000);
+applyLanguage();
+render();
+renderHatSkins();
+showScreen('home');
+loadPlayer();
+
 // RETURN TO SETTINGS FROM PRIVACY POLICY
 const requestedScreen = new URLSearchParams(window.location.search).get('screen');
 
@@ -4012,12 +4393,3 @@ if (requestedScreen === 'settings') {
   showScreen('settings');
   window.history.replaceState({}, document.title, window.location.pathname);
 }
-
-
-
-
-
-
-
-
-
