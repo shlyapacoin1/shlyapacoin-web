@@ -200,9 +200,13 @@ let nftOwned = [], ownedHatSkins = [], equippedHatSkin = '';
 function renderNftProducts() {
   const container = $('nftProducts');
   if (!container) return;
+  const stamp = JSON.stringify([currentLanguage, nftOwned, nftProducts.map((p) => p.price)]);
+  if (container.dataset.stamp === stamp && container.childElementCount) return;
+  container.dataset.stamp = stamp;
 
   container.innerHTML = '';
 
+  const ru = currentLanguage === 'ru';
   nftProducts.forEach((product) => {
     const owned = nftOwned.includes(product.id);
 
@@ -211,7 +215,7 @@ function renderNftProducts() {
 
     card.innerHTML = `
       <div class="store-product-image">
-        <img loading="lazy" src="${product.image}" alt="${product.name}">
+        <img loading="lazy" decoding="async" src="${product.image}" alt="${product.name}">
       </div>
 
       <div class="store-product-info">
@@ -221,7 +225,7 @@ function renderNftProducts() {
       product.price.toLocaleString(currentLanguage === 'ru' ? 'ru-RU' : 'en-US', {
         maximumFractionDigits: 2,
       })
-    } CROWNS</p>
+    } CW</p>
 
         <div class="store-product-timer" id="timer-${product.id}" hidden></div>
 
@@ -229,7 +233,7 @@ function renderNftProducts() {
           class="store-product-action"
           data-nft-id="${product.id}"
           ${owned ? 'disabled' : ''}>
-          ${owned ? '✓ OWNED' : 'PURCHASE'}
+          ${owned ? (ru ? 'В КОЛЛЕКЦИИ' : 'OWNED') : (ru ? 'КУПИТЬ' : 'BUY')}
         </button>
       </div>
     `;
@@ -306,9 +310,15 @@ function applyEquippedHatSkin() {
 function renderHatSkins() {
   const container = $('hatSkinProducts');
   if (!container) return;
+  const stamp = JSON.stringify([currentLanguage, equippedHatSkin, ownedHatSkins, hatSkins.map((p) => p.price)]);
+  if (container.dataset.stamp === stamp && container.childElementCount) return;
+  container.dataset.stamp = stamp;
 
   container.innerHTML = '';
   const defaultEquipped = equippedHatSkin === '';
+  const ru = currentLanguage === 'ru';
+  const equippedLabel = ru ? 'НАДЕТО' : 'EQUIPPED';
+  const equipLabel = ru ? 'НАДЕТЬ' : 'EQUIP';
 
   const defaultCard = document.createElement('div');
   defaultCard.className = 'store-product-card';
@@ -318,11 +328,11 @@ function renderHatSkins() {
     <img src="assets/hat-3d.png" alt="CLASSIC BLACK">
   </div>
   <div class="store-product-info">
+    <div class="store-product-badge">${ru ? 'БАЗОВЫЙ' : 'CLASSIC'}</div>
     <h4>CLASSIC BLACK</h4>
-    <p>FREE · БАЗОВАЯ ШЛЯПА</p>
-    <div class="store-product-badge">OWNED</div>
+    <p>${ru ? 'Бесплатно' : 'Free'}</p>
     <button class="store-product-action" data-skin-id="default" ${defaultEquipped ? 'disabled' : ''}>
-      ${defaultEquipped ? 'EQUIPPED' : 'USE'}
+      ${defaultEquipped ? equippedLabel : equipLabel}
     </button>
   </div>
 `;
@@ -337,23 +347,19 @@ function renderHatSkins() {
 
     card.innerHTML = `
       <div class="store-product-image">
-        <img loading="lazy" src="${skin.image}" alt="${skin.name}">
+        <img loading="lazy" decoding="async" src="${skin.image}" alt="${skin.name}">
       </div>
 
       <div class="store-product-info">
+        <div class="store-product-badge">${owned ? (ru ? 'В КОЛЛЕКЦИИ' : 'OWNED') : (ru ? 'НАВСЕГДА' : 'PERMANENT')}</div>
         <h4>${skin.name}</h4>
-        <p>${
-      owned
-        ? 'До ' + new Date(closet.find((i) => i.id === skin.id).expires).toLocaleString('ru-RU')
-        : cw(skin.price, Number.isInteger(skin.price) ? 0 : 2) + ' CW · 7 дней'
-    }</p>
-
+        <p>${cw(skin.price, Number.isInteger(skin.price) ? 0 : 2)} CW</p>
         <button
           class="store-product-action"
           data-skin-id="${skin.id}"
           ${equipped ? 'disabled' : ''}
         >
-          ${equipped ? 'EQUIPPED' : owned ? 'EQUIP' : 'BUY'}
+          ${equipped ? equippedLabel : owned ? equipLabel : (ru ? 'КУПИТЬ' : 'BUY')}
         </button>
       </div>
     `;
@@ -366,7 +372,7 @@ function getEnergy() {
   const maxEnergy = Number(state.maxEnergy) || 10000;
   const currentEnergy = Number(state.energy) || 0;
 
-  const regenDuration = 240 * 60 * 1000;
+  const regenDuration = (state.energySeconds || 25200) * 1000;
   const serverNow = Date.now() + (state.serverTimeOffset || 0);
 
   const updatedAt = Number(state.energyUpdatedAt) ||
@@ -533,7 +539,7 @@ function createTapRequestId() {
 
   throw new Error('UUID generation is unavailable.');
 }
-// 3.7 · Server snapshots and a per-account outbox. Only the home HUD projects pending taps.
+// 3.8 · Server snapshots and a per-account outbox. Only the home HUD projects pending taps.
 let isAdmin = false,
   ready = false,
   queue = [],
@@ -613,6 +619,7 @@ function setAdmin(flag) {
         'adminPlayerResult',
         'adminRequestsList',
         'adminTasksList',
+        'communityAccessResult',
         'adCampaignList',
         'scReviewList',
         'scNftCosts',
@@ -723,13 +730,7 @@ function renderHUD() {
   put('reward', Number(state.reward).toFixed(2));
   $('energybar').style.transform = 'scaleX(' + Math.min(1, energy / state.maxEnergy) + ')';
   $('balance').toggleAttribute('data-pending', pending > 0);
-  if (!retry && ready) {
-    showSync(
-      queue.length && performance.now() - syncStart > 320
-        ? (currentLanguage === 'ru' ? 'Синхронизация · ' : 'Syncing · ') + queue.length
-        : '',
-    );
-  }
+  if (ready && !retry && pendingNotice) showSync('');
 }
 function render() {
   renderHUD();
@@ -763,13 +764,17 @@ function updatePlayer(p, serverTime) {
 async function loadPlayer() {
   if (busyInit) return;
   busyInit = true;
-  showSync('Подключение…');
+  if (!ready) showSync('Подключение…');
   try {
     await ordered(async () => {
       const r = await gameRequest('init');
-      if (r.release !== 37 || r.api_version !== 32 || !r.player) {
-        throw new Error('Сначала обнови game-api до версии 3.7');
+      if (r.release !== 37 || r.api_version !== 32 || !r.player || r.edge_patch !== 38) {
+        throw new Error('Нужна версия game-api 3.8');
       }
+      if (r.patch !== 38 || r.energy_seconds !== 25200) {
+        throw new Error('Сначала выполни обновление базы 3.8');
+      }
+      state.energySeconds = r.energy_seconds;
       const key = 'shlyapa:pending31:' + String(r.player.telegram_id);
       if (storageKey !== key) {
         storageKey = key;
@@ -797,6 +802,7 @@ async function loadPlayer() {
       acceptClub(r, true);
       renderProfile();
       $('hat').disabled = false;
+      resumeCommunity();
     });
     scheduleSend(0);
     const active = document.querySelector('.app [id$="Screen"]:not([hidden])')?.id.slice(0, -6);
@@ -868,7 +874,7 @@ function wake() {
   if (!ready) loadPlayer();
   else flushTaps();
 }
-let storeFrame = 0, syncStart = 0, frameBounds = null;
+let storeFrame = 0, frameBounds = null;
 function tapHat(event) {
   if (!ready || event.button > 0) return;
   if (queue.length >= 1000) {
@@ -880,12 +886,6 @@ function tapHat(event) {
     return;
   }
   const id = createTapRequestId();
-  if (!queue.length) {
-    syncStart = performance.now();
-    setTimeout(() => {
-      if (queue.length) renderHUD();
-    }, 355);
-  }
   const bounds = frameBounds ??= tapTarget.getBoundingClientRect();
   queue.push(id);
   renderHUD();
@@ -1817,11 +1817,19 @@ function applyLanguage() {
   const t = translations[currentLanguage];
 
   document.documentElement.lang = currentLanguage;
+  put('scListingLabel', currentLanguage === 'ru' ? 'ДО ЛИСТИНГА ОСТАЛОСЬ' : 'TIME UNTIL LISTING');
   put(
     'scActivityTitle',
     currentLanguage === 'ru' ? 'История начислений и покупок' : 'Rewards and purchases',
   );
 
+  setText('#storeScreen .store-section:nth-last-child(2) .store-description',
+    currentLanguage === 'ru' ? 'Коллекционные карточки для твоего профиля.' : 'Collectible cards for your profile.');
+  setText('#storeScreen .store-section:last-child .store-description',
+    currentLanguage === 'ru' ? 'Одна покупка. Скин остаётся навсегда.' : 'Every skin is yours to keep.');
+  renderHatSkins();
+  renderNftProducts();
+  collectionClock();
   setText('.join', t.join);
   setText('.stats > div:first-child small', t.balance);
   setText('.stats > div:first-child span', t.crowns);
@@ -2025,21 +2033,122 @@ notificationsToggle?.addEventListener('click', () => {
     if (!document.hidden) updateListingCountdown();
   });
 })();
-// COMMUNITY TASK — OPEN TELEGRAM CHANNEL
-
+// Community membership is checked on the server. A link visit alone never earns CW.
 const communityJoinButton = $('communityJoinButton');
-
-if (communityJoinButton) {
-  communityJoinButton.addEventListener('click', () => {
-    const channelLink = channelURL;
-
-    if (tg?.openTelegramLink) {
-      tg.openTelegramLink(channelLink);
-    } else {
-      window.open(channelLink, '_blank');
-    }
-  });
+const communityClaim = $('communityClaimButton');
+let communityBusy = false, communityTimer, pendingVisit = '';
+function communityMessage(text = '') {
+  put('communityStatus', text);
+  $('communityStatus').hidden = !text;
 }
+function communityPendingKey() {
+  return 'sc:community:' + (playerData?.telegram_id || '');
+}
+function markVisit(open) {
+  pendingVisit = open ? String(Date.now()) : '';
+  prefs.setItem(communityPendingKey(), pendingVisit);
+}
+function visitPending() {
+  const age = Date.now() - Number(pendingVisit || prefs.getItem(communityPendingKey()));
+  return age >= 0 && age < 15 * 60 * 1000;
+}
+function communityDone() {
+  return tasks.some(t => t.code === 'community' && t.last_claim_at && !t.next_claim_at);
+}
+function displayCommunityClaim() {
+  const task = tasks.find(t => t.code === 'community');
+  const done = communityDone();
+  communityClaim.disabled = communityBusy || done || !(task?.needs_verification || task?.can_claim);
+  communityClaim.textContent = done ? 'ПОЛУЧЕНО ✓' : communityBusy ? 'ПРОВЕРКА…' : 'ПРОВЕРИТЬ';
+  if (done) {
+    markVisit(false);
+    if (!$('communityStatus').textContent.includes('Подписка подтверждена')) {
+      communityMessage('Награда за подписку уже в истории начислений.');
+    }
+  }
+}
+async function checkCommunity() {
+  if (!ready || communityBusy) return;
+  clearTimeout(communityTimer);
+  markVisit(false);
+  communityBusy = true;
+  if (!$('tasksScreen').hidden) $('scMessage').hidden = true;
+  displayCommunityClaim();
+  try {
+    if (!tasks.length) await refreshTasks();
+    const t = tasks.find(t => t.code === 'community');
+    if (!t || communityDone()) return;
+    communityMessage('Проверяем подписку в Telegram…');
+    const result = await changePlayer('claim_task', { task: t.code, expected: t.reward, target: t.target });
+    if (!Array.isArray(result.tasks)) await refreshTasks();
+    const msg = 'Подписка подтверждена · +' + cw(result.reward) + ' CW';
+    communityMessage(msg);
+    if ($('tasksScreen').hidden) report(msg);
+    if (!$('clubChallengesScreen').hidden) historyView().catch(report);
+  } catch (e) {
+    if (['ALREADY_CLAIMED','TASK_CHANGED','UNKNOWN_TASK'].includes(e.code) || canRetry(e)) {
+      try { await refreshTasks(); } catch { $('scTasksRetry').hidden = false; }
+    }
+    if (!communityDone()) {
+      const msg = {
+        MEMBERSHIP_REQUIRED: 'Подписка пока не подтверждена. Подпишись на канал и нажми «Проверить» ещё раз.',
+        MEMBERSHIP_UNAVAILABLE: 'Telegram пока не ответил. Нажми «Проверить» немного позже.',
+        CHANNEL_ACCESS: isAdmin ? 'Проверь доступ бота в ADMIN PANEL → TASKS.' : 'Проверка временно недоступна. Сообщи администратору игры.',
+      }[e.code] || e.message || 'Не удалось проверить подписку. Попробуй ещё раз.';
+      communityMessage(msg);
+      if ($('tasksScreen').hidden) report(msg);
+    }
+  } finally {
+    communityBusy = false;
+    displayCommunityClaim();
+  }
+}
+function resumeCommunity() {
+  if (document.hidden || !ready || !visitPending() || communityBusy) return;
+  clearTimeout(communityTimer);
+  communityTimer = setTimeout(() => {
+    if (!document.hidden && ready && visitPending()) checkCommunity().catch(report);
+  }, 720);
+}
+document.addEventListener('visibilitychange', resumeCommunity);
+window.addEventListener('pageshow', resumeCommunity);
+window.addEventListener('focus', resumeCommunity);
+tg?.onEvent?.('activated', resumeCommunity);
+onBtn(communityJoinButton, () => {
+  if (!channelURL) {
+    const msg = 'Ссылка на канал не настроена. Сообщи администратору игры.';
+    if (!$('tasksScreen').hidden) communityMessage(msg);
+    else report(msg);
+    return;
+  }
+  if (!$('tasksScreen').hidden && ready && !communityDone() && !communityBusy) {
+    $('scMessage').hidden = true;
+    markVisit(true);
+    communityMessage('Подпишись и вернись в игру. Если награда не появилась, нажми «Проверить».');
+  }
+  if (tg?.openTelegramLink) {
+    try {
+      tg.openTelegramLink(channelURL);
+      return;
+    } catch { /* Older clients may only support ordinary links. */ }
+  }
+  window.open(channelURL, '_blank', 'noopener,noreferrer');
+});
+onBtn($('checkCommunityAccess'), async () => {
+  if (!isAdmin) return;
+  const panel = $('communityAccessResult');
+  panel.hidden = false;
+  panel.textContent = 'Проверяем права бота…';
+  try {
+    const r = await gameRequest('admin_community');
+    if (!isAdmin) return;
+    panel.textContent = r.can_verify
+      ? '@' + r.bot + ' — администратор ' + r.channel + '. Проверка подписок доступна.'
+      : 'Добавь @' + r.bot + ' в администраторы канала ' + r.channel + ' и повтори проверку.';
+  } catch (e) {
+    if (isAdmin) panel.textContent = e.message;
+  }
+});
 function applyStatus(flags = {}) {
   memberCardActive = !!flags.member;
   eliteStatusActive = !!flags.elite;
@@ -2185,6 +2294,7 @@ function showTasks(r, notifyReady) {
     b.disabled = !(t.can_claim || t.needs_verification);
     b.classList.toggle('claimed', done);
   }
+  displayCommunityClaim();
   for (const section of document.querySelectorAll('#tasksScreen .tasks-section:not(.voucher-section)')) {
     section.hidden = !section.querySelector('.task-card:not([hidden])');
   }
@@ -2209,6 +2319,10 @@ onBtn($('scTasksRetry'), () => refreshTasks());
 $('tasksScreen').addEventListener('click', async (event) => {
   const button = event.target.closest('button[data-claim]');
   if (!button || button.disabled) return;
+  if (button === communityClaim) {
+    await checkCommunity().catch(report);
+    return;
+  }
   button.disabled = true;
   try {
     const t = tasks.find((t) => t.code === button.dataset.claim);
@@ -2491,6 +2605,133 @@ function setupActivity(details, user) {
 const reloadActivity = setupActivity($('scActivity'));
 
 let playerCardRevision = 0;
+function addPlayerTools(box, a, revision) {
+  const valid = () => isAdmin && revision === playerCardRevision && !$('adminPlayersScreen').hidden;
+  const tools = ui('div', 'sc-player-tools');
+  const edit = ui('div');
+  edit.id = 'scEditPlayer';
+  edit.hidden = true;
+  const status = ui('div', 'sc-help');
+  status.id = 'scEditingStatus';
+  status.setAttribute('role','status');
+  const actions = [
+    ['credit', 'Начислить CW', 'scCredit'],
+    ['debit', 'Списать CW', 'scDebit'],
+    ['block', a.blocked ? 'Разблокировать' : 'Заблокировать', 'scBlock'],
+  ];
+  let saving = false;
+  function reset() {
+    edit.replaceChildren();
+    edit.hidden = true;
+    for (const b of tools.children) b.setAttribute('aria-pressed', 'false');
+    status.textContent = '';
+  }
+  function select(kind, label, active) {
+    if (!valid() || saving) return;
+    reset();
+    $('scMessage').hidden = true;
+    active.setAttribute('aria-pressed', 'true');
+    const block = kind === 'block', debit = kind === 'debit';
+    const target = a.username ? '@' + a.username + ' · ID ' + a.telegram_id : 'ID ' + a.telegram_id;
+    const hint = ui('div', 'sc-help', (block ? label + ' игрока ' : '') + target + (block ? '?' : ''));
+    edit.append(hint);
+    const delta = ui('input'), reason = ui('input');
+    const amount = () => delta.value.trim().replace(',', '.');
+    const isAmount = () => /^\d{1,8}([.]\d{1,2})?$/.test(amount()) && Number(amount()) > 0;
+    const title = () => block ? 'Подтвердить' :
+      (debit ? 'Списать ' : 'Начислить ') + (isAmount() ? cw(amount()) + ' ' : '') + 'CW';
+    if (!block) {
+      const field = ui('label', '', 'Сумма в CROWNS');
+      const detail = ui('label', '', 'Причина для журнала');
+      delta.id = 'scAdjustAmount';
+      delta.type = 'text';
+      delta.inputMode = 'decimal';
+      delta.placeholder = 'Сумма CW';
+      delta.maxLength = 11;
+      reason.id = 'scAdjustReason';
+      reason.placeholder = 'Причина изменения';
+      reason.maxLength = 180;
+      field.append(delta);
+      detail.append(reason);
+      edit.append(field, detail);
+    }
+    const save = taskButton(title(), async () => {
+      if (!valid() || saving) return;
+      const value = amount(), detail = reason.value.trim();
+      if (!block) {
+        if (!isAmount()) {
+          status.textContent = 'Введи положительную сумму с точностью до 0,01 CW.';
+          delta.focus();
+          return;
+        }
+        if (debit && Number(value) > Number(a.crowns)) {
+          status.textContent = 'Сумма списания превышает баланс игрока.';
+          delta.focus();
+          return;
+        }
+        if (detail.length < 3) {
+          status.textContent = 'Укажи причину изменения, минимум 3 символа.';
+          reason.focus();
+          return;
+        }
+      }
+      saving = true;
+      for (const el of [...tools.children, save, cancel, delta, reason]) el.disabled = true;
+      status.textContent = 'Сохраняю…';
+      try {
+        try {
+          if (block) {
+            await command('admin_block', {user: a.telegram_id, blocked: !a.blocked});
+          } else {
+            await command('admin_adjust', {
+              user: a.telegram_id, amount: (debit ? '-' : '') + value,
+              expected: a.crowns, reason: detail,
+            });
+          }
+        } catch (e) {
+          if (!valid()) return;
+          if (e.code === 'OUTDATED' || canRetry(e)) {
+            const msg = e.code === 'OUTDATED' ? 'Баланс изменился. Проверь сумму заново.' :
+              'Не удалось подтвердить действие. Проверь историю перед повтором.';
+            report(msg);
+            await searchPlayer(a.telegram_id);
+            return;
+          }
+          status.textContent = e.message;
+          return;
+        }
+        if (!valid()) return;
+        const success = block ? (a.blocked ? 'Игрок разблокирован' : 'Игрок заблокирован') :
+          'Баланс скорректирован · ' + (debit ? '−' : '+') + cw(value) + ' CW';
+        report(success);
+        await searchPlayer(a.telegram_id);
+        if (isAdmin && !$('adminPlayersScreen').hidden) await playerList(playerPage);
+      } finally {
+        saving = false;
+        for (const el of [...tools.children, save, cancel, delta, reason]) el.disabled = false;
+      }
+    });
+    save.id = 'scApplyPlayer';
+    save.classList.add((debit || (block && !a.blocked)) ? 'danger' : 'primary');
+    const cancel = taskButton('Отмена', reset);
+    delta.addEventListener('input', () => { save.textContent = title(); status.textContent = ''; });
+    reason.addEventListener('input', () => { status.textContent = ''; });
+    edit.append(status, save, cancel);
+    edit.hidden = false;
+    if (!block) delta.focus({ preventScroll: true });
+    edit.scrollIntoView({block:'center'});
+  }
+  for (const [kind,label,id] of actions) {
+    const control = taskButton(label, () => select(kind,label,control));
+    control.setAttribute('aria-pressed', 'false');
+    control.setAttribute('aria-controls', edit.id);
+    control.id = id;
+    if (kind === 'block' && !a.blocked) control.classList.add('danger');
+    tools.append(control);
+  }
+  box.append(tools, edit);
+}
+
 async function searchPlayer(user) {
   const request = ++playerCardRevision;
   const box = $('adminPlayerResult');
@@ -2498,65 +2739,24 @@ async function searchPlayer(user) {
   try {
     const { account: a } = await gameRequest('admin_find', { user });
     if (request !== playerCardRevision || !isAdmin) return;
+    if (String(a?.telegram_id) !== String(user)) throw new Error('Обнови список игроков');
     box.replaceChildren(
-      ui('small', '', 'PLAYER PROFILE'),
-      line('Telegram ID', a.telegram_id),
-      line('Username', a.username ? '@' + a.username : '—'),
-      line('CROWNS', cw(a.crowns)),
+      ui('small', '', a.admin ? 'АДМИНИСТРАТОР' : a.blocked ? 'ЗАБЛОКИРОВАН' : 'ИГРОК'),
+      ui('div', 'sc-player-name', a.username ? '@' + a.username : 'PLAYER'),
+      ui('div', 'sc-help', 'Telegram ID · ' + a.telegram_id),
+      ui('div', 'sc-player-balance', cw(a.crowns) + ' CW'),
+    );
+    if (a.admin === false && String(a.telegram_id) !== String(playerData.telegram_id)) {
+      addPlayerTools(box, a, request);
+    } else {
+      box.append(ui('p','sc-help','Для аккаунтов администраторов доступен только просмотр.'));
+    }
+    box.append(
       line('Энергия', a.energy + ' / ' + a.max_energy),
       line('Member Card', a.member ? 'Да' : 'Нет'),
       line('Elite Player', a.elite ? 'Да' : 'Нет'),
       line('Статус', a.admin ? 'Администратор' : a.blocked ? 'Заблокирован' : 'Активен'),
     );
-    if (!a.admin) {
-      const label = a.blocked ? 'Разблокировать' : 'Заблокировать';
-      box.append(taskButton(label, async () => {
-        if (!confirm(label + ' игрока ' + a.telegram_id + '?')) return;
-        await command('admin_block', { user: a.telegram_id, blocked: !a.blocked });
-        await searchPlayer(a.telegram_id);
-        await playerList(playerPage);
-      }));
-      const edit = ui('details', 'sc-log');
-      const delta = ui('input'), reason = ui('input');
-      delta.type = 'text';
-      delta.inputMode = 'decimal';
-      delta.placeholder = 'Сумма CW';
-      delta.maxLength = 11;
-      reason.placeholder = 'Причина изменения';
-      reason.maxLength = 180;
-      const direction = ui('select');
-      direction.append(new Option('Начислить', '1'), new Option('Списать', '-1'));
-      edit.append(
-        ui('summary', '', 'Скорректировать баланс'),
-        direction,
-        delta,
-        reason,
-        taskButton('Проверить и сохранить', async () => {
-          const amount = delta.value.trim().replace(',', '.');
-          const detail = reason.value.trim();
-          if (
-            !/^\d{1,8}(\.\d{1,2})?$/.test(amount) || +amount <= 0 || detail.length < 3
-          ) throw new Error('Введи сумму и причину изменения');
-          const sign = direction.value === '1' ? '' : '-';
-          if (
-            !confirm(
-              (sign ? 'Списать ' : 'Начислить ') + cw(amount) + ' CW · ID ' + a.telegram_id + '\n' +
-                detail + '?',
-            )
-          ) return;
-          await command('admin_adjust', {
-            user: a.telegram_id,
-            amount: sign + amount,
-            expected: a.crowns,
-            reason: detail,
-          });
-          await searchPlayer(a.telegram_id);
-          await playerList(playerPage);
-          report('Баланс скорректирован');
-        }),
-      );
-      box.append(edit);
-    }
     const history = ui('details', 'sc-log sc-activity');
     history.id = 'scAdminActivity';
     history.append(ui('summary', '', 'История начислений и покупок'));
@@ -2585,20 +2785,42 @@ async function playerList(offset = 0) {
     button.append(
       ui('b', '', (a.username ? '@' + a.username : 'PLAYER') + (a.blocked ? ' · заблокирован' : '')),
       ui('span', '', 'ID ' + a.telegram_id + ' · ' + cw(a.crowns) + ' CW'),
+      ui('strong', '', a.admin ? 'Администратор · просмотр ›' : 'Управлять ›'),
     );
     list.append(button);
   }
   if (!r.total) list.append(ui('p', '', 'Игроки не найдены'));
   if (offset) list.append(taskButton('Назад', () => playerList(offset - 20)));
   if (offset + 20 < r.total) list.append(taskButton('Далее', () => playerList(offset + 20)));
+  return r;
+
 }
 onBtn($('adminPlayerSearchButton'), async () => {
   const q = valueOf('adminPlayerSearch');
-  $('adminPlayerResult').textContent = 'Выбери игрока в списке';
-  await playerList();
-  if (/^[1-9]\d{0,17}$/.test(q)) await searchPlayer(q);
+  $('adminPlayerSearch').blur();
+  const rev = ++playerCardRevision;
+  const box = $('adminPlayerResult');
+  box.textContent = 'Выбери игрока в списке';
+  const r = await playerList();
+  if (!r || rev !== playerCardRevision || !isAdmin || !q) return;
+  const numeric = /^[1-9]\d{0,17}$/.test(q);
+  const target = numeric ? r.players.find((a) => a.telegram_id === q) :
+    r.players.find((a) => a.username?.toLowerCase() === q.replace(/^@/,'').toLowerCase());
+  if (target || (!numeric && r.total === 1)) {
+    await searchPlayer((target || r.players[0]).telegram_id);
+    if (isAdmin) box.scrollIntoView({block:'start',behavior:'smooth'});
+  } else if (numeric && r.total > 20) {
+    await searchPlayer(q);
+  } else if (!r.total) {
+    box.textContent = 'Игрок не найден. Проверь ID или имя.';
+  }
 });
-
+$('adminPlayerSearch').addEventListener('input', () => {
+  ++playerCardRevision;
+  ++listVersion;
+  $('adminPlayerResult').textContent = 'Нажми «Найти игрока»';
+  $('scPlayerList').replaceChildren();
+});
 $('adminPlayerSearch').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') $('adminPlayerSearchButton').click();
 });
@@ -2638,7 +2860,7 @@ function drawPrices(holder, items, data) {
     icon.src = item.image;
     icon.alt = '';
     const name = ui('span', '', item.name);
-    name.append(ui('small', '', item.id.startsWith('skin') ? '7 дней · CW' : 'Коллекция · CW'));
+    name.append(ui('small', '', item.id.startsWith('skin') ? 'Навсегда · CW' : 'Коллекция · CW'));
     const field = ui('input');
     field.id = 'scPrice-' + item.id;
     field.type = 'text';
@@ -3553,10 +3775,12 @@ function collectionClock() {
     const owned = nftOwned.includes(product.id);
     el.hidden = !Number.isFinite(until) || owned;
     if (closed && !owned) {
+      if (!btn.dataset.expired) btn.textContent = ru ? 'ЗАВЕРШЕНО' : 'CLOSED';
       btn.disabled = true;
       btn.dataset.expired = '1';
     } else if (btn.dataset.expired) {
       delete btn.dataset.expired;
+      btn.textContent = owned ? (ru ? 'В КОЛЛЕКЦИИ' : 'OWNED') : (ru ? 'КУПИТЬ' : 'BUY');
       btn.disabled = owned;
     }
     if (!el.hidden) {
@@ -3587,14 +3811,9 @@ function showCloset() {
     icon.alt = '';
     icon.loading = 'lazy';
     const name = ui('b', '', item.name);
-    const subtitle = owned.expires
-      ? (owned.equipped ? (ru ? 'Надето · ' : 'Equipped · ') : '') + (ru ? 'До ' : 'Until ') +
-        new Date(owned.expires).toLocaleString(ru ? 'ru-RU' : 'en-GB', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
+    const subtitle = item.id.startsWith('skin-')
+      ? (owned.equipped ? (ru ? 'Надето · ' : 'Equipped · ') : (ru ? 'Скин · ' : 'Skin · ')) +
+        (ru ? 'навсегда' : 'permanent')
       : (ru ? 'Карточка · бессрочно' : 'Card · permanent');
     name.append(ui('small', '', subtitle));
     row.append(icon, name);
@@ -3602,11 +3821,11 @@ function showCloset() {
   }
 }
 function applyInventory(list) {
-  closet = list.filter((i) => !i.expires || Date.parse(i.expires) > Date.now() + state.serverTimeOffset);
-  nftOwned = closet.filter((i) => !i.expires).map((i) => i.id);
-  ownedHatSkins = closet.filter((i) => i.expires).map((i) => i.id);
+  closet = list.filter((item) => products.some((product) => product.id === item.id));
+  nftOwned = closet.filter((i) => i.id.startsWith('nft-')).map((i) => i.id);
+  ownedHatSkins = closet.filter((i) => i.id.startsWith('skin-')).map((i) => i.id);
   showCloset();
-  const chosen = closet.find((i) => i.equipped)?.id || '';
+  const chosen = closet.find((i) => i.equipped && ownedHatSkins.includes(i.id))?.id || '';
   if (chosen !== equippedHatSkin) {
     equippedHatSkin = chosen;
     applyEquippedHatSkin();
@@ -3625,7 +3844,7 @@ $('storeScreen').addEventListener('click', async (event) => {
     !equip &&
     (!entry ||
       !confirm(
-        entry.name + (item.startsWith('skin') ? ' · 7 дней' : '') + ' · ' + cw(entry.price) + ' CW?',
+        entry.name + (item.startsWith('skin') ? (currentLanguage === 'ru' ? ' · навсегда' : ' · permanent') : '') + ' · ' + cw(entry.price) + ' CW?',
       ))
   ) return;
   button.disabled = true;
@@ -3644,11 +3863,6 @@ $('storeScreen').addEventListener('click', async (event) => {
     report(e);
   }
 });
-setInterval(() => {
-  if (closet.some((i) => i.expires && Date.parse(i.expires) <= Date.now() + state.serverTimeOffset)) {
-    applyInventory(closet);
-  }
-}, 10000);
 
 let hatMotion, lastBurst;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -3680,12 +3894,19 @@ let club = null, channelURL = 'https://t.me/shlyapacoin_channel', refreshingClub
 let lastCheck = 0, dailyReady = null, pointsPack = 0, prefVersion = 0;
 const giftNames = ['Обычный', 'Редкий', 'Премиальный', 'Эпический', 'Легендарный'];
 const marks = ['✧', '❖', '✦', '♜', '♛'];
-const assetName = (id) =>
-  id === 'stars'
-    ? 'Club Stars'
-    : id === 'points'
-    ? 'Club Points'
-    : (marks[Number(id.slice(-1)) - 1] || '') + ' ' + (giftNames[Number(id.slice(-1)) - 1] || '');
+const currencies = {
+  robux: { title: 'ROBLOX', label: 'Robux' },
+  diamonds: { title: 'FREE FIRE', label: 'Diamonds' },
+  gold: { title: 'STANDOFF 2', label: 'Gold' },
+};
+let selectedCurrency = '';
+function assetName(id) {
+  if (id === 'stars') return 'Stars';
+  if (id === 'points') return 'CP';
+  if (Object.hasOwn(currencies, id)) return currencies[id].label;
+  const n = Number(String(id).slice(-1)) - 1;
+  return marks[n] ? marks[n] + ' Gift · ' + giftNames[n] : 'Gift';
+}
 const clubNow = () => Date.now() + state.serverTimeOffset;
 function showCollection() {
   showRates();
@@ -3694,7 +3915,10 @@ function showCollection() {
   const values = club?.collection || {};
   const bag = [];
   if (club?.active_gift) bag.push(assetName(club.active_gift));
-  if (values.stars) bag.push('✦ ' + cw(values.stars, 0));
+  if (values.stars) bag.push('⭐ ' + cw(values.stars, 0));
+  for (const id of Object.keys(currencies)) {
+    if (values[id]) bag.push(cw(values[id], 0) + ' ' + assetName(id));
+  }
   if (values.points) bag.push('◈ ' + cw(values.points, 0) + ' CP');
   $('profileClub').hidden = !bag.length;
   put('profileClub', bag.join('  ·  '));
@@ -3718,7 +3942,7 @@ function showCollection() {
       }));
     }
   });
-  if (!list.children.length) list.append(ui('p', 'sc-help', 'Здесь появятся твои знаки'));
+  if (!list.children.length) list.append(ui('p', 'sc-help', 'Здесь появятся твои подарки'));
   put('referralInvitedCount', cw(club?.count, 0));
   put('scInviteReward', cw(club?.inviteCredit) + ' CW');
   put('scInviteShare', cw(club?.shareCredit) + ' CW');
@@ -3729,7 +3953,9 @@ function showCollection() {
 function acceptClub(r, preferences = false) {
   if (!r.club) return;
   club = r.club;
-  if (r.channel && /^https:\/\/t\.me\/[a-zA-Z0-9_]+$/.test(r.channel)) channelURL = r.channel;
+  if (Object.hasOwn(r, 'channel')) {
+    channelURL = /^https:\/\/t\.me\/(?:[A-Za-z][A-Za-z0-9_]{3,31}|\+[A-Za-z0-9_-]{1,128})$/.test(r.channel || '') ? r.channel : '';
+  }
   if (preferences && club.prefs?.language) {
     currentLanguage = club.prefs.language;
     soundEnabled = club.prefs.sound === true;
@@ -4000,7 +4226,7 @@ function catalog() {
 }
 function showRates() {
   const x = catalog();
-  for (const name of ['exchangeStars', 'exchangeGifts', 'exchangeGames', 'choosePoints']) {
+  for (const name of ['exchangeStars', 'exchangeGifts', 'exchangeGames', 'chooseRobux', 'chooseDiamonds', 'chooseGold']) {
     $(name).disabled = !x;
   }
   if (!x) {
@@ -4020,13 +4246,12 @@ function showRates() {
     catalogKey = '';
     return;
   }
-  const ru = currentLanguage === 'ru';
   const min = cw(x.min, 0) + ' Stars';
-  put('exchangeRate', cw(x.stars * x.min, 0) + ' CW = ' + min);
-  put('exchangeGiftRate', (ru ? 'от ' : 'from ') + cw(Math.min(...x.gifts), 0) + ' CW');
+  put('exchangeRate', cw(x.stars * x.min, 0) + ' CROWNS = ' + min);
+  put('exchangeGiftRate', cw(Math.min(...x.gifts), 0) + ' CROWNS = 1 Gift');
   put('exchangeMinimum', min);
-  put('exchangeGameRate', cw(x.point, 0) + ' CW = 1 CP');
-  put('scStarUnit', cw(x.stars, 0) + ' CW = 1 Star');
+  put('exchangeGameRate', cw(x.point, 0) + (currentLanguage === 'ru' ? ' CROWNS за 1 ед.' : ' CROWNS per unit'));
+  put('scStarUnit', cw(x.stars, 0) + ' CROWNS = 1 Star');
   put('scStarMinimum', min);
   const input = $('starsAmount');
   const key = currentLanguage + JSON.stringify(x);
@@ -4049,7 +4274,7 @@ function starsQuote() {
   }
   const q = Number(valueOf('starsAmount'));
   const valid = Number.isSafeInteger(q) && q >= x.min && q <= x.max;
-  put('starsCost', valid ? cw(q * x.stars, 0) + ' CW' : cw(x.min, 0) + ' – ' + cw(x.max, 0));
+  put('starsCost', valid ? cw(q * x.stars, 0) + ' CROWNS' : cw(x.min, 0) + ' – ' + cw(x.max, 0));
   $('starsRequest').disabled = !valid || converting;
   return valid ? q : 0;
 }
@@ -4062,8 +4287,8 @@ async function convert(asset, qty, expected) {
   const label = asset.startsWith('gift') ? assetName(asset) : cw(qty, 0) + ' ' + assetName(asset);
   const amount = cw(expected, 0) + ' CW';
   const message = currentLanguage === 'ru'
-    ? 'Обменять ' + amount + ' на ' + label + ' в SHLYAPACOIN?'
-    : 'Exchange ' + amount + ' for ' + label + ' in SHLYAPACOIN?';
+    ? 'Обменять ' + amount + ' на ' + label + '?\nЗачисление в профиль SHLYAPACOIN без перевода на внешние аккаунты.'
+    : 'Exchange ' + amount + ' for ' + label + '?\nCredited to your SHLYAPACOIN profile only. No external transfer.';
   if (!confirm(message)) return;
   converting = true;
   starsQuote();
@@ -4073,7 +4298,7 @@ async function convert(asset, qty, expected) {
       throw new Error('Проверь историю обмена');
     }
     report(label + ' · −' + cw(result.spent, 0) + ' CW');
-    if (asset === 'points' && !$('gamesRequestScreen').hidden) showScreen('exchange');
+    if (asset === selectedCurrency && !$('gamesRequestScreen').hidden) showScreen('exchange');
     if (asset.startsWith('gift') && !$('giftsScreen').hidden) $('giftAnimation').hidden = false;
     if (!$('exchangeScreen').hidden) showOrders(false).catch(report);
   } catch (e) {
@@ -4094,26 +4319,38 @@ document.querySelectorAll('#giftsScreen .gift-level').forEach((b, i) =>
 function drawPacks() {
   const x = catalog();
   pointsPack = 0;
+  const currency = currencies[selectedCurrency];
+  if (!currency) return;
+  put('gamesRequestTitle', currency.title);
   put('gameOrderSummary', currentLanguage === 'ru' ? 'Выбери пакет' : 'Select a package');
   $('gameRequestSubmit').disabled = true;
   $('gamePackages').replaceChildren(...(x?.packs || []).map((q) => {
-    const cost = cw(q * x.point, 0) + ' CW';
-    const b = taskButton(cw(q, 0) + ' CP   ·   ' + cost, () => {
+    const cost = cw(q * x.point, 0) + ' CROWNS';
+    const b = taskButton(cw(q, 0) + ' ' + currency.label, () => {
       for (const row of $('gamePackages').children) row.classList.toggle('selected', row === b);
       pointsPack = q;
       $('gameRequestSubmit').disabled = false;
-      put('gameOrderSummary', cost + '  →  ' + cw(q, 0) + ' CP');
+      put('gameOrderSummary', cost + '  →  ' + cw(q, 0) + ' ' + currency.label);
     });
+    b.append(ui('span', 'sc-pack-cost', cost));
     return b;
   }));
 }
-onBtn($('choosePoints'), () => {
-  if (!catalog()) return;
-  drawPacks();
-  showScreen('gamesRequest');
-});
+for (const option of document.querySelectorAll('#gamesScreen [data-asset]')) {
+  onBtn(option, () => {
+    if (!catalog() || converting || !Object.hasOwn(currencies, option.dataset.asset)) return;
+    selectedCurrency = option.dataset.asset;
+    drawPacks();
+    showScreen('gamesRequest');
+  });
+}
 onBtn($('gamesRequestBack'), () => showScreen('games'));
-onBtn($('gameRequestSubmit'), () => convert('points', pointsPack, pointsPack * catalog()?.point));
+onBtn($('gameRequestSubmit'), () => {
+  const x = catalog();
+  if (x && x.packs.includes(pointsPack) && Object.hasOwn(currencies, selectedCurrency)) {
+    return convert(selectedCurrency, pointsPack, pointsPack * x.point);
+  }
+});
 const exchangeVersion = [0, 0];
 async function showOrders(admin, offset = 0) {
   const key = Number(admin), revision = ++exchangeVersion[key];

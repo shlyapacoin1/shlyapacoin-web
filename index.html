@@ -8,7 +8,7 @@
   <title>SHLYAPACOIN</title>
   <link rel="stylesheet" href="style.css?v=106">
 <style>
-/* Mobile controls for SHLYAPACOIN 3.7 */
+/* Mobile controls for SHLYAPACOIN 3.8 */
 :root{color-scheme:dark;--sc-accent:#f6d58b;--sc-copy:#dfcea5;--sc-frame:#554329}
 html{background:#080808;overflow-x:hidden}
 body{overflow-x:hidden}
@@ -109,7 +109,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #scPlayerList .sc-person{width:100%;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;overflow-wrap:anywhere;padding:12px 15px;margin-right:0}
 #scPlayerList .sc-person span{font-size:12px;color:#cebf9f;font-weight:400}
 #adminPlayerResult .sc-log>*+*{display:block;margin-top:12px}
-#adminPlayerResult{scroll-margin:20px}
+#adminPlayerResult{scroll-margin:16px;overflow:visible}
+#communityStatus,#communityAccessResult{font-size:13px;letter-spacing:0;line-height:1.55;text-align:left;padding:6px 2px;color:#e4c78c}
+#communitySettings .sc-ctl{display:block;width:100%;margin:12px 0 0}
+#scPlayerList .sc-person strong{color:#f3cd81;font-size:13px;line-height:1.45}
+#adminPlayerResult .sc-player-name{font-size:18px;overflow-wrap:anywhere;letter-spacing:.3px;margin:6px 0}
+#adminPlayerResult .sc-player-balance{font-variant-numeric:tabular-nums;font-weight:bold;font-size:23px;margin:8px 0 14px;color:#f6d590}
+.sc-player-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.sc-player-tools .sc-ctl,#scEditPlayer .sc-ctl{margin:0;width:100%;min-height:44px;padding:8px 5px}
+.sc-player-tools .sc-ctl:last-child{grid-column:1/-1}
+.sc-player-tools .sc-ctl[aria-pressed=true],#scEditPlayer .primary{background:#e8c477;color:#221908;border:1px solid #e8c477}
+#scEditPlayer{margin:0 0 14px;display:grid;gap:10px}
+#scEditPlayer .sc-help{margin:0}
+#scEditPlayer label{font-size:13px;letter-spacing:.2px;line-height:1.4;color:#e6d3ac}
+#scEditPlayer input{display:block;margin-top:6px}
+#adminPlayerResult .admin-player-data-row{padding:9px 0}
+#adminPlayerResult .sc-player-info{margin-top:12px}
+#profileClub{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+#gamesScreen .game-option p{letter-spacing:.2px}
+#gamePackages .sc-ctl{overflow-wrap:anywhere}
+#gamePackages .sc-ctl span{white-space:normal}
+#scEditingStatus:empty{display:none}
+@media(max-width:360px){.community-task-actions{flex-basis:104px;min-width:0}.community-task-actions .task-action{padding:7px 3px!important;font-size:10px!important}}
+
 #adminAdvertisingBack{display:block;margin-bottom:22px}
 #adminAdvertisingScreen .settings-heading h2{font-size:clamp(18px,5.3vw,25px)}
 #homeAdvertising{margin:8px 0 15px;padding:0!important;background:none!important;border:none!important;box-shadow:none}
@@ -182,11 +204,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #scMessage{width:max-content;max-width:calc(100vw - 36px);max-width:min(420px,calc(100vw - 36px))}
 .wheel-timer strong,.voucher-timer strong{font-variant-numeric:tabular-nums}
 #exchangeScreen .settings-item,.club-bag{gap:12px}
-#exchangeScreen .settings-item strong{text-align:right;font-size:12px;line-height:1.5}
+#exchangeScreen .settings-item strong{text-align:right;font-size:12px;line-height:1.5;min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+#exchangeScreen .settings-item b{min-width:0;overflow-wrap:anywhere}
+@media(max-width:379px){#exchangeScreen .settings-item{align-items:flex-start;flex-direction:column;gap:4px;padding-block:12px;justify-content:center}#exchangeScreen .settings-item strong{text-align:left}}
 #exchangeScreen .exchange-option b,#exchangeScreen .exchange-option p{white-space:normal;line-height:1.35}
 #exchangeScreen .exchange-option{text-align:left}
 #starsAmount{font-size:20px}
-#gamePackages .sc-ctl{width:100%;margin-right:0}
+#exchangeScreen #exchangeGameRate{font-size:12px!important;margin-left:0;max-width:100%}
+#gamePackages .sc-ctl{width:100%;margin-right:0;font-size:15px;min-width:0;padding:13px 5px}
+#gamePackages .sc-pack-cost{display:block;font:500 clamp(10px,2.85vw,12px)/1.35 Arial,sans-serif;letter-spacing:.2px;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#gamePackages .sc-ctl:not(.selected) .sc-pack-cost{color:#d1bb90}
 #gamePackages .sc-ctl.selected{background:#d7b56e;color:#191203}
 #profileClub{color:#f5d17b;font:600 14px/1.6 Arial;margin:12px 0}
 #clubNews,.club-benefit,[role=button]{cursor:pointer}
@@ -324,10 +351,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #homeAdvertising .sc-ad[data-passive] h3{margin:5px 0 0}
 #homeAdvertising .sc-ad[data-passive] .home-ad-description:empty{display:none}
 #memberCard{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#memberCard .member-card-inner{-webkit-transform-style:preserve-3d}
+/* The taller face sets both heights, even with larger iOS text. */
+#memberCard{height:auto;min-height:280px}
+#memberCard .member-card-inner{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:inherit;-webkit-transform-style:preserve-3d;transition-timing-function:ease-in-out}
+#memberCard .member-card-face{position:relative;inset:auto;grid-area:1/1;min-width:0;gap:8px;transition:visibility 0s linear .35s}
+#memberCard:not(.flipped) .member-card-back,#memberCard.flipped .member-card-front{visibility:hidden;pointer-events:none}
+#memberCard .member-card-front .club-emblem{margin:0;line-height:1;font-size:clamp(44px,14vw,55px)}
+#memberCard .member-card-front h3,#memberCard .member-card-front p{margin:0;line-height:1.25}
+#memberCard .member-card-front p{font-size:clamp(12px,4vw,16px)}
+#memberCard .club-card-bottom{padding-top:10px}
+#memberCard .club-card-top,#memberCard .club-card-bottom{flex-wrap:wrap;gap:4px}
+#memberCard .member-card-hint{line-height:1.3}
+#memberCard .member-card-price{flex-wrap:wrap;justify-content:center;max-width:100%}
+#memberCard .member-card-price strong{overflow-wrap:anywhere}
+#memberCard .member-card-buy{max-width:100%;white-space:normal}
 #memberCard .member-card-back{gap:7px}
 #memberCard .member-card-buy{min-height:40px;margin-top:3px}
-#memberCard .member-card-front .member-card-hint{margin-top:5px}
+#memberCard .member-card-front .member-card-hint{margin:0}
 #memberCard[data-owned] .member-card-inner{border-radius:18px;box-shadow:0 6px 26px #ad792115}
 #memberCard[data-owned] .club-card-top span:last-child{font-size:10px;letter-spacing:1.2px;color:#ffe8a6}
 #memberCard[data-owned] .member-card-buy,#buyEliteStatus:disabled{background:#1e1a11;color:#efd38a;border:1px solid #816438;opacity:1}
@@ -335,7 +375,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #memberCard .member-card-price strong{font-variant-numeric:tabular-nums;font-size:clamp(20px,6.1vw,25px)}
 #memberCard:focus-visible{outline:2px solid #d6b45c;outline-offset:3px;border-radius:18px}
 @media (max-width:355px){#memberCard .member-card-back{padding:12px;gap:6px}#memberCard .member-card-back h3{font-size:15px}#memberCard .member-card-buy{padding:8px 10px}}
-@media(prefers-reduced-motion:reduce){#memberCard .member-card-inner{transition:none}}
+@media(prefers-reduced-motion:reduce){#memberCard .member-card-inner,#memberCard .member-card-face{transition:none}}
 #privateAccessScreen .benefit-emblem{font-size:48px;padding:4px 0 17px}
 #scAccessCard h3{font-size:19px;line-height:1.32;color:#f1d491;margin-bottom:10px}
 #scAccessCard #scAccessReply{border-left:2px solid #ae8744;padding:6px 12px;color:#ead9af;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 15px}
@@ -353,6 +393,90 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #scCopyGuide{margin:9px 0 0;line-height:1.45;color:#d9bd87;font-size:12px}
 #scReferralTotal{border-top-color:#694f26}
 #scReferralTotal :is(strong,span){color:#f3d996}
+/* CROWN STORE · aligned cards, original artwork */
+#storeScreen{padding:10px 0 16px}
+#storeScreen .settings-heading{margin:28px 0 21px}
+#storeScreen .settings-heading p{letter-spacing:1.55px;font-size:10px;color:#b9ab90}
+#storeScreen .settings-card{margin-bottom:20px;padding:17px 18px;border-color:#66502c;background:linear-gradient(112deg,#201b13,#100f0e 85%)}
+#storeBalance{font-size:clamp(17px,5.3vw,23px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:.1px}
+#storeScreen .store-section{margin-top:24px}
+#storeScreen .store-section-heading{border-bottom-color:#4e3b1f;padding-bottom:10px}
+#storeScreen .store-section-heading h3{font-size:15px;letter-spacing:2.1px;color:#efcf8b}
+#storeScreen .store-description{line-height:1.45;font-size:12px;color:#baae98;margin:10px 0 16px}
+#storeScreen .store-products{gap:12px;align-items:stretch}
+#storeScreen .store-product-card{display:flex;flex-direction:column;padding:10px;border-radius:17px;background:linear-gradient(152deg,#211e18 0%,#12110f 62%,#15120e 100%);border:1px solid #554125;box-shadow:inset 0 1px 0 #fbe0ad0c,0 6px 14px #0003}
+#storeScreen .store-product-image{position:relative;flex:none;isolation:isolate;border-radius:10px;background:radial-gradient(ellipse at 42% 60%,#28221a 0%,#080706 72%)}
+#storeScreen .store-product-image::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #e6ca8714}
+#storeScreen .store-product-image img{display:block;object-fit:contain}
+#storeScreen .store-product-info{flex:1;display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:12px 1px 1px}
+#storeScreen .store-product-badge{font:600 9px/1.35 Arial,sans-serif;letter-spacing:1.45px;color:#d4ad63;margin:0 0 5px}
+#storeScreen .store-product-info h4{margin:0;color:#faeac9;font-size:clamp(12px,3.15vw,14px);line-height:1.32;letter-spacing:.2px;text-wrap:balance;overflow-wrap:anywhere}
+#storeScreen .store-product-info p{margin:auto 0 0;padding:8px 0 13px;color:#e5c27d;font-size:13px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#storeScreen .store-product-timer{margin:-3px 0 12px;color:#c5b697;font-size:10px;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#storeScreen .store-product-action{appearance:none;display:flex;align-items:center;justify-content:center;margin:0;width:100%;min-height:44px;padding:8px 4px;line-height:1.2;font-size:11px;font-weight:700;letter-spacing:1.05px;border-radius:10px;color:#241907;border:1px solid #edcd88;background:linear-gradient(112deg,#c59b4e,#f4d791 50%,#d0a65e);box-shadow:inset 0 1px 0 #fff4d939;transition:filter .15s,transform .15s}
+#storeScreen .store-product-action:enabled:active{filter:brightness(.91);transform:scale(.978)}
+#storeScreen .store-product-action:disabled{opacity:1;color:#dbbf82;border-color:#594526;background:#1f1b14;letter-spacing:.65px;box-shadow:none}
+#nftProducts .store-product-card:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(14px,5vw,24px);align-items:stretch}
+#nftProducts .store-product-card:last-child:nth-child(odd) .store-product-image{align-self:center}
+#nftProducts .store-product-card:last-child:nth-child(odd) .store-product-info{padding:6px 2px 2px}
+@media(max-width:365px){
+  #storeScreen .store-products{gap:9px}
+  #storeScreen .store-product-card{padding:8px}
+  #storeScreen .store-product-info p{font-size:12px}
+  #storeScreen .store-product-action{font-size:10px}
+  #storeScreen .store-product-badge{font-size:8px;letter-spacing:1.1px}
+}
+@media(prefers-reduced-motion:reduce){#storeScreen .store-product-action{transition:none}}
+/* Fine line icons, shared contrast and touch targets */
+.app::before{opacity:.42}
+.app::after{opacity:.28}
+.app:has(#homeScreen[hidden])::before,.app:has(#homeScreen[hidden])::after{opacity:.17;animation-play-state:paused}
+.sc-glyph{display:inline-block;width:22px;height:22px;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.header-action .sc-glyph{width:23px;height:23px;color:#edca80}
+.header-action{min-width:44px;min-height:44px}
+.header-action small{color:#c5ab73;letter-spacing:.6px;font-size:8px}
+nav.premium-nav button{min-height:44px;gap:6px;color:#b29c70}
+nav.premium-nav button.active{color:#f5d992}
+nav.premium-nav .nav-icon{height:23px;line-height:1;font-size:0}
+nav.premium-nav .nav-icon .sc-glyph{height:23px;width:23px}
+nav.premium-nav button.active .sc-glyph{filter:drop-shadow(0 0 6px #d5ab4f72)}
+nav.premium-nav small{font-size:clamp(7.5px,2.1vw,9px);letter-spacing:.8px;font-weight:500}
+nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
+#exchangeScreen .exchange-option{display:grid;grid-template-columns:31px minmax(0,1fr) 12px;gap:10px;align-items:center;padding:17px 1px}
+#exchangeScreen .exchange-option .sc-glyph{color:#e2be75;width:25px;height:25px}
+#exchangeScreen .exchange-option p,#gamesScreen .exchange-option p{font-size:12px;color:#baae99}
+#exchangeScreen .exchange-option b,#gamesScreen .exchange-option b{font-size:13px;color:#f5e6ca}
+#exchangeScreen .exchange-option >span,#gamesScreen .exchange-option >span{font-size:22px}
+#exchangeScreen .settings-item b .sc-glyph{width:15px;height:15px;margin-right:3px;color:#e3c177;vertical-align:-3px}
+#exchangeScreen .settings-heading p,#gamesScreen .settings-heading p,#gamesRequestScreen .settings-heading p{color:#b8ad96}
+#scListingLabel{color:#c8b898;font-size:11px;letter-spacing:1.45px}
+.valor-countdown .countdown-item span{color:#b6a88e;font-size:9px;letter-spacing:.6px}
+#scPlayerList .sc-person b{color:#f9e3b1}
+#adminPlayerResult .sc-player-name{font-weight:600}
+#adminPlayerResult .admin-player-data-row span{color:#bfaf90}
+#adminPlayerResult .sc-activity,#scActivity,#scCloset{padding:0 14px}
+:is(#adminPlayerResult .sc-activity,#scActivity,#scCloset)>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0}
+:is(#adminPlayerResult .sc-activity,#scActivity,#scCloset)>summary::-webkit-details-marker{display:none}
+:is(#adminPlayerResult .sc-activity,#scActivity,#scCloset)>summary::after{content:'';flex:none;width:7px;height:7px;margin:0 3px 4px 0;transform:rotate(45deg);border-right:1.5px solid #e6c27a;border-bottom:1.5px solid #e6c27a}
+:is(#adminPlayerResult .sc-activity,#scActivity,#scCloset)[open]>summary::after{margin-top:7px;transform:rotate(225deg)}
+:is(#adminPlayerResult .sc-activity,#scActivity,#scCloset)[open]{padding-bottom:12px}
+#communityStatus{margin:8px 0 0;font-size:12px;line-height:1.45}
+.community-task-actions .task-action{min-height:42px}
+#storeScreen .store-product-image img{background:transparent}
+#nftProducts .store-product-card:has(.store-product-timer:not([hidden])) .store-product-info p{margin-top:0}
+#nftProducts .store-product-timer:not([hidden]){margin-top:auto;margin-bottom:12px}
+@media(max-width:365px){
+  .header-actions{gap:7px}
+  .header-action small{font-size:7px;letter-spacing:.4px}
+  #homeScreen .brand{gap:6px}
+  #homeScreen .brand b{font-size:14px;letter-spacing:1.45px}
+  #homeScreen .brand small{font-size:8px;letter-spacing:1.5px}
+  #homeScreen .brand .coin{font-size:25px}
+  nav.premium-nav small{letter-spacing:.5px}
+  .valor-countdown .countdown-item span{font-size:8px;letter-spacing:.2px}
+  #exchangeScreen .exchange-option{grid-template-columns:26px minmax(0,1fr) 10px;gap:8px}
+  .sc-player-tools .sc-ctl{font-size:12px}
+}
 </style>
 </head>
 
@@ -372,12 +496,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <div class="header-actions">
     <button class="header-action" id="leaderboardNav">
-  <span>🏆</span>
+  <svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M6.5 3.5h11v4.7c0 3.4-2.45 6.1-5.5 6.1s-5.5-2.7-5.5-6.1z M6.5 5.4H3v1.8c0 2.9 1.8 4.5 4.6 4.5m9.9-6.3H21v1.8c0 2.9-1.8 4.5-4.6 4.5M12 14.5v3.8M9 18.5h6l1.5 2h-9z"/></svg>
   <small>РЕЙТИНГ</small>
 </button>
 
 <button class="header-action" id="settingsNav">
-  <span>⚙️</span>
+  <svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19.41,10.29 21.90,10.61 21.90,13.39 19.41,13.71 18.45,16.03 19.99,18.02 18.02,19.99 16.03,18.45 13.71,19.41 13.39,21.90 10.61,21.90 10.29,19.41 7.97,18.45 5.98,19.99 4.01,18.02 5.55,16.03 4.59,13.71 2.10,13.39 2.10,10.61 4.59,10.29 5.55,7.97 4.01,5.98 5.98,4.01 7.97,5.55 10.29,4.59 10.61,2.10 13.39,2.10 13.71,4.59 16.03,5.55 18.02,4.01 19.99,5.98 18.45,7.97Z"/><circle cx="12" cy="12" r="3.3"/></svg>
   <small>НАСТРОЙКИ</small>
 </button>
   </div>
@@ -535,6 +659,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       </button>
     </div>
   </div>
+  <div id="communityStatus" role="status" class="sc-help" hidden></div>
 </div>
 <div class="tasks-section" id="scExtraTasks" hidden></div>
 <div class="tasks-section">
@@ -832,8 +957,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <span>27 NOV 2027</span>
   </div>
 
-  <h3>CLUB COUNTDOWN</h3>
-  <p>ДО СЛЕДУЮЩЕГО ЭТАПА КЛУБА</p>
+  <h3>LISTING COUNTDOWN</h3>
+  <p id="scListingLabel">ДО ЛИСТИНГА ОСТАЛОСЬ</p>
 
   <div class="countdown-grid">
 
@@ -932,9 +1057,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <button class="wheel-back" id="exchangeBack">← BACK</button>
 
     <div class="settings-heading">
-      <small>THE CROWN CLUB</small>
+      <small>SHLYAPACOIN</small>
       <h2>EXCHANGE</h2>
-      <p>Обменяй свои CROWNS на награды</p>
+      <p>Выбери направление обмена</p>
     </div>
 
     <div class="settings-card">
@@ -950,25 +1075,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <small>AVAILABLE EXCHANGE</small>
 
   <button class="exchange-option" id="exchangeStars" disabled>
+    <svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 2.2 15 8.5l6.9.9-5 4.8 1.1 7-6-3.3-6 3.3 1.1-7-5-4.8 6.9-.9Z"/></svg>
     <div>
-      <b>CLUB STARS ✦</b>
-      <p>Звёзды для профиля</p>
+      <b>STARS</b>
+      <p>Обмен CROWNS на Stars</p>
     </div>
     <span>›</span>
   </button>
 
   <button class="exchange-option" id="exchangeGifts" disabled>
+    <svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 8h18v4H3Z M4.5 12v9h15v-9M12 8v13M12 8C5 8 4.1 2.9 7.8 2.9 10.1 2.9 11.6 5.6 12 8Zm0 0c7 0 7.9-5.1 4.2-5.1C13.9 2.9 12.4 5.6 12 8Z"/></svg>
     <div>
-      <b>CLUB GIFTS 🎁</b>
-      <p>Коллекционные знаки профиля</p>
+      <b>GIFTS</b>
+      <p>Подарки для профиля</p>
     </div>
     <span>›</span>
   </button>
 
   <button class="exchange-option" id="exchangeGames" disabled>
+    <svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7.5 5.5h9c2.8 0 3.9 2.9 4.7 6.5.9 4.2.9 6.8-1.5 6.8-2.3 0-3.2-3.4-4.7-3.4H9c-1.5 0-2.4 3.4-4.7 3.4-2.4 0-2.4-2.6-1.5-6.8.8-3.6 1.9-6.5 4.7-6.5Z M6 10.5h4M8 8.5v4M15 11.5h.3M17.5 9.5h.3"/></svg>
     <div>
-      <b>GAME CURRENCY 🎮</b>
-      <p>Очки клуба для профиля</p>
+      <b>GAME CURRENCY</b>
+      <p>Robux · Diamonds · Gold</p>
     </div>
     <span>›</span>
   </button>
@@ -978,12 +1106,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <small>EXCHANGE RATE</small>
 
   <div class="settings-item">
-    <b>✦ Club Stars</b>
+    <b><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 2.2 15 8.5l6.9.9-5 4.8 1.1 7-6-3.3-6 3.3 1.1-7-5-4.8 6.9-.9Z"/></svg>Stars</b>
     <strong id="exchangeRate">—</strong>
   </div>
 
   <div class="settings-item">
-    <b>🎁 Club Gifts</b>
+    <b><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 8h18v4H3Z M4.5 12v9h15v-9M12 8v13M12 8C5 8 4.1 2.9 7.8 2.9 10.1 2.9 11.6 5.6 12 8Zm0 0c7 0 7.9-5.1 4.2-5.1C13.9 2.9 12.4 5.6 12 8Z"/></svg>Gifts</b>
     <strong id="exchangeGiftRate">—</strong>
   </div>
 
@@ -997,7 +1125,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <strong id="exchangeGameRate">—</strong>
   </div>
 
-  <p class="exchange-note">Клубные награды доступны только в твоём профиле SHLYAPACOIN.</p>
+
   <button class="sc-ctl" id="goMembership">Открыть MEMBER CARD ›</button>
   </div>
   <div class="settings-card"><div id="scExchangeHistory"><small>ИСТОРИЯ ОБМЕНА</small><button class="sc-ctl" id="scReloadOrders" type="button">Обновить</button></div><div id="clubOrders" aria-live="polite"></div></div>
@@ -1008,9 +1136,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <button class="wheel-back" id="starsBack">← BACK</button>
 
     <div class="settings-heading">
-      <small>THE CROWN CLUB</small>
+      <small>SHLYAPACOIN</small>
       <h2>STAR EXCHANGE</h2>
-      <p>Звёзды клуба в твоём профиле</p>
+      <p>Выбери количество Stars</p>
     </div>
 
     <div class="settings-card stars-balance">
@@ -1027,7 +1155,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           type="number"
           step="1" inputmode="numeric"
         >
-        <span>✦ STARS</span>
+        <span>⭐ STARS</span>
       </div>
 
       <div class="stars-calculation">
@@ -1051,21 +1179,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         ОБМЕНЯТЬ
       </button>
 
-      <p class="stars-note">
-        Club Stars видны в профиле SHLYAPACOIN.
-      </p>
+
     </div>
 
     <div class="gift-history stars-history">
       <div class="gift-history-heading">
-        <small>THE CROWN CLUB</small>
-        <h3>CLUB STARS</h3>
+        <small>SHLYAPACOIN</small>
+        <h3>STARS</h3>
       </div>
 
       <div id="starsHistoryList">
         <div class="gift-history-empty">
           <span>⭐</span>
-          <p>Пока нет звёзд клуба</p>
+          <p>Пока нет Stars</p>
         </div>
       </div>
     </div>
@@ -1077,9 +1203,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <button class="wheel-back" id="giftsBack">← BACK</button>
 
     <div class="settings-heading">
-      <small>THE CROWN CLUB</small>
+      <small>SHLYAPACOIN</small>
       <h2>GIFT EXCHANGE</h2>
-      <p>Выбери знак для своего профиля</p>
+      <p>Выбери подарок</p>
     </div>
 
     <div class="settings-card gifts-balance">
@@ -1139,19 +1265,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="gift-animation" id="giftAnimation" hidden>
       <div class="gift-animation-icon">🎁</div>
       <h3>ОБМЕН ЗАВЕРШЁН</h3>
-      <p>Знак добавлен в профиль.</p>
+      <p>Подарок добавлен в профиль.</p>
     </div>
     <!-- GIFT REQUEST HISTORY -->
     <div class="gift-history">
       <div class="gift-history-heading">
-        <small>THE CROWN CLUB</small>
+        <small>SHLYAPACOIN</small>
         <h3>МОЯ КОЛЛЕКЦИЯ</h3>
       </div>
 
       <div id="giftHistoryList">
         <div class="gift-history-empty">
           <span>♛</span>
-          <p>Пока нет знаков</p>
+          <p>Пока нет подарков</p>
         </div>
       </div>
     </div>
@@ -1162,7 +1288,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <button class="wheel-back" id="gamesBack">← BACK</button>
 
     <div class="settings-heading">
-      <small>THE CROWN CLUB</small>
+      <small>SHLYAPACOIN</small>
       <h2>GAME CURRENCY</h2>
       <p>Обменивай CROWNS на игровую валюту</p>
     </div>
@@ -1173,8 +1299,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </div>
 
     <div class="settings-card">
-      <small>THE CROWN CLUB</small>
-      <button class="exchange-option game-option" id="choosePoints" disabled><div><b>CLUB POINTS ◈</b><p>Очки клуба отображаются рядом со звёздами в профиле</p></div><span>›</span></button>
+      <small>SELECT YOUR GAME</small>
+      <button class="exchange-option game-option" id="chooseRobux" data-game="roblox" data-asset="robux" disabled>
+        <div><b>ROBLOX</b><p>Robux · Робуксы</p></div><span>›</span>
+      </button>
+      <button class="exchange-option game-option" id="chooseDiamonds" data-game="freefire" data-asset="diamonds" disabled>
+        <div><b>FREE FIRE</b><p>Diamonds · Алмазы</p></div><span>›</span>
+      </button>
+      <button class="exchange-option game-option" id="chooseGold" data-game="standoff" data-asset="gold" disabled>
+        <div><b>STANDOFF 2</b><p>Gold · Голда</p></div><span>›</span>
+      </button>
     </div>
   </section>
 <section class="games-request-screen" id="gamesRequestScreen" hidden>
@@ -1182,9 +1316,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <button class="wheel-back" id="gamesRequestBack">← BACK</button>
 
   <div class="settings-heading">
-    <small>THE CROWN CLUB</small>
-    <h2 id="gamesRequestTitle">CLUB POINTS</h2>
-    <p>Выбери количество очков для своего профиля</p>
+    <small>SHLYAPACOIN</small>
+    <h2 id="gamesRequestTitle">GAME CURRENCY</h2>
+    <p>Выбери пакет</p>
   </div>
 
   <div class="settings-card">
@@ -1311,7 +1445,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="settings-heading">
     <small>THE CROWN CLUB</small>
     <h2>ADMIN PANEL</h2>
-    <p>THE CROWN CLUB · 3.7</p>
+    <p>THE CROWN CLUB · 3.8</p>
   </div>
 
   <div id="scStats"></div>
@@ -1638,7 +1772,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <summary>КОЛЛЕКЦИЯ · 5 КАРТОЧЕК</summary><div id="scNftCosts"></div>
   </details>
   <details id="scHatEditor" class="sc-catalog">
-    <summary>СКИНЫ ШЛЯП · 7 ДНЕЙ</summary><div id="scSkinCosts"></div>
+    <summary>СКИНЫ ШЛЯП · НАВСЕГДА</summary><div id="scSkinCosts"></div>
   </details>
   <p class="sc-help">Новые цены применяются к следующим покупкам. Купленные предметы и действующие статусы сохранятся.</p>
   <button class="administration-write" id="adminEconomySave">
@@ -1659,6 +1793,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <p>Управление заданиями</p>
   </div>
 
+  <div class="settings-card" id="communitySettings">
+    <small>НАШЕ СООБЩЕСТВО</small>
+    <button class="sc-ctl" id="checkCommunityAccess" type="button">Проверить доступ бота</button>
+    <div id="communityAccessResult" class="sc-help" role="status" hidden></div>
+  </div>
   <div class="settings-card">
     <small>СОЗДАТЬ ЗАДАНИЕ</small>
 
@@ -1798,7 +1937,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     <div class="about-value">
       <b>VERSION</b>
-      <span>3.7</span>
+      <span>3.8</span>
     </div>
   </div>
 
@@ -1920,7 +2059,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <small>THE CROWN CLUB</small>
       <h3>MEMBERSHIP ACCESS</h3>
 
-<p>Обмен клубных наград и золотой значок в профиле.</p>
+<p>Доступ к обмену и золотой значок в профиле.</p>
 
       <div class="member-card-price">
         <strong>500 000</strong>
@@ -2250,7 +2389,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </div>
 
     <p class="store-description">
-      Коллекционные карточки · остаются в профиле игрока.
+      Коллекционные карточки для твоего профиля.
     </p>
 
     <div class="store-products" id="nftProducts">
@@ -2267,7 +2406,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </div>
 
     <p class="store-description">
-      Облик шляпы действует 7 дней с момента покупки.
+      Одна покупка. Скин остаётся навсегда.
     </p>
 
     <div class="store-products" id="hatSkinProducts">
@@ -2280,27 +2419,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <nav class="premium-nav">
 
   <button class="active" id="homeNav">
-    <span class="nav-icon">⌂</span>
+    <span class="nav-icon"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3.5 10 12 2.8l8.5 7.2v10.5H15v-7H9v7H3.5z"/></svg></span>
     <small>HOME</small>
   </button>
 
   <button id="tasksNav">
-    <span class="nav-icon">♧</span>
+    <span class="nav-icon"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10.5 15.7C6.5 21 1 17.9 2.4 13c.7-2.5 3.1-4.3 6.7-3-3.9-5.8 1.7-8.2 2.9-8.2s6.8 2.4 2.9 8.2c3.6-1.3 6 .5 6.7 3 1.4 4.9-4.1 8-8.1 2.7.1 2.7.9 4.6 2 5.9h-7c1.1-1.3 1.9-3.2 2-5.9Z"/></svg></span>
     <small>TASKS</small>
   </button>
 
   <button id="exchangeNav">
-    <span class="nav-icon">⇄</span>
+    <span class="nav-icon"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 8h17l-4.4-4.2M21 16H4l4.4 4.2"/></svg></span>
     <small>EXCHANGE</small>
   </button>
 
   <button id="clubNav">
-    <span class="nav-icon">♛</span>
+    <span class="nav-icon"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 6.4 8.1 11 12 3.6 15.9 11 21 6.4 18.6 17H5.4Z M6 20.5h12"/></svg></span>
     <small>CLUB</small>
   </button>
 
   <button id="valorNav">
-    <span class="nav-icon">◈</span>
+    <span class="nav-icon"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z M12 7l5 5-5 5-5-5z"/></svg></span>
     <small>VALOR</small>
   </button>
 
@@ -2348,7 +2487,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </div>
 </div>
 <div id="scMessage" role="status" hidden></div>
-<script src="app.js?v=370"></script>
+<script src="app.js?v=380"></script>
 </body>
 </html>
 
