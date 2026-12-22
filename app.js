@@ -86,7 +86,7 @@ onBtn($('scReferralRefresh'), async () => {
   await Promise.all([refreshTasks(), historyView()]);
   report(currentLanguage === 'ru' ? 'Статистика обновлена' : 'Statistics updated');
 });
-let playerData = null;
+let playerData = null, approvalReady = false;
 const effectStyles = document.createElement('style');
 
 effectStyles.textContent = `
@@ -443,8 +443,10 @@ function showTapEffect(event) {
 
   const now = performance.now();
   if (
-    lastBurst?.node.isConnected && now - lastBurst.at < 90 && Math.abs(lastBurst.x - x) < 78 &&
-    Math.abs(lastBurst.y - y) < 50
+    lastBurst?.node.isConnected && (
+      now-lastBurst.at<48 || hat.querySelectorAll('.tap-reward').length>=8 ||
+      (now-lastBurst.at<90 && Math.abs(lastBurst.x-x)<78 && Math.abs(lastBurst.y-y)<50)
+    )
   ) {
     lastBurst.node.textContent = '+' + Number(state.reward).toFixed(2) + ' CW × ' + (++lastBurst.count);
     return;
@@ -482,11 +484,13 @@ function showTapEffect(event) {
   );
 
   const burst = document.createDocumentFragment();
-  const particles = queue.length > 15 ? 4 : 8;
+  const particles = Math.min(queue.length > 15 ? 3 : 6,
+    Math.max(0,32-hat.querySelectorAll('.tap-particle').length));
   for (let i = 0; i < particles; i++) {
     const particle = document.createElement('span');
 
     particle.className = 'tap-particle';
+    particle.setAttribute('aria-hidden','true');
 
     particle.style.setProperty('--tap-x', `${x}px`);
     particle.style.setProperty('--tap-y', `${y}px`);
@@ -601,6 +605,7 @@ function onBtn(btn, action) {
 function setAdmin(flag) {
   isAdmin = flag === true;
   $('adminPanelOpen').hidden = !isAdmin;
+  if (!isAdmin) { put('scWithdrawBadge','—'); put('scWithdrawTotal',''); }
   if (!isAdmin) {
     ++playerCardRevision;
     if (document.querySelector('[id^="admin"]:not(#administrationScreen)[id$="Screen"]:not([hidden])')) {
@@ -666,6 +671,7 @@ async function gameRequest(action, params = {}) {
       }
       throw err;
     }
+    if (action === 'init' || action === 'exchange_history') approvalReady = r.orders_version === 391;
     return r;
   } finally {
     clearTimeout(timer);
@@ -726,6 +732,7 @@ function renderHUD() {
   const label = cw(visible);
   put('balance', label);
   $('balance').toggleAttribute('data-long', label.length > 10);
+  $('balance').toggleAttribute('data-compact', label.length > 15);
   put('energy', energy + ' / ' + state.maxEnergy);
   put('reward', Number(state.reward).toFixed(2));
   $('energybar').style.transform = 'scaleX(' + Math.min(1, energy / state.maxEnergy) + ')';
@@ -1042,6 +1049,7 @@ function showScreen(screen) {
     wheelTurn.cancel?.();
   }
   if (screen !== 'wheel' && !$('wheelWinOverlay').hidden) closeReceipt();
+  if (screen !== 'exchange') focusOrder = '';
   if (screen !== 'gifts') $('giftAnimation').hidden = true;
   if (screen !== 'valor') {
     ++valorVersion;
@@ -1424,6 +1432,9 @@ function renderLeaderboardPodium() {
 }
 
 function renderLeaderboardMyPosition(me) {
+  const panel = document.querySelector('.leaderboard-my-position');
+  if (panel) panel.hidden = !me || me.excluded === true;
+
   if (myLeaderboardName) {
     const username = me?.username ? String(me.username).replace(/^@/, '') : '';
 
@@ -2382,12 +2393,19 @@ function renderSpecialTasks() {
   }
 }
 async function enterScreen(screen) {
+  if (screen === 'exchange') {
+    // A confirmed request already contains the updated balance and club snapshot.
+    if (focusOrder && focusOrder !== 'latest') {
+      scrollToOrders();
+      await showOrders(false);
+    } else await Promise.all([showOrders(false),refreshClub()]);
+    return;
+  }
   if (screen === 'leaderboard') await loadLeaderboard(leaderboardCurrentPeriod);
   if (screen === 'valor') await renderValor();
   if (screen === 'privateAccess') await loadAccess();
   if (
     [
-      'exchange',
       'stars',
       'gifts',
       'games',
@@ -2405,8 +2423,7 @@ async function enterScreen(screen) {
   if (screen === 'profile') showCloset();
   if (screen === 'store') collectionClock();
   if (screen === 'stars') starsQuote();
-  if (screen === 'exchange') await showOrders(false);
-  if (screen === 'adminRequests' && $('exchangeLog').open) await showOrders(true);
+  if (screen === 'adminWithdrawals') await viewQueue(false);
   if (screen === 'tasks') await refreshTasks();
   if (screen === 'clubChallenges') await Promise.all([historyView(), refreshTasks()]);
   if (screen === 'settings') {
@@ -2441,7 +2458,7 @@ async function enterScreen(screen) {
   if (screen === 'inbox') await tickets(false);
   if (ready && ['tasks', 'home', 'club', 'clubChallenges', 'store'].includes(screen)) await loadFeed();
 }
-const adminTabs = ['Panel', 'Players', 'Requests', 'Economy', 'Tasks', 'Advertising'];
+const adminTabs = ['Panel', 'Withdrawals', 'Players', 'Requests', 'Economy', 'Tasks', 'Advertising'];
 for (const name of adminTabs) {
   onBtn($('admin' + name + 'Open'), async () => {
     if (!isAdmin) return;
@@ -2468,6 +2485,7 @@ const line = (label, v) => {
 async function renderLog() {
   const r = await gameRequest('admin_log');
   if (!isAdmin) return;
+  put('scWithdrawBadge',String(r.pending_count ?? '—'));
   $('scStats').replaceChildren();
   const list = $('scLog');
   list.replaceChildren(ui('summary', '', 'Журнал действий · ' + r.entries.length));
@@ -2488,6 +2506,7 @@ async function renderLog() {
     admin_save_task: 'Изменение задания',
     admin_toggle_task: 'Публикация задания',
     admin_block: 'Статус игрока',
+    admin_exchange: 'Решение по заявке на вывод',
     admin_reply: 'Ответ на обращение',
     admin_save_ad: 'Изменение рекламы',
     admin_ad_status: 'Статус рекламы',
@@ -2516,6 +2535,8 @@ function setupActivity(details, user) {
   details.append(panel);
   function label(r) {
     switch (r.kind) {
+      case 'exchange_hold': return 'Резерв · ' + assetName(r.label);
+      case 'exchange_refund': return 'Возврат · ' + assetName(r.label);
       case 'exchange':
         return 'Обмен · ' + assetName(r.label);
       case 'buy_status':
@@ -3911,6 +3932,7 @@ const clubNow = () => Date.now() + state.serverTimeOffset;
 function showCollection() {
   showRates();
   const rates = catalog();
+  updateOrderControls();
   put('scReloadOrders', currentLanguage === 'ru' ? 'Обновить' : 'Refresh');
   const values = club?.collection || {};
   const bag = [];
@@ -3927,9 +3949,10 @@ function showCollection() {
   list.replaceChildren();
   document.querySelectorAll('#giftsScreen .gift-level').forEach((btn, n) => {
     const id = 'gift' + (n + 1), owned = !!values[id], active = id === club?.active_gift;
-    btn.disabled = owned || !rates;
+    const queued = club?.pending_gifts?.includes(id);
+    btn.disabled = owned || queued || !rates;
     btn.querySelector('span').textContent = marks[n];
-    btn.querySelector('small').textContent = owned
+    btn.querySelector('small').textContent = queued ? orderStatus('pending') : owned
       ? (active ? 'В ПРОФИЛЕ' : 'В КОЛЛЕКЦИИ')
       : rates
       ? cw(rates.gifts[n], 0) + ' CROWNS'
@@ -4279,115 +4302,349 @@ function starsQuote() {
   return valid ? q : 0;
 }
 $('starsAmount').addEventListener('input', starsQuote);
-async function convert(asset, qty, expected) {
-  if (
-    !ready || !qty || !catalog() || !requireMemberCard() || converting ||
-    !Number.isSafeInteger(expected) || expected <= 0
-  ) return;
-  const label = asset.startsWith('gift') ? assetName(asset) : cw(qty, 0) + ' ' + assetName(asset);
-  const amount = cw(expected, 0) + ' CW';
-  const message = currentLanguage === 'ru'
-    ? 'Обменять ' + amount + ' на ' + label + '?\nЗачисление в профиль SHLYAPACOIN без перевода на внешние аккаунты.'
-    : 'Exchange ' + amount + ' for ' + label + '?\nCredited to your SHLYAPACOIN profile only. No external transfer.';
-  if (!confirm(message)) return;
+// 3.9.1 · A request is informational until an administrator approves both sides of the exchange.
+let reverseRobux = false, focusOrder = '', reviewing = false, archiveOpen = false;
+const orderVersion = [0, 0], orderOffset = [0, 0], orderBusy = [false,false];
+let playerWaiting = false, lastPlayerOrders = '', lastAdminOrders = '';
+const orderText = (ru, en) => currentLanguage === 'ru' ? ru : en;
+const orderStatus = (state) => ({
+  pending: orderText('В рассмотрении', 'Under review'),
+  approved: orderText('Одобрено', 'Approved'),
+  declined: orderText('Отказ', 'Declined'),
+})[state] || '—';
+const orderDate = (time) => new Date(time).toLocaleString(currentLanguage === 'ru' ? 'ru-RU' : 'en-GB',
+  {day:'2-digit', month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function orderSides(asset, qty, cost, inverse) {
+  const product = (asset.startsWith('gift') ? '' : cw(qty, 0) + ' ') + assetName(asset);
+  const crowns = cw(cost, 0) + ' CW';
+  return inverse ? [product, crowns] : [crowns, product];
+}
+function robuxAvailable() {
+  const balance = Number(club?.collection?.robux || 0);
+  return Number.isSafeInteger(balance) && balance >= 0 ? balance : 0;
+}
+function updateOrderControls() {
+  const isRobux = selectedCurrency === 'robux';
+  $('scDirection').hidden = $('scRobuxBalance').hidden = !isRobux;
+  put('scRobuxBalance', orderText('Доступно в профиле · ', 'Available in profile · ') + cw(robuxAvailable(),0) + ' Robux');
+  $('scToRobux').setAttribute('aria-pressed',String(!reverseRobux));
+  $('scFromRobux').setAttribute('aria-pressed',String(reverseRobux));
+  const send = orderText('ОТПРАВИТЬ ЗАЯВКУ','SUBMIT REQUEST');
+  put('gameRequestSubmit',send);
+  put('starsRequest',send);
+  put('scHistoryTitle',orderText('ИСТОРИЯ ОБМЕНА','EXCHANGE HISTORY'));
+  for (const b of $('gamePackages').children) {
+    b.disabled = converting || (reverseRobux && Number(b.dataset.units)>robuxAvailable());
+  }
+  $('gameRequestSubmit').disabled = converting || !pointsPack || !catalog() ||
+    (reverseRobux && pointsPack>robuxAvailable());
+  put('scOrderHint', reverseRobux && catalog() && !catalog().packs.some(q=>q<=robuxAvailable())
+    ? orderText('Для обратного обмена не хватает Robux в профиле.', 'Insufficient Robux in your profile.')
+    : orderText('Списание только при одобрении заявки.', 'Your balance changes only upon approval.'));
+}
+async function convert(asset, qty, expected, inverse = false) {
+  if (!ready || !qty || !catalog() || !requireMemberCard() || converting ||
+      !Number.isSafeInteger(expected) || expected<=0 || (inverse && asset!=='robux')) return;
+  if (!approvalReady) throw new Error(orderText('Обнови базу до 3.9.1 и заново открой игру.', 'Database update 3.9.1 required. Reopen the app.'));
+  const [from,to] = orderSides(asset,qty,expected,inverse);
+  const prompt = orderText(
+    'Отправить заявку на обмен?\n' + from + ' → ' + to + '\n\n' + from +
+      ' спишутся только при одобрении. При отказе баланс не изменится. Обмен внутри профиля SHLYAPACOIN. Переводов на внешние аккаунты нет.',
+    'Submit request?\n' + from + ' → ' + to + '\n\n' + from +
+      ' will be debited only upon approval. No charge if declined. SHLYAPACOIN profile only. No external transfers.');
+  if (!confirm(prompt)) return;
   converting = true;
   starsQuote();
+  updateOrderControls();
+  const origin = asset==='stars' ? 'starsScreen' : asset.startsWith('gift') ? 'giftsScreen' : 'gamesRequestScreen';
   try {
-    const result = await changePlayer('exchange', { asset, qty, expected });
-    if (result.asset !== asset || Number(result.qty) !== qty || Number(result.spent) !== expected) {
-      throw new Error('Проверь историю обмена');
+    const result = await changePlayer('exchange',{asset:inverse?'robux:cw':'cw:'+asset,qty,expected});
+    if (!result.order_id || result.asset!==asset || result.qty!==qty || result.cost!==expected ||
+        result.inverse!==inverse || !['pending','approved','declined'].includes(result.order_state)) {
+      throw new Error(orderText('Проверь историю обмена','Check exchange history'));
     }
-    report(label + ' · −' + cw(result.spent, 0) + ' CW');
-    if (asset === selectedCurrency && !$('gamesRequestScreen').hidden) showScreen('exchange');
-    if (asset.startsWith('gift') && !$('giftsScreen').hidden) $('giftAnimation').hidden = false;
-    if (!$('exchangeScreen').hidden) showOrders(false).catch(report);
+    const here = !$(origin).hidden && !$(origin).classList.contains('screen-exit');
+    if (here || !$('exchangeScreen').hidden) {
+      const list=$('clubOrders');
+      ++orderVersion[0];
+      orderBusy[0]=false;
+      lastPlayerOrders='';
+      playerWaiting = playerWaiting || result.order_state === 'pending';
+      if (result.order_state === 'pending') {
+        $('scMyPending').hidden=false;
+        put('scMyPending',orderText('В процессе','In progress'));
+      }
+      const receipt=orderRow({...result,id:result.order_id,state:result.order_state,spent:result.cost},false);
+      const old=Array.from(list.querySelectorAll('.sc-order')).filter(row=>row.dataset.num!==receipt.dataset.num);
+      list.replaceChildren(receipt,...(orderOffset[0]===0 ? old.slice(0,19) : []));
+      orderOffset[0]=0;
+      focusOrder = result.order_id;
+      if (here) showScreen('exchange');
+      else {
+        scrollToOrders();
+        await showOrders(false).catch(report);
+      }
+    } else {
+      report('№ '+result.num+' · '+orderStatus(result.order_state));
+    }
   } catch (e) {
-    await refreshClub().catch(() => {});
+    await refreshClub().catch(()=>{});
+    if (e.code==='ORDER_PENDING' || canRetry(e)) {
+      if (!$(origin).hidden) {
+        focusOrder = 'latest';
+        showScreen('exchange');
+      }
+      if (canRetry(e)) throw new Error(orderText('Проверь историю обмена перед повтором.', 'Check your history before retrying.'));
+    }
     throw e;
   } finally {
-    converting = false;
+    converting=false;
     starsQuote();
+    updateOrderControls();
   }
 }
 onBtn($('starsRequest'), () => {
   const q = starsQuote();
-  if (q) return convert('stars', q, catalog().stars * q);
+  if (q) return convert('stars',q,catalog().stars*q);
 });
-document.querySelectorAll('#giftsScreen .gift-level').forEach((b, i) =>
-  onBtn(b, () => convert('gift' + (i + 1), 1, catalog()?.gifts[i]))
-);
+document.querySelectorAll('#giftsScreen .gift-level').forEach((b,i) =>
+  onBtn(b,()=>convert('gift'+(i+1),1,catalog()?.gifts[i])));
 function drawPacks() {
   const x = catalog();
-  pointsPack = 0;
-  const currency = currencies[selectedCurrency];
-  if (!currency) return;
-  put('gamesRequestTitle', currency.title);
-  put('gameOrderSummary', currentLanguage === 'ru' ? 'Выбери пакет' : 'Select a package');
-  $('gameRequestSubmit').disabled = true;
-  $('gamePackages').replaceChildren(...(x?.packs || []).map((q) => {
-    const cost = cw(q * x.point, 0) + ' CROWNS';
-    const b = taskButton(cw(q, 0) + ' ' + currency.label, () => {
-      for (const row of $('gamePackages').children) row.classList.toggle('selected', row === b);
-      pointsPack = q;
-      $('gameRequestSubmit').disabled = false;
-      put('gameOrderSummary', cost + '  →  ' + cw(q, 0) + ' ' + currency.label);
+  pointsPack=0;
+  if (!Object.hasOwn(currencies,selectedCurrency)) return;
+  put('gamesRequestTitle',currencies[selectedCurrency].title);
+  put('gameOrderSummary',orderText('Выбери пакет','Select a package'));
+  $('gamePackages').replaceChildren(...(x?.packs||[]).map((q)=>{
+    const [from,to]=orderSides(selectedCurrency,q,q*x.point,reverseRobux);
+    const b=taskButton(reverseRobux?from:to,()=>{
+      for (const row of $('gamePackages').children) {
+        row.classList.toggle('selected',row===b);
+        row.setAttribute('aria-pressed',String(row===b));
+      }
+      pointsPack=q;
+      put('gameOrderSummary',from+'  →  '+to);
+      updateOrderControls();
     });
-    b.append(ui('span', 'sc-pack-cost', cost));
+    b.dataset.units=String(q);
+    b.setAttribute('aria-pressed','false');
+    b.append(ui('span','sc-pack-cost',reverseRobux?'→ '+to:from.replace(' CW',' CROWNS')));
     return b;
   }));
+  updateOrderControls();
 }
 for (const option of document.querySelectorAll('#gamesScreen [data-asset]')) {
-  onBtn(option, () => {
-    if (!catalog() || converting || !Object.hasOwn(currencies, option.dataset.asset)) return;
-    selectedCurrency = option.dataset.asset;
+  onBtn(option,()=>{
+    if (!catalog() || converting || !Object.hasOwn(currencies,option.dataset.asset)) return;
+    selectedCurrency=option.dataset.asset;
+    reverseRobux=false;
     drawPacks();
     showScreen('gamesRequest');
   });
 }
-onBtn($('gamesRequestBack'), () => showScreen('games'));
-onBtn($('gameRequestSubmit'), () => {
-  const x = catalog();
-  if (x && x.packs.includes(pointsPack) && Object.hasOwn(currencies, selectedCurrency)) {
-    return convert(selectedCurrency, pointsPack, pointsPack * x.point);
+for (const id of ['scToRobux','scFromRobux']) {
+  onBtn($(id),()=>{
+    if (converting || selectedCurrency!=='robux' || reverseRobux===(id==='scFromRobux')) return;
+    reverseRobux=id==='scFromRobux';
+    drawPacks();
+  });
+}
+onBtn($('gamesRequestBack'),()=>showScreen('games'));
+onBtn($('gameRequestSubmit'),()=>{
+  const x=catalog();
+  if (x && x.packs.includes(pointsPack) && Object.hasOwn(currencies,selectedCurrency)) {
+    return convert(selectedCurrency,pointsPack,pointsPack*x.point,reverseRobux);
   }
 });
-const exchangeVersion = [0, 0];
-async function showOrders(admin, offset = 0) {
-  const key = Number(admin), revision = ++exchangeVersion[key];
-  const { entries, has_more } = await gameRequest(admin ? 'admin_exchanges' : 'exchange_history', {
-    offset,
-  });
-  if (revision !== exchangeVersion[key] || (admin && !isAdmin)) return;
-  const list = $(admin ? 'adminOrders' : 'clubOrders');
-  list.replaceChildren();
-  if (!entries.length) list.append(ui('p', 'sc-help', 'История пока пуста'));
-  for (const entry of entries) {
-    const row = ui('div', 'sc-row');
-    row.append(
-      ui(
-        'b',
-        '',
-        assetName(entry.asset) + ' × ' + cw(entry.qty, 0) + ' · −' + cw(entry.spent, 0) + ' CW',
-      ),
-      ui(
-        'small',
-        '',
-        (admin ? entry.sender + ' · ' : '') + new Date(entry.created_at).toLocaleString('ru-RU'),
-      ),
-    );
-    list.append(row);
+function addDecision(row,entry,from,to) {
+  const actions=ui('div','sc-act');
+  const box=ui('div','sc-confirm');
+  box.hidden=true;
+  const close=()=>{box.replaceChildren();box.hidden=true;actions.hidden=false;};
+  function select(accept) {
+    if (reviewing || !isAdmin || !row.isConnected) return;
+    actions.hidden=true;
+    const message = accept
+      ? 'Списать '+from+' и зачислить '+to+' игроку '+entry.sender+'?'
+      : 'Отклонить заявку № '+entry.num+' без списания со счёта игрока '+entry.sender+'?';
+    const label=ui('label','','Комментарий для игрока · по желанию');
+    const note=ui('input');
+    note.type='text';
+    note.maxLength=180;
+    note.placeholder='До 180 символов';
+    label.append(note);
+    const buttons=ui('div','sc-act');
+    const cancel=taskButton('Отмена',close);
+    const save=taskButton(accept?'Подтвердить':'Подтвердить отказ',async()=>{
+      if (reviewing || !isAdmin || !row.isConnected || $('adminWithdrawalsScreen').hidden) return;
+      reviewing=true;
+      ++orderVersion[1];
+      orderBusy[1]=false;
+      for (const el of [note,cancel,save,$('scArchive'),$('scInProgress'),$('scWithdrawRefresh')]) el.disabled=true;
+      let reload=false;
+      try {
+        const res=await changePlayer('admin_reply',{id:entry.id,version:String(entry.num),
+          status:accept?'exchange_approve':'exchange_decline',response:note.value.trim()});
+        reload=true;
+        if (isAdmin) report('№ '+entry.num+' · '+orderStatus(res.order_state),true);
+      } catch(e) {
+        reload=e.code==='ORDER_CLOSED' || canRetry(e);
+        report(canRetry(e)?'Проверь статус заявки в списке перед повтором.':e);
+      } finally {
+        reviewing=false;
+        for (const el of [note,cancel,save,$('scArchive'),$('scInProgress'),$('scWithdrawRefresh')]) el.disabled=false;
+      }
+      if (reload && isAdmin) {
+        close();
+        row.querySelectorAll('button').forEach(b=>b.disabled=true);
+        if (!$('adminWithdrawalsScreen').hidden) await showOrders(true,orderOffset[1]);
+        else if (!$('adminPanelScreen').hidden) await renderLog();
+      }
+    });
+    save.classList.add(accept?'primary':'danger');
+    save.dataset.decision=accept?'approve':'decline';
+    buttons.append(cancel,save);
+    box.replaceChildren(ui('p','',message),label,buttons);
+    box.hidden=false;
+    box.scrollIntoView({block:'nearest'});
   }
-  if (offset) list.append(taskButton('Назад', () => showOrders(admin, offset - 20)));
-  if (has_more) list.append(taskButton('Далее', () => showOrders(admin, offset + 20)));
+  const yes=taskButton('Одобрить',()=>select(true)),no=taskButton('Отклонить',()=>select(false));
+  yes.classList.add('primary');
+  no.classList.add('danger');
+  actions.append(yes,no);
+  row.append(actions,box);
 }
-onBtn($('scReloadOrders'), async () => {
+function orderRow(entry,admin) {
+  const row=ui('article','sc-row sc-order');
+  row.dataset.state=entry.state;
+  row.dataset.num=String(entry.num);
+  const head=ui('div','sc-order-head');
+  head.append(ui('span','','№ '+entry.num),ui('span','sc-state',orderStatus(entry.state)));
+  const [from,to]=orderSides(entry.asset,entry.qty,entry.spent,entry.inverse);
+  const time=ui('time','',orderDate(entry.created_at));
+  time.dateTime=entry.created_at;
+  row.append(head,ui('b','sc-route',from+' → '+to));
+  if (admin) {
+    row.append(ui('div','sc-sender',(entry.username?'@'+entry.username+' · ':'')+'ID '+entry.sender));
+  }
+  row.append(time);
+  if (entry.state==='pending') {
+    row.append(ui('div','sc-other',orderText('Списание только при одобрении', 'Debited only upon approval')));
+    if (admin) addDecision(row,entry,from,to);
+  } else if (entry.id) {
+    row.append(ui('div','sc-other',(entry.state==='declined'
+      ? orderText('Без списания','No charge')
+      : orderText('Зачислено · ','Credited · ')+to)+' · '+orderDate(entry.reviewed)));
+    if (admin && entry.reviewer) row.append(ui('div','sc-other','Администратор · '+entry.reviewer));
+    if (entry.note) row.append(ui('p','sc-reply',entry.note));
+  }
+  return row;
+}
+function scrollToOrders() {
+  focusOrder='';
+  requestAnimationFrame(()=>{
+    if ($('exchangeScreen').hidden) return;
+    $('scExchangeHistory').scrollIntoView({block:'start',behavior:
+      matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
+}
+function viewQueue(archive) {
+  if (reviewing || !isAdmin) return;
+  archiveOpen=archive;
+  $('scInProgress').setAttribute('aria-pressed',String(!archive));
+  $('scArchive').setAttribute('aria-pressed',String(archive));
+  $('adminOrders').replaceChildren(ui('p','sc-help','Загрузка…'));
+  return showOrders(true);
+}
+async function showOrders(admin, offset=0, automatic=false) {
+  const k=Number(admin), list=$(admin?'adminOrders':'clubOrders');
+  if (admin && (!isAdmin || reviewing)) return;
+  if (automatic && (orderBusy[k] || list.querySelector('.sc-confirm:not([hidden])'))) return;
+  const revision=++orderVersion[k];
+  orderBusy[k]=true;
+  const waiting=admin && !archiveOpen;
+  try {
+    const data=await gameRequest(admin?'admin_exchanges':'exchange_history',{offset});
+    if (revision!==orderVersion[k] || (admin && !isAdmin)) return;
+    if (data.orders_version!==391) throw new Error('Нужно обновить базу до 3.9.1');
+    const entries=waiting?data.pending:data.entries;
+    const more=waiting?data.pending_more:data.has_more;
+    if (!entries.length && offset>0) return await showOrders(admin,Math.max(0,offset-20));
+    if (admin) {
+      put('scWithdrawBadge',String(data.pending_count));
+      put('scWithdrawTotal','В процессе · '+data.pending_count);
+    } else {
+      playerWaiting=data.pending_count>0;
+      $('scMyPending').hidden=!playerWaiting;
+      put('scMyPending',orderText('В процессе · ','In progress · ')+data.pending_count);
+    }
+    const hash=JSON.stringify([entries,offset,more,currentLanguage,waiting]);
+    if (automatic && (hash===(admin?lastAdminOrders:lastPlayerOrders) ||
+        list.querySelector('.sc-confirm:not([hidden])'))) return;
+    if (admin) lastAdminOrders=hash;
+    else lastPlayerOrders=hash;
+    orderOffset[k]=offset;
+    const fragment=document.createDocumentFragment();
+    for (const entry of entries) fragment.append(orderRow(entry,admin));
+    if (!entries.length) fragment.append(ui('p','sc-help',waiting?'Новых заявок нет':
+      orderText('История пока пуста','Your history is empty')));
+    if (offset || more) {
+      const nav=ui('div','sc-pages');
+      const move=async(n)=>{
+        await showOrders(admin,n);
+        $(admin?'scWithdrawToolbar':'scExchangeHistory').scrollIntoView({block:'start'});
+      };
+      if (offset) nav.append(taskButton(orderText('Назад','Back'),()=>move(offset-20)));
+      nav.append(ui('span','',''+(offset+1)+'–'+(offset+entries.length)));
+      if (more) nav.append(taskButton(orderText('Далее','Next'),()=>move(offset+20)));
+      fragment.append(nav);
+    }
+    list.replaceChildren(fragment);
+    if (!admin && focusOrder && !$('exchangeScreen').hidden) scrollToOrders();
+    if (!admin && automatic) {
+      try { await refreshClub(); }
+      catch (e) { playerWaiting=true; lastPlayerOrders=''; throw e; }
+    }
+  } catch(e) {
+    if (revision!==orderVersion[k] || (admin && !isAdmin)) return;
+    if (!automatic) {
+      if (admin) {
+        put('scWithdrawTotal','Нет свежих данных');
+        lastAdminOrders='';
+      } else {
+        playerWaiting=true;
+        lastPlayerOrders='';
+      }
+      const warning=ui('p','sc-help sc-history-error',orderText('Не удалось обновить историю. Нажми «Обновить».','History is out of date. Tap Refresh.'));
+      if (!admin && list.querySelector('.sc-order')) {
+        list.querySelector('.sc-history-error')?.remove();
+        list.append(warning);
+      } else list.replaceChildren(warning);
+      // The inline warning already explains recoverable network errors.
+      if (e.code || !canRetry(e)) throw e;
+    }
+  } finally {
+    if (revision===orderVersion[k]) orderBusy[k]=false;
+  }
+}
+onBtn($('scReloadOrders'),async()=>{
   await refreshClub();
   await showOrders(false);
-  report(currentLanguage === 'ru' ? 'Обмен обновлён' : 'Exchange refreshed');
 });
-$('exchangeLog').addEventListener('toggle', () => {
-  if ($('exchangeLog').open && isAdmin) showOrders(true).catch(report);
-});
+onBtn($('scWithdrawLink'),()=>showScreen('adminWithdrawals'));
+onBtn($('scWithdrawRefresh'),()=>showOrders(true));
+onBtn($('scInProgress'),()=>viewQueue(false));
+onBtn($('scArchive'),()=>viewQueue(true));
+function pollOrders() {
+  if (!ready || document.hidden) return;
+  if (isAdmin && !$('adminWithdrawalsScreen').hidden && !reviewing) {
+    showOrders(true,orderOffset[1],true).catch(()=>{});
+  } else if (playerWaiting && !$('exchangeScreen').hidden) {
+    showOrders(false,orderOffset[0],true).catch(()=>{});
+  }
+}
+setInterval(pollOrders,12000);
+document.addEventListener('visibilitychange',pollOrders);
 onBtn($('allChallenges'), () => showScreen('tasks'));
 onBtn($('secretTasks'), () => showScreen('tasks'));
 onBtn($('clubNews'), () => communityJoinButton.click());
