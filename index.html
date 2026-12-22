@@ -8,7 +8,7 @@
   <title>SHLYAPACOIN</title>
   <link rel="stylesheet" href="style.css?v=106">
 <style>
-/* Mobile controls for SHLYAPACOIN 3.9.1 */
+/* Mobile controls for SHLYAPACOIN 3.9.2 */
 :root{color-scheme:dark;--sc-inset-bottom:env(safe-area-inset-bottom,0px);--sc-accent:#f6d58b;--sc-copy:#dfcea5;--sc-frame:#554329}
 html{background:#080808;overflow-x:hidden}
 body{overflow-x:hidden}
@@ -491,9 +491,8 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
 .sc-sides button,.sc-act .sc-ctl{min-width:0;margin:0;width:100%;min-height:44px;padding:8px 4px;line-height:1.35;overflow-wrap:anywhere}
 .sc-sides button{border:1px solid transparent;border-radius:9px;color:#c3b698;background:transparent;font:600 12px/1.35 Arial,sans-serif}
 .sc-sides button[aria-pressed=true]{border-color:#876734;background:linear-gradient(150deg,#372a19,#20190f);color:#ffdc91}
-#scDirection{margin:-3px 0 15px}
 #scRobuxBalance{display:block;color:#ecd099;font:500 14px/1.4 Arial,sans-serif;margin:8px 0 0}
-#scRobuxBalance[hidden],#scDirection[hidden]{display:none}
+#scRobuxBalance[hidden]{display:none}
 #scOrderHint{margin:10px auto 4px;color:#c3b89e;font-size:12px;line-height:1.5;text-align:center}
 #gamePackages .sc-ctl{margin-block:0;min-height:70px}
 #gamePackages .sc-ctl:disabled{opacity:.5}
@@ -1356,7 +1355,7 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
     <div class="settings-card">
       <small>SELECT YOUR GAME</small>
       <button class="exchange-option game-option" id="chooseRobux" data-game="roblox" data-asset="robux" disabled>
-        <div><b>ROBLOX</b><p>Robux ⇄ CROWNS</p></div><span>›</span>
+        <div><b>ROBLOX</b><p>CROWNS → Robux</p></div><span>›</span>
       </button>
       <button class="exchange-option game-option" id="chooseDiamonds" data-game="freefire" data-asset="diamonds" disabled>
         <div><b>FREE FIRE</b><p>Diamonds · Алмазы</p></div><span>›</span>
@@ -1382,10 +1381,6 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
     <span id="scRobuxBalance" hidden></span>
   </div>
 
-  <div class="sc-sides" id="scDirection" role="group" aria-label="Направление обмена" hidden>
-    <button id="scToRobux" type="button" aria-pressed="true">CW → Robux</button>
-    <button id="scFromRobux" type="button" aria-pressed="false">Robux → CW</button>
-  </div>
   <div class="settings-card">
     <small>SELECT PACKAGE</small>
     <div id="gamePackages"></div>
@@ -2568,7 +2563,7 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
   </div>
 </div>
 <div id="scMessage" role="status" hidden></div>
-<script src="app.js?v=391"></script>
+<script src="app.js?v=392"></script>
 </body>
 </html>
 

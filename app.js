@@ -4302,8 +4302,8 @@ function starsQuote() {
   return valid ? q : 0;
 }
 $('starsAmount').addEventListener('input', starsQuote);
-// 3.9.1 · A request is informational until an administrator approves both sides of the exchange.
-let reverseRobux = false, focusOrder = '', reviewing = false, archiveOpen = false;
+// 3.9.2 · A request is informational until an administrator approves both sides of the exchange.
+let focusOrder = '', reviewing = false, archiveOpen = false;
 const orderVersion = [0, 0], orderOffset = [0, 0], orderBusy = [false,false];
 let playerWaiting = false, lastPlayerOrders = '', lastAdminOrders = '';
 const orderText = (ru, en) => currentLanguage === 'ru' ? ru : en;
@@ -4325,28 +4325,23 @@ function robuxAvailable() {
 }
 function updateOrderControls() {
   const isRobux = selectedCurrency === 'robux';
-  $('scDirection').hidden = $('scRobuxBalance').hidden = !isRobux;
-  put('scRobuxBalance', orderText('Доступно в профиле · ', 'Available in profile · ') + cw(robuxAvailable(),0) + ' Robux');
-  $('scToRobux').setAttribute('aria-pressed',String(!reverseRobux));
-  $('scFromRobux').setAttribute('aria-pressed',String(reverseRobux));
+  $('scRobuxBalance').hidden = !isRobux;
+  put('scRobuxBalance', orderText('В профиле · ', 'In profile · ') + cw(robuxAvailable(),0) + ' Robux');
   const send = orderText('ОТПРАВИТЬ ЗАЯВКУ','SUBMIT REQUEST');
   put('gameRequestSubmit',send);
   put('starsRequest',send);
   put('scHistoryTitle',orderText('ИСТОРИЯ ОБМЕНА','EXCHANGE HISTORY'));
   for (const b of $('gamePackages').children) {
-    b.disabled = converting || (reverseRobux && Number(b.dataset.units)>robuxAvailable());
+    b.disabled = converting;
   }
-  $('gameRequestSubmit').disabled = converting || !pointsPack || !catalog() ||
-    (reverseRobux && pointsPack>robuxAvailable());
-  put('scOrderHint', reverseRobux && catalog() && !catalog().packs.some(q=>q<=robuxAvailable())
-    ? orderText('Для обратного обмена не хватает Robux в профиле.', 'Insufficient Robux in your profile.')
-    : orderText('Списание только при одобрении заявки.', 'Your balance changes only upon approval.'));
+  $('gameRequestSubmit').disabled = converting || !pointsPack || !catalog();
+  put('scOrderHint',orderText('Списание только при одобрении заявки.', 'Your balance changes only upon approval.'));
 }
-async function convert(asset, qty, expected, inverse = false) {
+async function convert(asset, qty, expected) {
   if (!ready || !qty || !catalog() || !requireMemberCard() || converting ||
-      !Number.isSafeInteger(expected) || expected<=0 || (inverse && asset!=='robux')) return;
+      !Number.isSafeInteger(expected) || expected<=0) return;
   if (!approvalReady) throw new Error(orderText('Обнови базу до 3.9.1 и заново открой игру.', 'Database update 3.9.1 required. Reopen the app.'));
-  const [from,to] = orderSides(asset,qty,expected,inverse);
+  const [from,to] = orderSides(asset,qty,expected,false);
   const prompt = orderText(
     'Отправить заявку на обмен?\n' + from + ' → ' + to + '\n\n' + from +
       ' спишутся только при одобрении. При отказе баланс не изменится. Обмен внутри профиля SHLYAPACOIN. Переводов на внешние аккаунты нет.',
@@ -4358,9 +4353,9 @@ async function convert(asset, qty, expected, inverse = false) {
   updateOrderControls();
   const origin = asset==='stars' ? 'starsScreen' : asset.startsWith('gift') ? 'giftsScreen' : 'gamesRequestScreen';
   try {
-    const result = await changePlayer('exchange',{asset:inverse?'robux:cw':'cw:'+asset,qty,expected});
+    const result = await changePlayer('exchange',{asset:'cw:'+asset,qty,expected});
     if (!result.order_id || result.asset!==asset || result.qty!==qty || result.cost!==expected ||
-        result.inverse!==inverse || !['pending','approved','declined'].includes(result.order_state)) {
+        result.inverse!==false || !['pending','approved','declined'].includes(result.order_state)) {
       throw new Error(orderText('Проверь историю обмена','Check exchange history'));
     }
     const here = !$(origin).hidden && !$(origin).classList.contains('screen-exit');
@@ -4416,8 +4411,8 @@ function drawPacks() {
   put('gamesRequestTitle',currencies[selectedCurrency].title);
   put('gameOrderSummary',orderText('Выбери пакет','Select a package'));
   $('gamePackages').replaceChildren(...(x?.packs||[]).map((q)=>{
-    const [from,to]=orderSides(selectedCurrency,q,q*x.point,reverseRobux);
-    const b=taskButton(reverseRobux?from:to,()=>{
+    const [from,to]=orderSides(selectedCurrency,q,q*x.point,false);
+    const b=taskButton(to,()=>{
       for (const row of $('gamePackages').children) {
         row.classList.toggle('selected',row===b);
         row.setAttribute('aria-pressed',String(row===b));
@@ -4428,7 +4423,7 @@ function drawPacks() {
     });
     b.dataset.units=String(q);
     b.setAttribute('aria-pressed','false');
-    b.append(ui('span','sc-pack-cost',reverseRobux?'→ '+to:from.replace(' CW',' CROWNS')));
+    b.append(ui('span','sc-pack-cost',from.replace(' CW',' CROWNS')));
     return b;
   }));
   updateOrderControls();
@@ -4437,23 +4432,15 @@ for (const option of document.querySelectorAll('#gamesScreen [data-asset]')) {
   onBtn(option,()=>{
     if (!catalog() || converting || !Object.hasOwn(currencies,option.dataset.asset)) return;
     selectedCurrency=option.dataset.asset;
-    reverseRobux=false;
     drawPacks();
     showScreen('gamesRequest');
-  });
-}
-for (const id of ['scToRobux','scFromRobux']) {
-  onBtn($(id),()=>{
-    if (converting || selectedCurrency!=='robux' || reverseRobux===(id==='scFromRobux')) return;
-    reverseRobux=id==='scFromRobux';
-    drawPacks();
   });
 }
 onBtn($('gamesRequestBack'),()=>showScreen('games'));
 onBtn($('gameRequestSubmit'),()=>{
   const x=catalog();
   if (x && x.packs.includes(pointsPack) && Object.hasOwn(currencies,selectedCurrency)) {
-    return convert(selectedCurrency,pointsPack,pointsPack*x.point,reverseRobux);
+    return convert(selectedCurrency,pointsPack,pointsPack*x.point);
   }
 });
 function addDecision(row,entry,from,to) {
@@ -4511,7 +4498,10 @@ function addDecision(row,entry,from,to) {
   const yes=taskButton('Одобрить',()=>select(true)),no=taskButton('Отклонить',()=>select(false));
   yes.classList.add('primary');
   no.classList.add('danger');
-  actions.append(yes,no);
+  if (entry.inverse) {
+    actions.style.gridTemplateColumns='1fr';
+    actions.append(no);
+  } else actions.append(yes,no);
   row.append(actions,box);
 }
 function orderRow(entry,admin) {
@@ -4529,7 +4519,10 @@ function orderRow(entry,admin) {
   }
   row.append(time);
   if (entry.state==='pending') {
-    row.append(ui('div','sc-other',orderText('Списание только при одобрении', 'Debited only upon approval')));
+    const note = entry.inverse
+      ? orderText('Обратный обмен отключён. Заявку можно только отклонить без списания.', 'Reverse exchange is disabled. This request can only be declined without a charge.')
+      : orderText('Списание только при одобрении', 'Debited only upon approval');
+    row.append(ui('div','sc-other',note));
     if (admin) addDecision(row,entry,from,to);
   } else if (entry.id) {
     row.append(ui('div','sc-other',(entry.state==='declined'
