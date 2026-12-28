@@ -968,6 +968,179 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
 #caList [name=amount] {
   scroll-margin-bottom: calc(120px + var(--sc-inset-bottom,0px));
 }
+#auctionScreen .caPhotoArea {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  color: #ebd5a9;
+  font: 13px/1.45 Arial, sans-serif;
+}
+#auctionScreen .caPhotoActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#auctionScreen .caPhotoPick,
+#auctionScreen .caPhotoActions button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 8px 4px;
+  text-align: center;
+  min-width: 0;
+  border: 1px solid #92733e;
+  border-radius: 12px;
+  font: 700 13px/1.25 Arial, sans-serif;
+  touch-action: manipulation;
+}
+#auctionScreen .caPhotoPick {
+  color: #261a06;
+  background: linear-gradient(122deg,#dab469,#ffe5a7 54%,#cea456);
+  overflow: hidden;
+}
+#auctionScreen .caPhotoPick:focus-within {
+  outline: 2px solid #e0b554;
+  outline-offset: 3px;
+}
+#auctionScreen .caPhotoPick input[type=file] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#auctionScreen .caPhotoPick input::file-selector-button {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+#auctionScreen .caPhotoHint { color: var(--ca-sub); font-size: 12px; }
+#auctionScreen .caPhotoState { color: #ffe2a4; }
+#auctionScreen .caPhotoState:empty { display: none; }
+#auctionScreen .caPhotoState[data-error=true] { color: #ffb599; }
+#auctionScreen .caPhotoPaste {
+  min-height: 48px;
+  border: 1px dashed #b78e48;
+  border-radius: 11px;
+  padding: 12px 10px;
+  font: 16px/1.4 Arial, sans-serif;
+  background: #100e0b;
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#auctionScreen .caPhotoPaste:empty::before {
+  content: attr(data-hint);
+  color: #d7bc90;
+  pointer-events: none;
+}
+#auctionScreen .caPhotoPreview { border-radius: 12px; }
+/* Auction navigation stays above the variable-height balance and the feed. */
+#auctionScreen .caMast h2 {
+  margin-bottom: 5px;
+}
+#caWallet:not(:empty) {
+  text-align: center;
+  padding: 0 2px 8px;
+}
+#caTabs button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 44px;
+  touch-action: manipulation;
+  transform-origin: 50% 70%;
+  -webkit-tap-highlight-color: transparent;
+}
+#caTabs button[aria-pressed="true"] {
+  background: linear-gradient(175deg, #42341e, #2a2115 58%, #302411);
+  color: #ffe6ad;
+  border-color: #b99451;
+  box-shadow: inset 0 1px 0 #ffe5ae24, 0 3px 12px #b57b1015;
+}
+#caTabs button::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #ffdb85 34% 66%, transparent);
+  transform: scaleX(0);
+  opacity: 0;
+}
+#caTabs button[aria-pressed="true"]::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+@keyframes caSelectTab {
+  0%   { transform: translateY(1px) scale(.97); }
+  37%  { transform: translateY(-3.5px) scale(1.012); }
+  68%  { transform: translateY(.6px) scale(.997); }
+  100% { transform: none; }
+}
+@keyframes caTabGlint {
+  from { opacity: 1; transform: translateX(-105%); }
+  85% { opacity: 1; }
+  to   { opacity: 0; transform: translateX(105%); }
+}
+@keyframes caPanelIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes caPending {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #caTabs button {
+    transition: color .18s, border-color .2s, box-shadow .22s, transform .11s;
+  }
+  #caTabs button:active {
+    transform: translateY(1px) scale(.97);
+    transition-duration: 65ms;
+  }
+  #caTabs button[aria-pressed="true"]:not(:active) {
+    animation: caSelectTab 320ms cubic-bezier(.28,.65,.38,1);
+  }
+  #caTabs button::after {
+    transition: opacity .16s, transform .24s cubic-bezier(.2,.8,.2,1);
+  }
+  #caTabs button[aria-pressed="true"]:not(:active)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 30%, #ffdf9222 49%, transparent 68%);
+    opacity: 0;
+    animation: caTabGlint 430ms ease-out;
+  }
+  #caList .caPending {
+    animation: caPending .15s ease-out .14s backwards;
+  }
+  #caList > .caEnter {
+    animation: caPanelIn .23s cubic-bezier(.2,.76,.28,1) backwards;
+  }
+  #caList > .caEnter:nth-child(2) { animation-delay: 35ms; }
+  #caList > .caEnter:nth-child(3) { animation-delay: 65ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #auctionScreen button, #caHome button {
+    transition: none;
+  }
+  #auctionScreen button:active, #caHome button:active {
+    transform: none;
+  }
+}
 </style>
 </head>
 
@@ -1945,9 +2118,9 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
   <div class="caMast">
     <small id="caKicker">THE ROYAL AUCTION HOUSE</small>
     <h2 id="caHeading">CROWN AUCTION</h2>
-    <div id="caWallet"></div>
   </div>
   <div id="caTabs"></div>
+  <div id="caWallet"></div>
   <div id="caTools"></div>
   <div id="caStatus" role="status" aria-live="polite"></div>
   <div id="caList"></div>
@@ -3026,7 +3199,7 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
   </div>
 </div>
 <div id="scMessage" role="status" hidden></div>
-<script src="app.js?v=392-cw2"></script>
+<script src="app.js?v=392-cw4-motion"></script>
 </body>
 </html>
 

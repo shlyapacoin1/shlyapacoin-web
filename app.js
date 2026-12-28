@@ -5077,15 +5077,35 @@ const crownAuction = (() => {
     lastUnread = r.unread;
   }
   function drawTabs(n) {
-    tabs.classList.toggle("caUserTabs", !staff());
-    tabs.replaceChildren();
-    for (const k of staff() ? adminViews : userTabs) {
-      const b = btn(
-        tr(k) + (k === "notes" && n > 0 ? " · " + compact(n) : ""),
-        () => open(k),
-      );
-      b.setAttribute("aria-pressed", String(k === view));
-      tabs.append(b);
+    const keys = staff() ? adminViews : userTabs;
+    // Keep focus and the selected tab when the unread count changes.
+    if (tabs.firstElementChild?.dataset.view !== keys[0]) {
+      tabs.classList.toggle("caUserTabs", !staff());
+      tabs.replaceChildren(...keys.map((k) => {
+        const b = btn("", () => {
+          if (view === k && page === 0) return refresh(true);
+          open(k);
+        });
+        b.dataset.view = k;
+        return b;
+      }));
+    }
+    for (const b of tabs.children) {
+      const k = b.dataset.view;
+      const label = tr(k) + (k === "notes" && n > 0 ? " · " + compact(n) : "");
+      if (b.textContent !== label) b.textContent = label;
+      const pressed = String(k === view);
+      if (b.getAttribute("aria-pressed") !== pressed) b.setAttribute("aria-pressed", pressed);
+    }
+  }
+  function revealPanel() {
+    // Animate the first screenful only. A feed poll must never replay the entry.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const item of [...list.children].slice(0, 3)) {
+      item.classList.add("caEnter");
+      item.addEventListener("animationend", (event) => {
+        if (event.target === item) item.classList.remove("caEnter");
+      }, { once: true });
     }
   }
   function open(k, arg = {}, origin) {
@@ -5115,7 +5135,7 @@ const crownAuction = (() => {
     if (view === "history") return open(previous);
     showScreen(source.startsWith("admin") && !isAdmin ? "settings" : source);
   }
-  function clear() {
+  function clear(keepWallet = false) {
     imageObserver?.disconnect();
     ++generation;
     ++serialNo;
@@ -5125,11 +5145,11 @@ const crownAuction = (() => {
     list.replaceChildren();
     pager.replaceChildren();
     tools.replaceChildren();
-    $("caWallet").replaceChildren();
+    if (!keepWallet) $("caWallet").replaceChildren();
     notify();
   }
   function mount() {
-    clear();
+    clear(!staff() && view !== "notes");
     window.scrollTo(0, 0);
     if (staff() && !isAdmin) {
       showScreen("settings");
@@ -5153,9 +5173,13 @@ const crownAuction = (() => {
       );
     }
     $("caRefresh").hidden = ["edit", "send"].includes(view);
-    if (view === "edit") editor(context);
-    else if (view === "send") composer(context);
-    else list.append(el("div", "caEmpty", t("Загрузка…", "Loading…")));
+    if (view === "edit" || view === "send") {
+      if (view === "edit") editor(context);
+      else composer(context);
+      revealPanel();
+    } else {
+      list.append(el("div", "caEmpty caPending", t("Загрузка…", "Loading…")));
+    }
     refresh();
   }
   function screenChanged(name) {
@@ -5210,7 +5234,9 @@ const crownAuction = (() => {
         }
         const key = JSON.stringify([r.rows, r.head, r.more, page]);
         if (last !== key) {
+          const entering = list.firstElementChild?.classList.contains("caPending");
           renderFeed(r);
+          if (entering) revealPanel();
           last = key;
         }
         tick();
@@ -5661,18 +5687,25 @@ const crownAuction = (() => {
     return input;
   }
   async function encodeFile(file) {
-    if (!file || file.size > 25 * 1024 * 1024 || /svg/i.test(file.type)) {
+    if (!file?.size || file.size > 25 * 1024 * 1024 || /svg/i.test(file.type) ||
+      (file.type && !/^image\//i.test(file.type))) {
       throw new Error();
     }
     const url = URL.createObjectURL(file), img = new Image();
+    const cv = document.createElement("canvas");
+    let timer;
     try {
-      img.src = url;
-      await img.decode();
+      await new Promise((resolve, reject) => {
+        timer = setTimeout(reject, 15000);
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = url;
+      });
+      if (!img.naturalWidth || !img.naturalHeight) throw new Error("empty-image");
       const ratio = Math.min(
         1,
         1280 / Math.max(img.naturalWidth, img.naturalHeight),
       );
-      const cv = document.createElement("canvas");
       cv.width = Math.max(1, Math.round(img.naturalWidth * ratio));
       cv.height = Math.max(1, Math.round(img.naturalHeight * ratio));
       const ctx = cv.getContext("2d");
@@ -5686,6 +5719,10 @@ const crownAuction = (() => {
         }
       }
     } finally {
+      clearTimeout(timer);
+      img.onload = img.onerror = null;
+      img.removeAttribute("src");
+      cv.width = cv.height = 1;
       URL.revokeObjectURL(url);
     }
     throw new Error();
@@ -5713,9 +5750,175 @@ const crownAuction = (() => {
     return new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString()
       .slice(0, 16);
   }
+  // Keep the draft independent of a native file dialog. The OS may close it
+  // without dispatching change, or deliver an empty FileList on cancellation.
+  function lotImage(f, x, save, g) {
+    const area = el("div", "caPhotoArea");
+    const choose = el("div", "caPhotoPick");
+    const caption = el("span", "", t("Выбрать фото", "Choose photo"));
+    caption.setAttribute("aria-hidden", "true");
+    const paste = el("button", "", t("Вставить фото", "Paste photo"));
+    paste.type = "button";
+    const hint = el("div", "caPhotoHint", t(
+      "Если галерея закрывается, скопируй снимок в «Фото» и нажми «Вставить фото».",
+      "If the gallery closes, copy an image in Photos and tap Paste photo.",
+    ));
+    const state = el("div", "caPhotoState");
+    state.setAttribute("role", "status");
+    state.setAttribute("aria-live", "polite");
+    const manual = el("div", "caPhotoPaste");
+    manual.contentEditable = "true";
+    manual.setAttribute("role", "textbox");
+    manual.setAttribute("aria-label", t("Вставить изображение", "Paste an image"));
+    manual.dataset.hint = t("Зажми здесь → Вставить", "Press and hold here → Paste");
+    manual.spellcheck = false;
+    manual.hidden = true;
+    const preview = el("img", "caPhotoPreview");
+    preview.alt = t("Фото лота", "Lot photo");
+    preview.hidden = true;
+    area.append(
+      el("strong", "", t("Фото лота · до 25 МБ", "Lot photo · up to 25 MB")),
+      add(el("div", "caPhotoActions"), choose, paste), hint, manual, state, preview,
+    );
+    f.append(area);
+
+    let input, jpg = "", photo = x.photo || "", request = 0, saving = false;
+    const current = () => g === generation && area.isConnected;
+    const say = (text, problem = false) => {
+      state.textContent = text;
+      state.dataset.error = String(problem);
+    };
+    if (x.id) {
+      api("photo", { id: x.id }).then((r) => {
+        if (current() && !jpg && photo === x.photo) {
+          preview.src = r.url;
+          preview.hidden = false;
+        }
+      }).catch(() => {
+        if (current() && !jpg) say(t("Не удалось открыть текущее фото.", "Could not load the current photo."), true);
+      });
+    }
+    function resetPicker() {
+      // A real, directly tapped input. No synthetic click or second label action.
+      const picker = el("input");
+      picker.type = "file";
+      picker.name = "file";
+      picker.accept = "image/*";
+      picker.setAttribute("aria-label", caption.textContent);
+      const picked = () => {
+        if (!current() || saving || picker !== input) return;
+        const image = picker.files?.[0];
+        resetPicker();
+        if (image) process(image);
+        else if (!save.disabled) say(t("Выбор отменён. Можно повторить или вставить фото.", "Cancelled. Try again or paste a photo."));
+      };
+      picker.addEventListener("change", picked);
+      picker.addEventListener("cancel", picked);
+      input = picker;
+      choose.replaceChildren(caption, input);
+    }
+    resetPicker();
+
+    async function readPhoto() {
+      // Only a deliberate tap can request an image. Never read clipboard text.
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find((s) => /^image\/(png|jpeg|webp|heic|heif)$/i.test(s));
+        if (type) return item.getType(type);
+      }
+      throw new Error("no-image");
+    }
+    async function process(image, fromClipboard = false) {
+      if (!current() || saving) return;
+      const ticket = ++request;
+      let timer;
+      const valid = () => current() && ticket === request;
+      save.disabled = true;
+      let message = tr("PHOTO");
+      try {
+        if (fromClipboard) {
+          message = t("Вставь скопированное фото в поле выше.", "Paste the copied photo in the field above.");
+          say(t("Жду вставку фото…", "Waiting for a photo…"));
+          image = await Promise.race([
+            readPhoto(),
+            new Promise((_, reject) => { timer = setTimeout(reject, 12000); }),
+          ]);
+          if (!valid()) return;
+        }
+        message = t("Не удалось открыть снимок. Попробуй JPEG или PNG.", "Cannot open this image. Try JPEG or PNG.");
+        if (image.size > 25 * 1024 * 1024) {
+          message = t("Выбери фото размером до 25 МБ.", "Choose a photo up to 25 MB.");
+          throw new Error("too-large");
+        }
+        say(t("Готовлю фото…", "Preparing image…"));
+        const encoded = await encodeFile(image);
+        if (!valid()) return;
+        // Only replace the previous photo after a successful decode and conversion.
+        jpg = encoded;
+        preview.src = jpg;
+        preview.hidden = false;
+        manual.hidden = true;
+        notify();
+        say(t("Фото готово. Сохрани черновик.", "Photo ready. Save the draft."));
+      } catch {
+        if (valid()) {
+          if (fromClipboard) manual.hidden = false;
+          say(message + ((jpg || photo) ? t(" Прежнее фото осталось.", " Previous photo kept.") : ""), true);
+        }
+      } finally {
+        clearTimeout(timer);
+        if (ticket === request) save.disabled = false;
+      }
+    }
+    paste.addEventListener("click", () => {
+      if (saving || !current()) return;
+      resetPicker();
+      manual.hidden = false;
+      process(null, true);
+    });
+    // The iOS Paste menu also works in web views without async clipboard access.
+    manual.addEventListener("paste", (ev) => {
+      ev.preventDefault();
+      if (saving || !current()) return;
+      const data = ev.clipboardData;
+      const image = Array.from(data?.files || []).find((f) => f.type.startsWith("image/")) ||
+        Array.from(data?.items || []).find((i) => i.kind === "file" && i.type.startsWith("image/"))?.getAsFile();
+      if (image) process(image);
+      else {
+        ++request;
+        save.disabled = false;
+        say(t("Скопируй именно фото из галереи.", "Copy an image from Photos first."), true);
+      }
+    });
+    manual.addEventListener("beforeinput", (ev) => ev.preventDefault());
+    manual.addEventListener("drop", (ev) => ev.preventDefault());
+    manual.addEventListener("input", () => manual.replaceChildren());
+    return {
+      ready() {
+        if (jpg || photo) return true;
+        say(t("Выбери или вставь фото лота.", "Choose or paste a photo."), true);
+        area.scrollIntoView({ block: "center" });
+        return false;
+      },
+      lock(value) {
+        saving = value;
+        save.disabled = paste.disabled = input.disabled = value;
+      },
+      async store() {
+        if (jpg) {
+          notify(t("Загрузка изображения…", "Uploading image…"));
+          const name = await upload(jpg);
+          if (!/^[a-f0-9]{64}\.jpg$/.test(name)) throw new Error("photo");
+          photo = name;
+          jpg = "";
+        }
+        return photo;
+      },
+    };
+  }
   function editor(x) {
-    const f = el("form", "caCard caPad"), preview = el("img"), g = generation;
-    let jpg = "", photo = x.photo, version = 0;
+    const f = el("form", "caCard caPad"), g = generation;
+    const save = el("button", "caSolid", t("Сохранить черновик", "Save draft"));
     f.append(
       el(
         "p",
@@ -5726,17 +5929,7 @@ const crownAuction = (() => {
         ),
       ),
     );
-    const file = field(
-      f,
-      "file",
-      t("Фото из галереи · до 25 МБ", "Photo from gallery · up to 25 MB"),
-      "",
-      "file",
-    );
-    file.accept = "image/jpeg,image/png,image/webp,image/heic,image/heif";
-    file.required = !x.id;
-    preview.hidden = !x.id;
-    f.append(preview);
+    const image = lotImage(f, x, save, g);
     const title = field(f, "title", t("Название", "Title"), x.title);
     const body = field(
       f,
@@ -5794,43 +5987,15 @@ const crownAuction = (() => {
       toInput(x.ends || base + 86400000),
       "datetime-local",
     );
-    const save = el("button", "caSolid", t("Сохранить черновик", "Save draft"));
     f.append(save);
     list.append(f);
-    if (x.id) {
-      api("photo", { id: x.id }).then((r) => {
-        if (!version) preview.src = r.url;
-      }).catch(() => {
-        if (!version) preview.alt = tr("PHOTO");
-      });
-    }
-    file.onchange = async () => {
-      const v = ++version;
-      save.disabled = true;
-      jpg = "";
-      preview.hidden = true;
-      try {
-        const data = await encodeFile(file.files[0]);
-        if (v !== version || g !== generation) return;
-        jpg = data;
-        preview.src = jpg;
-        preview.hidden = false;
-        notify();
-        save.disabled = false;
-      } catch {
-        if (g === generation && v === version) {
-          file.value = "";
-          notify(tr("PHOTO"), true);
-        }
-      }
-    };
     f.onsubmit = async (ev) => {
       ev.preventDefault();
-      if (save.disabled || sendingNow) return;
+      if (save.disabled || sendingNow || !image.ready()) return;
       if (ends.value <= starts.value) return notify(tr("TIME"), true);
       const price = decimalText(opening.value);
       if (!price) return notify(tr("CW_INPUT"), true);
-      save.disabled = file.disabled = true;
+      image.lock(true);
       try {
         const d = {
           title: title.value.trim(),
@@ -5842,18 +6007,17 @@ const crownAuction = (() => {
           ends: new Date(ends.value).toISOString(),
         };
         if (x.id) Object.assign(d, { id: x.id, rev: x.rev });
-        if (jpg) {
-          notify(t("Загрузка изображения…", "Uploading image…"));
-          photo = await upload(jpg);
-          jpg = "";
-        }
+        const photo = await image.store();
         if (g === generation) {
           await commit("save", { ...d, photo }, () => open("drafts"));
         }
       } catch (e) {
-        if (g === generation) notify(tr(e.code || "PHOTO"), true);
+        if (g === generation) notify(e.code ? message(e) : t(
+          "Не удалось отправить фото. Проверь связь и сохрани черновик ещё раз.",
+          "Could not upload the image. Check your connection and save again.",
+        ), true);
       } finally {
-        save.disabled = file.disabled = false;
+        image.lock(false);
       }
     };
   }
