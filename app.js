@@ -604,6 +604,7 @@ function onBtn(btn, action) {
 }
 function setAdmin(flag) {
   isAdmin = flag === true;
+  if (!isAdmin) crownAuction.revoke();
   $('adminPanelOpen').hidden = !isAdmin;
   if (!isAdmin) { put('scWithdrawBadge','—'); put('scWithdrawTotal',''); }
   if (!isAdmin) {
@@ -1027,6 +1028,7 @@ function showScreen(screen) {
       return;
     }
     target.hidden = false;
+    crownAuction.screenChanged(screen);
     if (screen === 'home') nativeBack?.hide?.();
     else nativeBack?.show?.();
     if (screen !== 'profile') $('scActivity').open = false;
@@ -1825,6 +1827,7 @@ function setText(selector, value) {
 }
 
 function applyLanguage() {
+  crownAuction.translate();
   const t = translations[currentLanguage];
 
   document.documentElement.lang = currentLanguage;
@@ -2767,6 +2770,7 @@ async function searchPlayer(user) {
       ui('div', 'sc-help', 'Telegram ID · ' + a.telegram_id),
       ui('div', 'sc-player-balance', cw(a.crowns) + ' CW'),
     );
+    box.append(crownAuction.playerButton(a.telegram_id));
     if (a.admin === false && String(a.telegram_id) !== String(playerData.telegram_id)) {
       addPlayerTools(box, a, request);
     } else {
@@ -4867,6 +4871,1076 @@ setInterval(() => {
     taskClock();
   }
 }, 1000);
+// CROWN AUCTION CW v2. The server owns balances, lot state, permissions and deadlines.
+const crownAuction = (() => {
+  const t = (ru, en) => currentLanguage === "ru" ? ru : en;
+  const labels = {
+    active: ["Активные", "Live"],
+    mine: ["Мои приобретения", "My items"],
+    closed: ["Завершённые", "Ended"],
+    drafts: ["Черновики", "Drafts"],
+    running: ["Торги", "Open"],
+    archive: ["Итоги", "Results"],
+    sent: ["Рассылки", "Messages"],
+    history: ["История предложений", "Offer history"],
+    notes: ["Уведомления", "Notifications"],
+    edit: ["Карточка лота", "Lot details"],
+    send: ["Сообщение", "Message"],
+    draft: ["Черновик", "Draft"],
+    scheduled: ["Запланирован", "Scheduled"],
+    settling: ["Подводим итоги", "Settling"],
+    cancelled: ["Отменён", "Cancelled"],
+    hat: ["Шляпа", "Hat"],
+    crown: ["Корона", "Crown"],
+    card: ["Карточка", "Card"],
+    badge: ["Значок", "Badge"],
+    other: ["Другое", "Other"],
+    common: ["Обычный", "Common"],
+    rare: ["Редкий", "Rare"],
+    epic: ["Эпический", "Epic"],
+    legendary: ["Легендарный", "Legendary"],
+    unique: ["Уникальный", "Unique"],
+    broadcast: ["Объявление", "Announcement"],
+    personal: ["Личное сообщение", "Personal message"],
+    won: ["Вы победили", "You won"],
+    delivered: ["Предмет в коллекции", "Item delivered"],
+    ended: ["Торги завершены", "Auction ended"],
+    outbid: ["Ваше предложение перебили", "Outbid"],
+    cancelNote: ["Аукцион отменён", "Auction cancelled"],
+    MINIMUM: [
+      "Цена изменилась. Проверь новый минимум.",
+      "The price changed. Check the new minimum.",
+    ],
+    CLOSED: ["Торги недоступны или уже завершены.", "Bidding is not open."],
+    FUNDS: [
+      "Недостаточно CROWNS на основном балансе.",
+      "Not enough CROWNS in your balance.",
+    ],
+    TIME: ["Проверь время начала и окончания.", "Check both dates."],
+    NO_PLAYER: ["Игрок не найден.", "Player not found."],
+    STALE: ["Лот уже изменён. Открой его заново.", "Lot changed. Reopen it."],
+    PHOTO: [
+      "Не удалось загрузить фото. Выбери JPEG или PNG.",
+      "Image failed. Try a JPEG or PNG.",
+    ],
+    CW_INPUT: [
+      "Введи сумму в CROWNS, до двух знаков после запятой.",
+      "Enter a CROWNS amount with up to two decimals.",
+    ],
+    CW_SYNC: [
+      "Дождись подтверждения нажатий и повтори.",
+      "Wait for taps to sync and try again.",
+    ],
+    FORBIDDEN: ["Нет прав администратора.", "Administrator access required."],
+    PAUSED: ["Аукцион приостановлен.", "Auction paused."],
+    INVALID: ["Проверь заполнение полей.", "Check all fields."],
+    UNAUTHORIZED: ["Заново открой игру.", "Reopen the app."],
+    SUSPENDED: ["Доступ ограничен.", "Access suspended."],
+    MISSING: ["Лот недоступен.", "Lot unavailable."],
+  };
+  const tr = (k) => labels[k] ? t(...labels[k]) : k;
+  const userTabs = ["active", "mine", "closed", "notes"],
+    adminViews = ["drafts", "running", "archive", "sent"];
+  const list = $("caList"),
+    screen = $("auctionScreen"),
+    tools = $("caTools"),
+    tabs = $("caTabs"),
+    pager = $("caPager");
+  const staff = () => !userTabs.includes(view);
+  const localDate = (s) =>
+    new Date(s).toLocaleString(t("ru-RU", "en-GB"), {
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+  const el = ui,
+    add = (box, ...kids) => {
+      box.append(...kids);
+      return box;
+    };
+  const btn = (title, fn, cls = "") => {
+    const b = el("button", cls, title);
+    b.type = "button";
+    onBtn(b, fn);
+    return b;
+  };
+  // Keep the offer as text all the way to PostgreSQL numeric(18,2).
+  function decimalText(value) {
+    const raw = String(value).trim().replace(",", ".");
+    if (!/^[0-9]{1,16}([.][0-9]{1,2})?$/.test(raw)) return null;
+    const [digits, part = ""] = raw.split(".");
+    const result = digits.replace(/^0+(?=[0-9])/, "") + "." +
+      part.padEnd(2, "0");
+    return result === "0.00" ? null : result;
+  }
+  function cents(value) {
+    return BigInt(String(value).replace(".", ""));
+  }
+  function amountLabel(value) {
+    const [whole, part = ""] = String(value).split(".");
+    const head = BigInt(whole).toLocaleString(t("ru-RU", "en-US"));
+    return head +
+      (part && part !== "00" ? t(",", ".") + part.padEnd(2, "0") : "") + " CW";
+  }
+  function moneyInput(input) {
+    input.inputMode = "decimal";
+    input.maxLength = 19;
+    input.autocomplete = "off";
+    input.autocapitalize = "off";
+    input.spellcheck = false;
+  }
+  // An older poll must not overwrite a newer player snapshot or a tap still in flight.
+  function syncBalance(r, snapshot) {
+    if (
+      !ready || !snapshot || playerData !== snapshot || sending ||
+      queue.length ||
+      r.currency !== "CROWNS" ||
+      !/^[0-9]{1,16}[.][0-9]{2}$/.test(r.balance?.free || "")
+    ) return;
+    if (
+      String(playerData.crowns) === r.balance.free &&
+      state.balance === Number(r.balance.free)
+    ) return;
+    playerData = { ...playerData, crowns: r.balance.free };
+    state.balance = Number(r.balance.free);
+    render();
+  }
+  const compact = (n) => n > 99 ? "99+" : String(n);
+  let view = "active",
+    page = 0,
+    context = {},
+    source = "home",
+    previous = "running",
+    generation = 0,
+    serialNo = 0;
+  let next = 0,
+    last = "",
+    stamp = 0,
+    fetching = false,
+    failures = 0,
+    sendingNow = false,
+    lastUnread = -1,
+    noticeTimer;
+  const now = () => stamp + performance.now();
+  function notify(s = "", bad = false) {
+    clearTimeout(noticeTimer);
+    $("caStatus").dataset.error = String(bad);
+    put("caStatus", s);
+    if (s && !bad) noticeTimer = setTimeout(() => put("caStatus", ""), 4500);
+  }
+  function message(e) {
+    return labels[e.code] ? tr(e.code) : t(
+      "Нет ответа сервера. Повтори попытку.",
+      "Server unavailable. Try again.",
+    );
+  }
+  function translate() {
+    put("caLabel", t("АУКЦИОН", "AUCTION"));
+    put("caBack", t("← Назад", "← Back"));
+    put("caRefresh", t("↻ Обновить", "↻ Refresh"));
+    $("caBell").ariaLabel = tr("notes");
+    put("caAdminLabel", t("Аукцион", "Auction"));
+    put(
+      "caAdminHint",
+      t("Лоты, победители и уведомления", "Lots, winners and messages"),
+    );
+    lastUnread = -1;
+    next = 0;
+  }
+  function updateHeader(r) {
+    put("caCount", t("Лотов · ", "Live · ") + r.active);
+    $("caNew").hidden = !r.fresh;
+    $("caUnread").hidden = !r.unread;
+    put("caUnread", compact(r.unread));
+    $("caBell").setAttribute("aria-label", tr("notes") + " · " + r.unread);
+    if (!screen.hidden) {
+      if (r.balance && !staff() && view !== "notes") {
+        const w = r.balance;
+        $("caWallet").replaceChildren(
+          el(
+            "strong",
+            "",
+            t("Доступно ", "Available ") + amountLabel(w.free) + "  ·  " +
+              t("Резерв ", "Held ") + amountLabel(w.held),
+          ),
+          el(
+            "span",
+            "",
+            t(
+              "Резерв уже вычтен из баланса CROWNS. Если цену перебьют, сумма вернётся.",
+              "Held CROWNS are already deducted. You get them back if outbid.",
+            ),
+          ),
+        );
+      }
+      if (lastUnread !== r.unread) drawTabs(r.unread);
+    }
+    lastUnread = r.unread;
+  }
+  function drawTabs(n) {
+    tabs.classList.toggle("caUserTabs", !staff());
+    tabs.replaceChildren();
+    for (const k of staff() ? adminViews : userTabs) {
+      const b = btn(
+        tr(k) + (k === "notes" && n > 0 ? " · " + compact(n) : ""),
+        () => open(k),
+      );
+      b.setAttribute("aria-pressed", String(k === view));
+      tabs.append(b);
+    }
+  }
+  function open(k, arg = {}, origin) {
+    if (!userTabs.includes(k) && !isAdmin) return;
+    if (origin) source = origin;
+    if (k === "history" && ["running", "archive"].includes(view)) {
+      previous = view;
+    }
+    if (k === "send") {
+      arg = {
+        ...arg,
+        back: view === "history" && !screen.hidden ? "history" : "sent",
+        lot: context.id,
+      };
+    }
+    view = k;
+    context = arg;
+    page = 0;
+    if (screen.hidden) showScreen("auction");
+    else mount();
+  }
+  function leave() {
+    if (view === "edit") return open("drafts");
+    if (view === "send" && source !== "adminPlayers") {
+      return open(context.back, { id: context.lot });
+    }
+    if (view === "history") return open(previous);
+    showScreen(source.startsWith("admin") && !isAdmin ? "settings" : source);
+  }
+  function clear() {
+    imageObserver?.disconnect();
+    ++generation;
+    ++serialNo;
+    fetching = false;
+    last = "";
+    next = 0;
+    list.replaceChildren();
+    pager.replaceChildren();
+    tools.replaceChildren();
+    $("caWallet").replaceChildren();
+    notify();
+  }
+  function mount() {
+    clear();
+    window.scrollTo(0, 0);
+    if (staff() && !isAdmin) {
+      showScreen("settings");
+      return;
+    }
+    put(
+      "caHeading",
+      view === "notes" || ["edit", "history", "send"].includes(view)
+        ? tr(view)
+        : "CROWN AUCTION",
+    );
+    put(
+      "caKicker",
+      staff() ? "ADMIN  ·  CROWN AUCTION" : "THE ROYAL AUCTION HOUSE",
+    );
+    drawTabs(lastUnread);
+    if (staff() && !["edit", "send"].includes(view)) {
+      tools.append(
+        btn(t("+ Создать лот", "+ Create lot"), () => open("edit"), "caSolid"),
+        btn(t("Написать", "Compose"), () => open("send")),
+      );
+    }
+    $("caRefresh").hidden = ["edit", "send"].includes(view);
+    if (view === "edit") editor(context);
+    else if (view === "send") composer(context);
+    else list.append(el("div", "caEmpty", t("Загрузка…", "Loading…")));
+    refresh();
+  }
+  function screenChanged(name) {
+    if (name === "auction") mount();
+    else if (list.childNodes.length) {
+      clear();
+      context = {};
+      view = "active";
+      source = "home";
+    }
+  }
+  function revoke() {
+    if (staff()) {
+      clear();
+      photoCache.clear();
+      context = {};
+      view = "active";
+      if (!screen.hidden) showScreen("settings");
+    }
+  }
+  const api = (op, data = {}, rid) =>
+    gameRequest("crown_auction_cw", { op, data, requestId: rid });
+  async function refresh(force = false) {
+    if (
+      !ready || document.hidden ||
+      (!force && (fetching || performance.now() < next))
+    ) return;
+    const run = ++serialNo, start = performance.now();
+    const mode = screen.hidden || ["edit", "send"].includes(view)
+      ? "summary"
+      : view;
+    fetching = true;
+    try {
+      const data = { view: mode, page };
+      if (mode === "history") data.id = context.id;
+      const snapshot = playerData;
+      const r = await api("feed", data);
+      if (run !== serialNo) return;
+      stamp = Date.parse(r.now) - (start + performance.now()) / 2;
+      if (
+        failures && !screen.hidden && $("caStatus").dataset.error === "true"
+      ) notify();
+      failures = 0;
+      syncBalance(r, snapshot);
+      updateHeader(r);
+      if (mode !== "summary") {
+        if (!r.rows.length && page > 0) {
+          page--;
+          last = "";
+          setTimeout(() => refresh(true), 0);
+          return;
+        }
+        const key = JSON.stringify([r.rows, r.head, r.more, page]);
+        if (last !== key) {
+          renderFeed(r);
+          last = key;
+        }
+        tick();
+      }
+    } catch (e) {
+      if (run === serialNo) {
+        failures++;
+        if (!screen.hidden) notify(message(e), true);
+      }
+    } finally {
+      if (run === serialNo) {
+        fetching = false;
+        const wait = failures
+          ? Math.min(60000, 3000 * 2 ** failures)
+          : mode === "summary"
+          ? 20000
+          : mode === "active" || mode === "running" || mode === "history"
+          ? 4000
+          : 7500;
+        next = performance.now() + wait + Math.random() * 350;
+      }
+    }
+  }
+  // Keep the request ID across retries, including a lost response after a successful write.
+  const pending = new Map();
+  async function commit(op, d, done) {
+    if (sendingNow) return;
+    const key = JSON.stringify([storageKey, op, d]),
+      rid = pending.get(key) || createTapRequestId(),
+      g = generation;
+    pending.set(key, rid);
+    sendingNow = true;
+    try {
+      const perform = async () => {
+        const snapshot = playerData;
+        let result;
+        try {
+          result = await api(op, d, rid);
+        } catch (e) {
+          if (!canRetry(e)) throw e;
+          result = await api(op, d, rid);
+        }
+        if (op === "bid" || op === "cancel") syncBalance(result, snapshot);
+        return result;
+      };
+      if (op === "bid") {
+        try {
+          await waitForTaps();
+        } catch {
+          throw Object.assign(new Error(), { code: "CW_SYNC", status: 409 });
+        }
+        if (g !== generation || !ready || !storageKey) {
+          pending.delete(key);
+          return;
+        }
+      }
+      const result = (op === "bid" || op === "cancel")
+        ? await ordered(perform)
+        : await perform();
+      pending.delete(key);
+      if (g === generation) done(result);
+    } catch (e) {
+      if (!canRetry(e)) pending.delete(key);
+      if (g === generation) notify(message(e), true);
+    } finally {
+      sendingNow = false;
+      refresh(true);
+    }
+  }
+  function tick() {
+    if (screen.hidden || !stamp) return;
+    for (const timer of list.querySelectorAll("[data-until]")) {
+      const s = Math.max(
+        0,
+        Math.ceil((Date.parse(timer.dataset.until) - now()) / 1000),
+      );
+      timer.textContent =
+        (s >= 86400 ? Math.floor(s / 86400) + t(" д. ", " d ") : "") +
+        [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map((x) =>
+          String(x).padStart(2, "0")
+        ).join(":");
+      if (!s && !timer.dataset.expired) {
+        timer.dataset.expired = "1";
+        next = 0;
+        const b = timer.closest(".caCard")?.querySelector(".caBid button");
+        if (b) b.disabled = true;
+      }
+    }
+  }
+  const photoCache = new Map();
+  async function loadPhoto(img, x) {
+    img.alt = x.title || t("Превью", "Preview");
+    const key = String(x.id) + "/" + (img.dataset.version || "0");
+    try {
+      let cached = photoCache.get(key);
+      if (!cached || performance.now() >= cached.until) {
+        const r = await api("photo", { id: x.id });
+        cached = { url: r.url, until: performance.now() + 510000 };
+        if (photoCache.size >= 64) {
+          photoCache.delete(photoCache.keys().next().value);
+        }
+        photoCache.set(key, cached);
+      }
+      if (img.isConnected) {
+        img.onerror = () => {
+          photoCache.delete(key);
+          img.alt = t("Фото недоступно", "Photo unavailable");
+        };
+        img.src = cached.url;
+      }
+    } catch {
+      img.alt = t("Фото недоступно", "Photo unavailable");
+    }
+  }
+  const imageObserver = typeof IntersectionObserver === "function"
+    ? new IntersectionObserver((es) => {
+      for (const entry of es) {
+        if (entry.isIntersecting) {
+          const image = entry.target;
+          imageObserver.unobserve(image);
+          loadPhoto(image, {
+            id: Number(image.dataset.item),
+            title: image.alt,
+          });
+        }
+      }
+    }, { rootMargin: "320px" })
+    : null;
+  function figure(x) {
+    const img = el("img");
+    img.alt = x.title;
+    img.dataset.item = x.id;
+    img.dataset.version = x.rev || 0;
+    if (imageObserver) imageObserver.observe(img);
+    else loadPhoto(img, x);
+    return img;
+  }
+  function fact(box, label, value) {
+    const strong = el("b", "", value);
+    box.append(add(el("span", "", label), strong));
+    return strong;
+  }
+  const sendLabel = () => t("Отправить сообщение игроку", "Message player");
+  function lotCard(x) {
+    const box = el("article", "caCard"), pad = el("div", "caPad");
+    box.dataset.lot = x.id;
+    box.dataset.rev = x.rev || 0;
+    add(box, figure(x), pad);
+    const sub = x.status === "active"
+      ? t("Идут торги", "Live")
+      : x.status === "closed"
+      ? t("Завершён", "Closed")
+      : tr(x.status);
+    add(
+      pad,
+      el(
+        "div",
+        "caMeta",
+        "#" + x.id + "   ·   " + sub + "   /   " + tr(x.category) + "   ·   " +
+          tr(x.rarity),
+      ),
+      el("h3", "", x.title),
+      el("p", "", x.body),
+    );
+    const facts = el("div", "caFacts");
+    fact(facts, t("Старт", "Opening"), amountLabel(x.opening));
+    fact(
+      facts,
+      t("Текущее предложение", "Current offer"),
+      x.price == null ? "—" : amountLabel(x.price),
+    ).dataset.price = "1";
+    fact(facts, t("Предложений", "Offers"), x.offers).dataset.offers = "1";
+    if (["active", "scheduled"].includes(x.status)) {
+      const until = x.status === "active" ? x.ends : x.starts;
+      fact(
+        facts,
+        x.status === "active"
+          ? t("До конца", "Remaining")
+          : t("До начала", "Starts in"),
+        "…",
+      ).dataset.until = until;
+    }
+    if (x.finished) {
+      fact(facts, t("Завершён", "Finished"), localDate(x.finished));
+    }
+    pad.append(facts);
+    if (staff()) {
+      pad.append(el("p", "", localDate(x.starts) + " — " + localDate(x.ends)));
+    }
+    if (view === "active") {
+      const hint = el("div", "caMuted");
+      hint.dataset.hint = "1";
+      pad.append(hint);
+      const f = el("form", "caBid"),
+        input = el("input"),
+        send = el("button", "caSolid", t("Предложить", "Submit offer"));
+      moneyInput(input);
+      input.required = true;
+      input.name = "amount";
+      input.addEventListener("input", () => {
+        if ($("caStatus").dataset.error === "true" && !failures) notify();
+      });
+      add(
+        f,
+        add(el("label", "", t("Сумма в CROWNS", "Amount in CROWNS")), input),
+        send,
+      );
+      f.onsubmit = async (ev) => {
+        ev.preventDefault();
+        if (sendingNow || send.disabled) return;
+        const amount = decimalText(input.value);
+        if (!amount) return notify(tr("CW_INPUT"), true);
+        if (cents(amount) < cents(input.dataset.minimum)) {
+          notify(
+            t("Минимум · ", "Minimum · ") + amountLabel(input.dataset.minimum),
+            true,
+          );
+          return;
+        }
+        send.disabled = true;
+        await commit("bid", { id: x.id, amount }, () => {
+          input.value = "";
+          notify(
+            t("Предложение принято · ", "Offer accepted · ") +
+              amountLabel(amount),
+          );
+        });
+        send.disabled = !!box.querySelector("[data-expired]");
+      };
+      pad.append(f);
+      updateOffer(box, x);
+    }
+    if (x.mine) {
+      pad.append(
+        el(
+          "div",
+          "caWin",
+          t("В вашей коллекции", "In your collection") + " · " +
+            amountLabel(x.price),
+        ),
+      );
+    }
+    if (x.winner) {
+      const w = x.winner;
+      pad.append(
+        el(
+          "div",
+          "caWin",
+          t("Победитель · ", "Winner · ") + w.name +
+            (w.username ? "  @" + w.username : "") +
+            "\nTelegram ID  " + w.target + "\n" + t("Итог · ", "Final · ") +
+            amountLabel(x.price) + "\n" +
+            t("Предмет передан · ", "Delivered · ") +
+            localDate(w.delivered),
+        ),
+      );
+      pad.append(
+        btn(sendLabel(), () => open("send", { target: w.target }), "caSolid"),
+      );
+    } else if (staff() && x.status === "closed") {
+      pad.append(
+        el(
+          "p",
+          "",
+          t(
+            "Без предложений. Предмет не выдавался.",
+            "No offers. No item issued.",
+          ),
+        ),
+      );
+    }
+    const actions = el("div", "caBtns");
+    if (view === "drafts") {
+      add(
+        actions,
+        btn(t("Изменить", "Edit"), () => open("edit", x)),
+        btn(
+          t("Опубликовать", "Publish"),
+          () =>
+            commit("publish", { id: x.id, rev: x.rev }, () => open("running")),
+          "caSolid",
+        ),
+      );
+    }
+    if (["running", "archive"].includes(view)) {
+      actions.append(btn(tr("history"), () => open("history", { id: x.id })));
+    }
+    if (staff() && ["active", "scheduled"].includes(x.status)) {
+      actions.append(btn(t("Отменить лот", "Cancel lot"), () => {
+        if (
+          confirm(
+            t("Отменить лот #", "Cancel lot #") + x.id +
+              t(" и освободить резерв?", " and release held points?"),
+          )
+        ) {
+          return commit("cancel", { id: x.id }, () => open("archive"));
+        }
+      }, "caCancel"));
+    }
+    if (actions.childNodes.length) pad.append(actions);
+    return box;
+  }
+  function updateOffer(box, x) {
+    box.querySelector("[data-price]").textContent = x.price == null
+      ? "—"
+      : amountLabel(x.price);
+    box.querySelector("[data-offers]").textContent = x.offers;
+    box.querySelector("[data-hint]").textContent =
+      (x.leading ? t("Вы лидируете. ", "You lead. ") : "") +
+      t("Минимум ", "Minimum ") + amountLabel(x.minimum);
+    const input = box.querySelector("input");
+    if (
+      input.dataset.minimum && input.dataset.minimum !== x.minimum &&
+      $("caStatus").textContent ===
+        t("Минимум · ", "Minimum · ") + amountLabel(input.dataset.minimum)
+    ) notify();
+    input.dataset.minimum = x.minimum;
+    input.placeholder = t(x.minimum.replace(".", ","), x.minimum);
+  }
+  function textCard(x) {
+    const box = el("article", "caCard caPad");
+    const sent = view === "sent", history = view === "history";
+    box.dataset.unread = String(!history && !sent && !x.read);
+    box.append(
+      el(
+        "div",
+        "caMeta",
+        localDate(x.created) + " · " +
+          (history
+            ? "#" + x.id
+            : tr(x.kind === "cancelled" ? "cancelNote" : x.kind)),
+      ),
+    );
+    if (history) {
+      add(
+        box,
+        el("h3", "", amountLabel(x.amount)),
+        el(
+          "p",
+          "",
+          x.name + (x.username ? "  @" + x.username : "") + " · Telegram ID " +
+            x.target,
+        ),
+      );
+      return box;
+    }
+    const auto = !!x.lot;
+    if (sent && x.target) box.append(el("p", "", "Telegram ID " + x.target));
+    add(box, el("h3", "", (auto ? "#" + x.lot + " · " : "") + x.title));
+    let info = x.body;
+    if (auto) {
+      info = x.kind === "outbid"
+        ? t("Возвращено ", "Released ") + amountLabel(x.body)
+        : x.kind === "cancelled"
+        ? t("Резерв лидера освобождён.", "Leader’s hold released.")
+        : x.kind === "delivered"
+        ? t("Открой «Мои приобретения».", "Open My items.")
+        : t("Итоговая цена · ", "Final price · ") + amountLabel(x.body);
+    }
+    box.append(el("p", "", info));
+    if (!sent && !x.read) {
+      box.append(btn(t("Отметить прочитанным", "Mark as read"), async () => {
+        try {
+          await api("read", { id: x.id });
+          refresh(true);
+        } catch (e) {
+          notify(message(e), true);
+        }
+      }));
+    }
+    return box;
+  }
+  function renderFeed(r) {
+    const cards = [];
+    if (view === "history") cards.push(lotCard(r.head));
+    if (!r.rows.length) {
+      cards.push(el(
+        "div",
+        "caEmpty",
+        ({
+          active: t("Сейчас нет активных лотов", "No active lots right now"),
+          mine: t(
+            "Здесь появятся выигранные предметы",
+            "Your collectibles will appear here",
+          ),
+          notes: t("Уведомлений пока нет", "No notifications yet"),
+          history: t("Предложений пока нет", "No offers yet"),
+          drafts: t("Создай первый черновик", "Create a draft"),
+          sent: t("Отправленных сообщений нет", "No sent messages"),
+        })[view] || t("Лотов пока нет", "No lots yet"),
+      ));
+    }
+    for (const x of r.rows) {
+      if (["notes", "sent", "history"].includes(view)) {
+        cards.push(textCard(x));
+        continue;
+      }
+      // Preserve keyboard, selection and typed amounts when another bidder updates this lot.
+      const current = view === "active" &&
+        list.querySelector('[data-lot="' + x.id + '"]');
+      if (current) {
+        updateOffer(current, x);
+        cards.push(current);
+      } else cards.push(lotCard(x));
+    }
+    for (const child of [...list.children]) {
+      if (!cards.includes(child)) {
+        for (const img of child.querySelectorAll("img")) {
+          imageObserver?.unobserve(img);
+        }
+        child.remove();
+      }
+    }
+    cards.forEach((card, i) => {
+      if (list.children[i] !== card) {
+        list.insertBefore(card, list.children[i] || null);
+      }
+    });
+    pager.replaceChildren();
+    function go(direction) {
+      page += direction;
+      last = "";
+      window.scrollTo(0, 0);
+      refresh(true);
+    }
+    if (page || r.more) {
+      if (page) pager.append(btn("←", () => go(-1)));
+      pager.append(el("span", "", String(page + 1)));
+      if (r.more) pager.append(btn("→", () => go(1)));
+    }
+  }
+  function field(f, key, label, value = "", type = "text", max = 90) {
+    const input = el(
+      type === "textarea"
+        ? "textarea"
+        : Array.isArray(type)
+        ? "select"
+        : "input",
+    );
+    if (Array.isArray(type)) {
+      type.forEach((k) => input.append(new Option(tr(k), k)));
+    } else if (type !== "textarea") input.type = type;
+    input.name = key;
+    input.required = true;
+    if (type === "text" || type === "textarea") input.maxLength = max;
+    if (value != null && value !== "") input.value = value;
+    f.append(add(el("label", "", label), input));
+    return input;
+  }
+  async function encodeFile(file) {
+    if (!file || file.size > 25 * 1024 * 1024 || /svg/i.test(file.type)) {
+      throw new Error();
+    }
+    const url = URL.createObjectURL(file), img = new Image();
+    try {
+      img.src = url;
+      await img.decode();
+      const ratio = Math.min(
+        1,
+        1280 / Math.max(img.naturalWidth, img.naturalHeight),
+      );
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+      cv.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#13110e";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      for (const q of [.90, .80, .69, .55]) {
+        const jpg = cv.toDataURL("image/jpeg", q);
+        if (jpg.startsWith("data:image/jpeg;base64,") && jpg.length < 1398104) {
+          return jpg;
+        }
+      }
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    throw new Error();
+  }
+  async function upload(jpg) {
+    const res = await fetch(GAME_API + "?auctionUpload=1", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+      body: JSON.stringify({
+        action: "crown_auction_cw",
+        op: "upload",
+        initData: tg.initData,
+        jpeg: jpg.split(",")[1],
+      }),
+      signal: AbortSignal.timeout(27000),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw Object.assign(new Error(), { code: data.code });
+    }
+    return data.photo;
+  }
+  function toInput(ms) {
+    const dt = new Date(ms);
+    return new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString()
+      .slice(0, 16);
+  }
+  function editor(x) {
+    const f = el("form", "caCard caPad"), preview = el("img"), g = generation;
+    let jpg = "", photo = x.photo, version = 0;
+    f.append(
+      el(
+        "p",
+        "",
+        t(
+          "Только внутриигровой предмет. Время указано на этом устройстве.",
+          "In-game collectible only. Times are local to this device.",
+        ),
+      ),
+    );
+    const file = field(
+      f,
+      "file",
+      t("Фото из галереи · до 25 МБ", "Photo from gallery · up to 25 MB"),
+      "",
+      "file",
+    );
+    file.accept = "image/jpeg,image/png,image/webp,image/heic,image/heif";
+    file.required = !x.id;
+    preview.hidden = !x.id;
+    f.append(preview);
+    const title = field(f, "title", t("Название", "Title"), x.title);
+    const body = field(
+      f,
+      "body",
+      t("Описание", "Description"),
+      x.body,
+      "textarea",
+      1200,
+    );
+    const category = field(
+      f,
+      "category",
+      t("Категория", "Category"),
+      x.category,
+      ["hat", "crown", "card", "badge", "other"],
+    );
+    const rarity = field(f, "rarity", t("Редкость", "Rarity"), x.rarity, [
+      "common",
+      "rare",
+      "epic",
+      "legendary",
+      "unique",
+    ]);
+    const opening = field(
+      f,
+      "opening",
+      t("Стартовая цена · CROWNS", "Opening price · CROWNS"),
+      x.opening ? t(x.opening.replace(".", ","), x.opening) : "20",
+      "text",
+      19,
+    );
+    moneyInput(opening);
+    f.append(
+      el(
+        "p",
+        "",
+        t(
+          "Первое предложение может равняться стартовой цене. Дальше подойдёт любая сумма выше текущей.",
+          "The first offer may equal the opening price. After that, any higher amount is valid.",
+        ),
+      ),
+    );
+    const base = stamp ? now() : Date.now();
+    const starts = field(
+      f,
+      "starts",
+      t("Начало", "Starts"),
+      toInput(x.starts || base),
+      "datetime-local",
+    );
+    const ends = field(
+      f,
+      "ends",
+      t("Окончание", "Ends"),
+      toInput(x.ends || base + 86400000),
+      "datetime-local",
+    );
+    const save = el("button", "caSolid", t("Сохранить черновик", "Save draft"));
+    f.append(save);
+    list.append(f);
+    if (x.id) {
+      api("photo", { id: x.id }).then((r) => {
+        if (!version) preview.src = r.url;
+      }).catch(() => {
+        if (!version) preview.alt = tr("PHOTO");
+      });
+    }
+    file.onchange = async () => {
+      const v = ++version;
+      save.disabled = true;
+      jpg = "";
+      preview.hidden = true;
+      try {
+        const data = await encodeFile(file.files[0]);
+        if (v !== version || g !== generation) return;
+        jpg = data;
+        preview.src = jpg;
+        preview.hidden = false;
+        notify();
+        save.disabled = false;
+      } catch {
+        if (g === generation && v === version) {
+          file.value = "";
+          notify(tr("PHOTO"), true);
+        }
+      }
+    };
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      if (save.disabled || sendingNow) return;
+      if (ends.value <= starts.value) return notify(tr("TIME"), true);
+      const price = decimalText(opening.value);
+      if (!price) return notify(tr("CW_INPUT"), true);
+      save.disabled = file.disabled = true;
+      try {
+        const d = {
+          title: title.value.trim(),
+          body: body.value.trim(),
+          category: category.value,
+          rarity: rarity.value,
+          opening: price,
+          starts: new Date(starts.value).toISOString(),
+          ends: new Date(ends.value).toISOString(),
+        };
+        if (x.id) Object.assign(d, { id: x.id, rev: x.rev });
+        if (jpg) {
+          notify(t("Загрузка изображения…", "Uploading image…"));
+          photo = await upload(jpg);
+          jpg = "";
+        }
+        if (g === generation) {
+          await commit("save", { ...d, photo }, () => open("drafts"));
+        }
+      } catch (e) {
+        if (g === generation) notify(tr(e.code || "PHOTO"), true);
+      } finally {
+        save.disabled = file.disabled = false;
+      }
+    };
+  }
+  function composer(x) {
+    const f = el("form", "caCard caPad");
+    const mode = field(f, "mode", t("Кому", "To"), "personal", [
+      "personal",
+      "broadcast",
+    ]);
+    const target = field(
+      f,
+      "target",
+      t("Telegram ID игрока", "Player Telegram ID"),
+      x.target || "",
+      "text",
+      16,
+    );
+    target.inputMode = "numeric";
+    target.pattern = "[1-9][0-9]{0,15}";
+    mode.onchange = () => {
+      target.parentElement.hidden =
+        target.disabled =
+          mode.value === "broadcast";
+    };
+    const title = field(f, "title", t("Заголовок", "Subject"), "", "text", 100);
+    const body = field(f, "body", t("Текст", "Message"), "", "textarea", 1800);
+    const send = el("button", "caSolid", t("Отправить", "Send"));
+    add(f, send);
+    list.append(f);
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      if (sendingNow) return;
+      const d = {
+        mode: mode.value,
+        title: title.value.trim(),
+        body: body.value.trim(),
+      };
+      if (mode.value === "personal") d.target = target.value.trim();
+      else if (
+        !confirm(
+          t(
+            "Опубликовать объявление для всех игроков?",
+            "Publish this message for all players?",
+          ),
+        )
+      ) return;
+      send.disabled = true;
+      await commit("send", d, () => open("sent", {}, "adminPanel"));
+      send.disabled = false;
+    };
+  }
+  onBtn($("caLaunch"), () => open("active", {}, "home"));
+  onBtn($("caAdmin"), () => open("running", {}, "adminPanel"));
+  onBtn($("caBell"), () => open("notes", {}, "home"));
+  onBtn($("caBack"), leave);
+  onBtn($("caRefresh"), () => {
+    last = "";
+    photoCache.clear();
+    for (const img of list.querySelectorAll("img[data-item]")) {
+      if (!img.naturalWidth) {
+        loadPhoto(img, { id: Number(img.dataset.item), title: img.alt });
+      }
+    }
+    return refresh(true);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refresh(true);
+  });
+  setInterval(() => {
+    if (!document.hidden) {
+      tick();
+      refresh();
+    }
+  }, 500);
+  return {
+    translate,
+    screenChanged,
+    revoke,
+    playerButton: (id) =>
+      btn(
+        sendLabel(),
+        () => open("send", { target: String(id) }, "adminPlayers"),
+        "caLink",
+      ),
+  };
+})();
+
 applyLanguage();
 render();
 renderHatSkins();
