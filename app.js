@@ -21,6 +21,59 @@ const prefs = {
     } catch {}
   },
 };
+// Short taps are local. Only a final, verified write response can signal success.
+const vibrationKey = 'shlyapa_vibration';
+let vibrationEnabled = prefs.getItem(vibrationKey) !== 'false';
+let lastPress = -Infinity;
+function haptic(kind) {
+  if (!vibrationEnabled || document.hidden) return;
+  try {
+    const h = tg?.HapticFeedback;
+    if (!h || (typeof tg.isVersionAtLeast === 'function' && !tg.isVersionAtLeast('6.1'))) return;
+    if (kind === 'select' || kind === 'press') {
+      const now = performance.now();
+      if (now - lastPress < 80) return;
+      lastPress = now;
+      if (kind === 'select') h.selectionChanged?.();
+      else h.impactOccurred?.('light');
+    } else h.notificationOccurred?.(kind);
+  } catch { /* Missing or old native WebApp bridge. */ }
+}
+const tactileWrites = new Set([
+  'claim_task','channel_claim','ad_claim','ad_submit','buy_status','buy_item','equip_skin',
+  'set_gift','claim_calendar','buy_voucher','new_request','exchange','admin_reply','admin_adjust',
+  'admin_block','admin_save_task','admin_toggle_task','admin_save_ad','admin_review',
+  'admin_save_economy','admin_ad_status'
+]);
+function operationFeedback(action, data, result) {
+  if (result?.success !== true || !tactileWrites.has(action)) return;
+  if (['claim_task','channel_claim','ad_claim','claim_calendar'].includes(action) &&
+      !(Number(result.reward) > 0 && result.player)) return;
+  if (action === 'buy_status' && result.status?.[data.status] !== true) return;
+  if (['buy_item','equip_skin'].includes(action) && !Array.isArray(result.inventory)) return;
+  if (action === 'buy_item' && !result.inventory.some(row => row?.id === data.item)) return;
+  if (action === 'buy_voucher' && !(Number(result.spent) > 0 && result.player)) return;
+  if (action === 'exchange' && (!result.order_id || result.asset !== data.asset.slice(3) ||
+      result.qty !== data.qty || result.cost !== data.expected || result.inverse !== false ||
+      !['pending','approved'].includes(result.order_state))) return;
+  haptic('success');
+}
+function failureFeedback(err) {
+  haptic(['FUNDS','INSUFFICIENT_FUNDS','MINIMUM','TASK_NOT_READY','ALREADY_CLAIMED','COOLDOWN',
+    'MEMBERSHIP_REQUIRED','CW_INPUT','TIME','INVALID'].includes(err?.code) ? 'warning' : 'error');
+}
+// Capture once before the screen changes. Ignore synthetic navigation and all hat events.
+document.addEventListener('click', event => {
+  if (!vibrationEnabled || !event.isTrusted) return;
+  const b = event.target.closest('button,[role="button"],#settingsScreen .settings-item[id]');
+  if (!b || b.closest('#hat,#vibrationToggle,[disabled],[aria-busy="true"],[inert]')) return;
+  if (b.matches('nav button,.leaderboard-period,.valor-period,#caTabs button,.language-buttons button,.settings-toggle,.header-action')) {
+    if (!b.matches('.active,.selected,#caTabs [aria-pressed=true]')) haptic('select');
+  } else if (!b.matches('[data-claim],[data-nft-id],[data-skin-id],#buyMemberCard,#buyEliteStatus,#voucherBuy,#auctionScreen form button[type=submit],.caBid button')) {
+    haptic('press');
+  }
+}, true);
+
 let currentLanguage = prefs.getItem('shlyapa_language') === 'en' ? 'en' : 'ru';
 
 let state = {
@@ -394,7 +447,7 @@ function renderProfile() {
   const name = user ? [user.first_name, user.last_name].filter(Boolean).join(' ') : 'PLAYER';
 
   $('profileName').textContent = name || 'PLAYER';
-  $('profileUsername').textContent = user?.username ? '@' + user.username : 'Username не указан';
+  $('profileUsername').textContent = user?.username ? '@' + user.username : (currentLanguage === 'ru' ? 'Username не указан' : 'No username');
 
   $('profileId').textContent = 'TELEGRAM ID: ' + (user?.id || '—');
 
@@ -689,16 +742,29 @@ function ordered(fn) {
 }
 async function command(action, data = {}) {
   const params = { ...data, requestId: createTapRequestId() };
+  let result;
   try {
-    return await gameRequest(action, params);
+    try {
+      result = await gameRequest(action, params);
+    } catch (e) {
+      if (!canRetry(e) || e.code === 'UNAUTHORIZED') throw e;
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      result = await gameRequest(action, params);
+    }
   } catch (e) {
-    if (!canRetry(e) || e.code === 'UNAUTHORIZED') throw e;
-    await new Promise((resolve) => setTimeout(resolve, 350));
-    return gameRequest(action, params);
+    if (tactileWrites.has(action)) failureFeedback(e);
+    throw e;
   }
+  operationFeedback(action, data, result);
+  return result;
 }
 async function changePlayer(action, data) {
-  await waitForTaps();
+  try {
+    await waitForTaps();
+  } catch (e) {
+    if (tactileWrites.has(action)) failureFeedback(e);
+    throw e;
+  }
   return ordered(async () => {
     const r = await command(action, data);
     if (r.player) updatePlayer(r.player, r.server_time);
@@ -1772,6 +1838,7 @@ const translations = {
     languageDescription: 'Язык приложения',
     sound: 'ЗВУК',
     soundDescription: 'Звуковые эффекты',
+    vibration: 'Вибрация', vibrationHint: 'Отклик на кнопки и действия',
     notifications: 'УВЕДОМЛЕНИЯ',
     notificationsDescription: 'Игровые уведомления',
     information: 'ИНФОРМАЦИЯ',
@@ -1809,6 +1876,7 @@ const translations = {
     languageDescription: 'Application language',
     sound: 'SOUND',
     soundDescription: 'Sound effects',
+    vibration: 'Vibration', vibrationHint: 'Feedback for buttons and actions',
     notifications: 'NOTIFICATIONS',
     notificationsDescription: 'Game notifications',
     information: 'INFORMATION',
@@ -1914,6 +1982,7 @@ function applyLanguage() {
     [t.profile, t.profileDescription],
     [t.language, t.languageDescription],
     [t.sound, t.soundDescription],
+    ...(vibrationToggle ? [[t.vibration, t.vibrationHint]] : []),
     [t.notifications, t.notificationsDescription],
     [t.support, t.supportDescription],
     [t.about, t.aboutDescription],
@@ -1961,6 +2030,13 @@ langEn?.addEventListener('click', () => {
 
 // SOUND AND NOTIFICATIONS
 
+const vibrationToggle = $('vibrationToggle');
+vibrationToggle?.addEventListener('click', () => {
+  vibrationEnabled = !vibrationEnabled;
+  prefs.setItem(vibrationKey, String(vibrationEnabled));
+  updateToggleLabels();
+  if (vibrationEnabled) haptic('select');
+});
 const soundToggle = $('soundToggle');
 const notificationsToggle = $('notificationsToggle');
 
@@ -1968,6 +2044,7 @@ let soundEnabled = prefs.getItem('shlyapa_sound') === 'true';
 let notificationsEnabled = prefs.getItem('shlyapa_notifications') === 'true';
 
 function updateToggleLabels() {
+  vibrationToggle?.setAttribute('aria-checked', String(vibrationEnabled));
   const t = translations[currentLanguage];
 
   if (soundToggle) {
@@ -2215,6 +2292,7 @@ for (const [kind, id] of [['member', 'buyMemberCard'], ['elite', 'buyEliteStatus
 }
 function requireMemberCard() {
   if (memberCardActive) return true;
+  haptic('warning');
   report('Требуется MEMBER CARD · ' + cw(settings.memberPrice) + ' CW');
   showScreen('club');
   return false;
@@ -4882,6 +4960,9 @@ const crownAuction = (() => {
     running: ["Торги", "Open"],
     archive: ["Итоги", "Results"],
     sent: ["Рассылки", "Messages"],
+    bulletins: ["Рассылка", "Announcements"],
+    NOTE_CHANGED: ["Объявление уже изменено или опубликовано. Открой его заново.", "Announcement changed or went live. Reopen it."],
+    NOTE_TIME: ["Выбери будущее время публикации.", "Choose a future publication time."],
     history: ["История предложений", "Offer history"],
     notes: ["Уведомления", "Notifications"],
     edit: ["Карточка лота", "Lot details"],
@@ -5039,6 +5120,8 @@ const crownAuction = (() => {
     put("caRefresh", t("↻ Обновить", "↻ Refresh"));
     $("caBell").ariaLabel = tr("notes");
     put("caAdminLabel", t("Аукцион", "Auction"));
+    put("caNewsTitle",tr("bulletins"));
+    put("caNewsHint",t("Объявления для всех игроков","Messages for all players"));
     put(
       "caAdminHint",
       t("Лоты, победители и уведомления", "Lots, winners and messages"),
@@ -5046,12 +5129,104 @@ const crownAuction = (() => {
     lastUnread = -1;
     next = 0;
   }
+  // Broadcast reads are local, partitioned by the verified player. The existing
+  // receipt path stays authoritative for personal messages and serves as fallback.
+  let readVersion = 0, notesSnapshot = null, reading = false, localState, localKey;
+  function reads() {
+    const key = "shlyapa:news:1:" + String(playerData?.telegram_id || "guest");
+    if (key !== localKey) {
+      localKey = key;
+      notesSnapshot = null;
+      let saved;
+      try { saved = JSON.parse(prefs.getItem(key)); } catch {}
+      localState = {
+        through: /^[0-9]{15,17}$/.test(saved?.through) ? String(saved.through) : "",
+        ids: Array.isArray(saved?.ids) ? [...new Set(saved.ids.map(String)
+          .filter(v => /^[1-9][0-9]{0,15}$/.test(v)))].slice(0,128) : []
+      };
+    }
+    return localState;
+  }
+  function saveReads(state) {
+    const raw = JSON.stringify(state);
+    prefs.setItem(localKey,raw);
+    if (prefs.getItem(localKey) !== raw) return false;
+    localState = state;
+    return true;
+  }
+  function readParams(data) {
+    const state = reads();
+    if (state.through) data.through = state.through;
+    if (state.ids.length) data.opened = state.ids.join(",");
+  }
+  function updateBell(n) {
+    $("caUnread").hidden = !n;
+    put("caUnread",compact(n));
+    $("caBell").setAttribute("aria-label",tr("notes")+" · "+n);
+    if (!screen.hidden && lastUnread !== n) drawTabs(n);
+    lastUnread = n;
+    if (view === "notes") {
+      const mark = $("caReadAll");
+      if (mark) {
+        mark.hidden = !!notesSnapshot && !notesSnapshot.cutoff;
+        mark.disabled = reading || !n || !notesSnapshot;
+      }
+    }
+  }
+  async function markNotes(one = null) {
+    if (reading || view !== "notes" || !notesSnapshot || (one && one.read)) return;
+    const g = generation, before = notesSnapshot;
+    const owner = playerData?.telegram_id, state = reads();
+    reading = true;
+    ++readVersion;
+    try {
+      if (!one) {
+        const local = before.cutoff && saveReads({through:before.cutoff,ids:[]});
+        if (!local || before.personalUnread > 0) {
+          await api("read_all",{through:before.cutoff, scope:local ? "personal" : "all"});
+        }
+      } else {
+        const lastCommon = before.unread - before.personalUnread === 1;
+        const stored = one.kind === "broadcast" && before.cutoff &&
+          (lastCommon ? saveReads({through:before.cutoff,ids:[]}) :
+          state.ids.length < 128 && saveReads({...state,ids:[...new Set([...state.ids,String(one.id)])]}));
+        if (!stored) await api("read",{id:one.id});
+      }
+      if (g !== generation || owner !== playerData?.telegram_id) return;
+      const n = one ? Math.max(0,before.unread-1) : 0;
+      const personalUnread = one ? Math.max(0,before.personalUnread - Number(one.kind !== "broadcast")) : 0;
+      notesSnapshot = {...before,unread:n,personalUnread,rows:before.rows.map(row =>
+        !one || row.id === one.id ? {...row,read:true} : row)};
+      last = "";
+      renderFeed(notesSnapshot);
+      updateBell(n);
+    } catch (e) {
+      if (g === generation) {
+        notify(message(e),true);
+        failureFeedback(e);
+        refresh(true);
+      }
+    } finally {
+      reading = false;
+      ++readVersion;
+      if (g === generation) updateBell(lastUnread);
+    }
+  }
+  function noteActions() {
+    const mark = btn(t("Прочитать все","Mark all as read"), () => markNotes(), "caRead");
+    mark.id = "caReadAll";
+    mark.disabled = true;
+    tools.append(mark);
+  }
+  function readBadge(x) {
+    const status = el("span","caReadState", x.read ? t("Прочитано","Read") : t("Новое","Unread"));
+    status.dataset.read = String(!!x.read);
+    return status;
+  }
   function updateHeader(r) {
     put("caCount", t("Лотов · ", "Live · ") + r.active);
     $("caNew").hidden = !r.fresh;
-    $("caUnread").hidden = !r.unread;
-    put("caUnread", compact(r.unread));
-    $("caBell").setAttribute("aria-label", tr("notes") + " · " + r.unread);
+    updateBell(r.unread);
     if (!screen.hidden) {
       if (r.balance && !staff() && view !== "notes") {
         const w = r.balance;
@@ -5072,13 +5247,14 @@ const crownAuction = (() => {
           ),
         );
       }
-      if (lastUnread !== r.unread) drawTabs(r.unread);
     }
-    lastUnread = r.unread;
   }
   function drawTabs(n) {
     const keys = staff() ? adminViews : userTabs;
     // Keep focus and the selected tab when the unread count changes.
+    const adminNews = view === "bulletins" || (view === "send" && context.back === "bulletins");
+    screen.classList.toggle("caNews",adminNews);
+    if (adminNews) { tabs.replaceChildren(); return; }
     if (tabs.firstElementChild?.dataset.view !== keys[0]) {
       tabs.classList.toggle("caUserTabs", !staff());
       tabs.replaceChildren(...keys.map((k) => {
@@ -5117,7 +5293,7 @@ const crownAuction = (() => {
     if (k === "send") {
       arg = {
         ...arg,
-        back: view === "history" && !screen.hidden ? "history" : "sent",
+        back: view === "bulletins" ? "bulletins" : view === "history" && !screen.hidden ? "history" : "sent",
         lot: context.id,
       };
     }
@@ -5128,6 +5304,7 @@ const crownAuction = (() => {
     else mount();
   }
   function leave() {
+    if (selected) return leaveLot();
     if (view === "edit") return open("drafts");
     if (view === "send" && source !== "adminPlayers") {
       return open(context.back, { id: context.lot });
@@ -5136,12 +5313,14 @@ const crownAuction = (() => {
     showScreen(source.startsWith("admin") && !isAdmin ? "settings" : source);
   }
   function clear(keepWallet = false) {
+    resetCatalog();
     imageObserver?.disconnect();
     ++generation;
     ++serialNo;
     fetching = false;
     last = "";
     next = 0;
+    notesSnapshot = null;
     list.replaceChildren();
     pager.replaceChildren();
     tools.replaceChildren();
@@ -5157,16 +5336,21 @@ const crownAuction = (() => {
     }
     put(
       "caHeading",
-      view === "notes" || ["edit", "history", "send"].includes(view)
+      view === "send" && context.mode === "broadcast" ? tr("bulletins") :
+      view === "notes" || ["edit", "history", "send", "bulletins"].includes(view)
         ? tr(view)
         : "CROWN AUCTION",
     );
     put(
       "caKicker",
+      view === "bulletins" || (view === "send" && context.mode === "broadcast") ? "ADMIN  ·  SHLYAPACOIN" :
       staff() ? "ADMIN  ·  CROWN AUCTION" : "THE ROYAL AUCTION HOUSE",
     );
     drawTabs(lastUnread);
-    if (staff() && !["edit", "send"].includes(view)) {
+    if (view === "notes") noteActions();
+    if (view === "bulletins") {
+      tools.append(btn(t("+ Новое объявление","+ New announcement"), () => open("send",{mode:"broadcast"}),"caSolid"));
+    } else if (staff() && !["edit", "send"].includes(view)) {
       tools.append(
         btn(t("+ Создать лот", "+ Create lot"), () => open("edit"), "caSolid"),
         btn(t("Написать", "Compose"), () => open("send")),
@@ -5213,8 +5397,11 @@ const crownAuction = (() => {
       : view;
     fetching = true;
     try {
-      const data = { view: mode, page };
+      const batch = mode === "active" ? pageInView() : page;
+      const data = { view: mode, page:batch };
       if (mode === "history") data.id = context.id;
+      const version = readVersion;
+      readParams(data);
       const snapshot = playerData;
       const r = await api("feed", data);
       if (run !== serialNo) return;
@@ -5224,18 +5411,21 @@ const crownAuction = (() => {
       ) notify();
       failures = 0;
       syncBalance(r, snapshot);
+      if (reading || version !== readVersion) return;
+      if (mode === "notes") notesSnapshot = r;
       updateHeader(r);
       if (mode !== "summary") {
-        if (!r.rows.length && page > 0) {
+        if (mode !== "active" && !r.rows.length && page > 0) {
           page--;
           last = "";
           setTimeout(() => refresh(true), 0);
           return;
         }
-        const key = JSON.stringify([r.rows, r.head, r.more, page]);
+        const key = JSON.stringify([r.rows, r.head, r.more, batch]);
         if (last !== key) {
           const entering = list.firstElementChild?.classList.contains("caPending");
-          renderFeed(r);
+          if (mode === "active") renderCatalog(r, batch);
+          else renderFeed(r);
           if (entering) revealPanel();
           last = key;
         }
@@ -5297,22 +5487,31 @@ const crownAuction = (() => {
         ? await ordered(perform)
         : await perform();
       pending.delete(key);
-      if (g === generation) done(result);
+      if (g === generation) {
+        if (result?.success === true) haptic('success');
+        done(result);
+      }
     } catch (e) {
       if (!canRetry(e)) pending.delete(key);
-      if (g === generation) notify(message(e), true);
+      if (g === generation) {
+        failureFeedback(e);
+        notify(message(e), true);
+      }
     } finally {
       sendingNow = false;
-      refresh(true);
+      // Opening the updated message list already starts its normal refresh.
+      if (g === generation || !["send","revise","schedule"].includes(op)) refresh(true);
     }
   }
   function tick() {
     if (screen.hidden || !stamp) return;
-    for (const timer of list.querySelectorAll("[data-until]")) {
+    for (const timer of (selected ? detail : list).querySelectorAll("[data-until]")) {
       const s = Math.max(
         0,
         Math.ceil((Date.parse(timer.dataset.until) - now()) / 1000),
       );
+      if (timer.dataset.seconds === String(s)) continue;
+      timer.dataset.seconds = String(s);
       timer.textContent =
         (s >= 86400 ? Math.floor(s / 86400) + t(" д. ", " d ") : "") +
         [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map((x) =>
@@ -5320,6 +5519,11 @@ const crownAuction = (() => {
         ).join(":");
       if (!s && !timer.dataset.expired) {
         timer.dataset.expired = "1";
+        const tile = timer.closest(".caTile");
+        if (tile) {
+          tile.disabled = true;
+          tile.querySelector(".caState").textContent = tr("settling");
+        }
         next = 0;
         const b = timer.closest(".caCard")?.querySelector(".caBid button");
         if (b) b.disabled = true;
@@ -5380,11 +5584,161 @@ const crownAuction = (() => {
     return strong;
   }
   const sendLabel = () => t("Отправить сообщение игроку", "Message player");
-  function lotCard(x) {
+  // One visible feed page per existing poll. Previously loaded pages stay in the grid.
+  // Detail borrows the same image and mounts the original lotCard once.
+  const detail = $("caDetail") || screen.insertBefore(el("div"),list);
+  detail.id = "caDetail";
+  detail.hidden = true;
+  const pages = new Map(), tiles = new Map();
+  let selected = null, followPage = -1, lastBatch = 0;
+  function resetCatalog() {
+    lastBatch = 0;
+    pages.clear();
+    tiles.clear();
+    selected = null;
+    followPage = -1;
+    detail.hidden = true;
+    detail.replaceChildren();
+    list.classList.remove("caGrid", "caReturn");
+    screen.classList.remove("caViewing");
+    put("caBack", t("← Назад","← Back"));
+  }
+  function pageInView() {
+    if (selected) return selected.page;
+    if (followPage >= 0) return followPage;
+    if (!pages.size) return 0;
+    if (pages.get(pages.size - 1)?.more &&
+        pager.getBoundingClientRect().top < innerHeight + 260) return pages.size;
+    const visible = new Set();
+    for (const tile of list.children) {
+      if (!tile.dataset.page) continue;
+      const rect = tile.getBoundingClientRect();
+      if (rect.top >= innerHeight) break;
+      if (rect.bottom > 4) visible.add(Number(tile.dataset.page));
+    }
+    return [...visible].find(n => n !== lastBatch) ?? visible.values().next().value ?? 0;
+  }
+  function enterLot(tile) {
+    if (selected || !tile.isConnected || view !== "active") return;
+    const x = tile.rowData, image = tile.querySelector("img");
+    selected = { id:x.id, tile, page:Number(tile.dataset.page), y:window.scrollY, image };
+    const box = lotCard(x, image);
+    detail.replaceChildren(box);
+    detail.hidden = false;
+    list.classList.remove("caReturn");
+    screen.classList.add("caViewing");
+    put("caBack",t("← К лотам","← All lots"));
+    notify();
+    tick();
+    window.scrollTo(0,0);
+    $("caBack").focus({preventScroll:true});
+  }
+  function leaveLot() {
+    if (!selected) return;
+    const {tile, image, y} = selected;
+    selected = null;
+    if (tile.isConnected) tile.querySelector(".caArt").append(image);
+    else imageObserver?.unobserve(image);
+    detail.hidden = true;
+    detail.replaceChildren();
+    screen.classList.remove("caViewing");
+    put("caBack",t("← Назад","← Back"));
+    list.classList.add("caReturn");
+    notify();
+    tick();
+    window.scrollTo(0,y);
+    if (tile.isConnected) tile.focus({preventScroll:true});
+  }
+  function compactLot(x, number) {
+    let tile = tiles.get(x.id);
+    if (!tile) {
+      tile = btn("", () => enterLot(tile), "caTile");
+      tile.dataset.lot = x.id;
+      const timer = el("span","","…");
+      timer.dataset.until = x.ends;
+      add(tile, add(el("span","caArt"),figure(x)), add(el("span","caTime"),el("span","caState"),timer),
+        el("span","caTitle",x.title), el("strong","caPrice"));
+      tiles.set(x.id,tile);
+    }
+    tile.rowData = x;
+    tile.dataset.page = number;
+    tile.dataset.lead = String(!!x.leading);
+    const status = x.leading ? t("Вы лидируете","You lead") : t("Идут торги","Live");
+    const price = amountLabel(x.price ?? x.opening);
+    tile.querySelector(".caState").textContent = status;
+    const p = tile.querySelector(".caPrice");
+    p.textContent = price;
+    p.dataset.long = String(price.length > 13);
+    tile.setAttribute("aria-label",t("Открыть лот ","Open lot ") + "#" + x.id + " · " + x.title + " · " + price + " · " + status);
+    return tile;
+  }
+  function renderCatalog(r, number) {
+    lastBatch = number;
+    const incoming = new Set(r.rows.map(x => x.id));
+    if (number && !r.rows.length) {
+      pages.delete(number);
+      const prev = pages.get(number-1);
+      if (prev) prev.more = false;
+    } else pages.set(number,{rows:r.rows,more:r.more});
+    if (!r.more) for (const i of pages.keys()) if (i > number) pages.delete(i);
+    for (const [i,group] of pages) if (i !== number)
+      group.rows = group.rows.filter(x => !incoming.has(x.id));
+    followPage = -1;
+    const active = new Set(), cards = [];
+    list.classList.add("caGrid");
+    for (const [i,group] of [...pages].sort((a,b) => a[0]-b[0])) {
+      for (const row of group.rows) {
+        if (active.has(row.id)) continue;
+        active.add(row.id);
+        const tile = compactLot(row,i);
+        cards.push(tile);
+        if (selected?.id === row.id) {
+          selected.page = i;
+          selected.tile = tile;
+          const box = detail.firstElementChild;
+          if (box.dataset.offline) {
+            delete box.dataset.offline;
+            box.querySelector(".caBid button").disabled = !!box.querySelector("[data-expired]") || sendingNow;
+          }
+          updateOffer(box,row);
+        }
+      }
+    }
+    if (selected && !active.has(selected.id)) {
+      const box = detail.firstElementChild;
+      box.dataset.offline = "true";
+      box.querySelector(".caBid button").disabled = true;
+      box.querySelector("[data-hint]").textContent =
+        t("Лот больше не виден в этой части каталога. Вернись к лотам.",
+          "This lot left the current page. Return to the catalog.");
+    }
+    for (const [id,tile] of tiles) if (!active.has(id)) {
+      const img = tile.querySelector("img");
+      if (img) imageObserver?.unobserve(img);
+      tiles.delete(id);
+      tile.remove();
+    }
+    if (!cards.length) list.replaceChildren(el("div","caEmpty",t("Сейчас нет активных лотов","No active lots right now")));
+    else {
+      list.querySelector(".caEmpty")?.remove();
+      for (let i=0; i<cards.length; i++) if (list.children[i] !== cards[i])
+        list.insertBefore(cards[i],list.children[i] || null);
+    }
+    pager.replaceChildren();
+    if (pages.get(pages.size-1)?.more) {
+      const more = btn(t("Ещё лоты","More lots"), () => {
+        followPage = pages.size;
+        return refresh(true);
+      });
+      more.id = "caMoreRows";
+      pager.append(more);
+    }
+  }
+  function lotCard(x, image = null) {
     const box = el("article", "caCard"), pad = el("div", "caPad");
     box.dataset.lot = x.id;
     box.dataset.rev = x.rev || 0;
-    add(box, figure(x), pad);
+    add(box, image || figure(x), pad);
     const sub = x.status === "active"
       ? t("Идут торги", "Live")
       : x.status === "closed"
@@ -5448,8 +5802,9 @@ const crownAuction = (() => {
         ev.preventDefault();
         if (sendingNow || send.disabled) return;
         const amount = decimalText(input.value);
-        if (!amount) return notify(tr("CW_INPUT"), true);
+        if (!amount) { haptic("warning"); return notify(tr("CW_INPUT"), true); }
         if (cents(amount) < cents(input.dataset.minimum)) {
+          haptic("warning");
           notify(
             t("Минимум · ", "Minimum · ") + amountLabel(input.dataset.minimum),
             true,
@@ -5464,7 +5819,7 @@ const crownAuction = (() => {
               amountLabel(amount),
           );
         });
-        send.disabled = !!box.querySelector("[data-expired]");
+        send.disabled = !!box.dataset.offline || !!box.querySelector("[data-expired]");
       };
       pad.append(f);
       updateOffer(box, x);
@@ -5558,8 +5913,10 @@ const crownAuction = (() => {
   }
   function textCard(x) {
     const box = el("article", "caCard caPad");
-    const sent = view === "sent", history = view === "history";
+    const sent = ["sent","bulletins"].includes(view), history = view === "history";
     box.dataset.unread = String(!history && !sent && !x.read);
+    if (!history) box.classList.add("caMessage");
+    if (!history && !sent) box.append(readBadge(x));
     box.append(
       el(
         "div",
@@ -5597,15 +5954,9 @@ const crownAuction = (() => {
         : t("Итоговая цена · ", "Final price · ") + amountLabel(x.body);
     }
     box.append(el("p", "", info));
+    if (sent && x.kind === "broadcast" && x.version) broadcastTools(box,x);
     if (!sent && !x.read) {
-      box.append(btn(t("Отметить прочитанным", "Mark as read"), async () => {
-        try {
-          await api("read", { id: x.id });
-          refresh(true);
-        } catch (e) {
-          notify(message(e), true);
-        }
-      }));
+      box.append(btn(t("Отметить прочитанным","Mark as read"), () => markNotes(x)));
     }
     return box;
   }
@@ -5626,21 +5977,16 @@ const crownAuction = (() => {
           history: t("Предложений пока нет", "No offers yet"),
           drafts: t("Создай первый черновик", "Create a draft"),
           sent: t("Отправленных сообщений нет", "No sent messages"),
+          bulletins: t("Здесь появятся запланированные и опубликованные объявления","Scheduled and published announcements appear here"),
         })[view] || t("Лотов пока нет", "No lots yet"),
       ));
     }
     for (const x of r.rows) {
-      if (["notes", "sent", "history"].includes(view)) {
+      if (["notes", "sent", "history", "bulletins"].includes(view)) {
         cards.push(textCard(x));
         continue;
       }
-      // Preserve keyboard, selection and typed amounts when another bidder updates this lot.
-      const current = view === "active" &&
-        list.querySelector('[data-lot="' + x.id + '"]');
-      if (current) {
-        updateOffer(current, x);
-        cards.push(current);
-      } else cards.push(lotCard(x));
+      cards.push(lotCard(x));
     }
     for (const child of [...list.children]) {
       if (!cards.includes(child)) {
@@ -6021,62 +6367,118 @@ const crownAuction = (() => {
       }
     };
   }
+  function publishLabel(row) {
+    const badge = el("span","caPublished", row.planned
+      ? t("Запланировано","Scheduled")
+      : t("Опубликовано","Published"));
+    badge.dataset.future = String(!!row.planned);
+    return badge;
+  }
+  function broadcastTools(box,x) {
+    box.prepend(publishLabel(x));
+    const actions = el("div","caBtns");
+    add(actions,
+      btn(t("Изменить","Edit"), () => open("send",{edit:x,mode:"broadcast"})),
+      btn(t("Удалить","Delete"), () => {
+        if (!isAdmin || sendingNow || !confirm(t("Удалить объявление для всех игроков?","Delete this announcement for everyone?")+"\n"+x.title)) return;
+        return commit("retract",{id:x.id,version:x.version}, () => notify(t("Объявление удалено","Announcement deleted")));
+      },"caCancel"));
+    box.append(actions);
+  }
   function composer(x) {
-    const f = el("form", "caCard caPad");
-    const mode = field(f, "mode", t("Кому", "To"), "personal", [
-      "personal",
-      "broadcast",
-    ]);
-    const target = field(
-      f,
-      "target",
-      t("Telegram ID игрока", "Player Telegram ID"),
-      x.target || "",
-      "text",
-      16,
-    );
+    const edit = x.edit, news = x.mode === "broadcast" || !!edit;
+    const f = el("form","caCard caPad");
+    const mode = field(f,"mode",t("Кому","To"),news ? "broadcast" : "personal",["personal","broadcast"]);
+    if (news) {
+      mode.disabled = true;
+      mode.parentElement.hidden = true;
+      f.append(el("div","caMeta",t("Все игроки · В приложении","All players · In app")));
+    }
+    const target = field(f,"target",t("Telegram ID игрока","Player Telegram ID"),x.target || "","text",16);
     target.inputMode = "numeric";
     target.pattern = "[1-9][0-9]{0,15}";
-    mode.onchange = () => {
-      target.parentElement.hidden =
-        target.disabled =
-          mode.value === "broadcast";
-    };
-    const title = field(f, "title", t("Заголовок", "Subject"), "", "text", 100);
-    const body = field(f, "body", t("Текст", "Message"), "", "textarea", 1800);
-    const send = el("button", "caSolid", t("Отправить", "Send"));
-    add(f, send);
+    const title = field(f,"title",t("Заголовок","Title"),edit?.title || "","text",100);
+    const body = field(f,"body",t("Текст","Message"),edit?.body || "","textarea",1800);
+    const schedule = el("input");
+    schedule.type = "checkbox";
+    schedule.name = "schedule";
+    schedule.checked = !!edit?.planned;
+    const toggle = add(el("label","caSchedule"),schedule,el("span","",t("Отложить публикацию","Schedule publication")));
+    f.append(toggle);
+    const date = field(f,"at",t("Дата и время","Date and time"),
+      toInput(edit?.created || (stamp ? now() : Date.now()) + 3600000),"datetime-local");
+    const zone = el("p","caScheduleInfo", t("Время устройства · ","Device time · ") +
+      (Intl.DateTimeFormat().resolvedOptions().timeZone || "local"));
+    const preview = el("article","caPreview caPad");
+    const meta = el("div","caMeta");
+    const heading = el("h3"), copy = el("p");
+    add(preview,meta,heading,copy);
+    const send = el("button","caSolid");
+    send.type = "submit";
+    add(f,zone,preview,send);
     list.append(f);
-    f.onsubmit = async (ev) => {
+    function show() {
+      const common = mode.value === "broadcast";
+      target.disabled = target.parentElement.hidden = common;
+      toggle.hidden = !common || (!!edit && !edit.planned);
+      const later = !toggle.hidden && schedule.checked;
+      date.disabled = date.parentElement.hidden = zone.hidden = !later;
+      const at = later && date.value ? new Date(date.value) : null;
+      meta.textContent = t("Предпросмотр","Preview") + " · " +
+        (!common ? tr("personal") : later ? (at ? localDate(at) : "—") :
+        edit && !edit.planned ? localDate(edit.created) : t("Сейчас","Now"));
+      heading.textContent = title.value.trim() || t("Заголовок","Title");
+      copy.textContent = body.value.trim() || t("Текст объявления","Message text");
+      send.textContent = !common ? t("Отправить","Send") : later ?
+        t("Запланировать","Schedule") : edit && !edit.planned ?
+        t("Сохранить изменения","Save changes") : t("Опубликовать","Publish");
+      send.disabled = !title.value.trim() || !body.value.trim() || !isAdmin || sendingNow;
+    }
+    f.addEventListener("input",show);
+    f.addEventListener("change",show);
+    show();
+    f.onsubmit = async ev => {
       ev.preventDefault();
-      if (sendingNow) return;
-      const d = {
-        mode: mode.value,
-        title: title.value.trim(),
-        body: body.value.trim(),
-      };
+      if (!isAdmin || sendingNow || send.disabled) return;
+      const d = {mode:mode.value,title:title.value.trim(),body:body.value.trim()};
       if (mode.value === "personal") d.target = target.value.trim();
-      else if (
-        !confirm(
-          t(
-            "Опубликовать объявление для всех игроков?",
-            "Publish this message for all players?",
-          ),
-        )
-      ) return;
+      else {
+        if (edit) Object.assign(d,{id:edit.id,version:edit.version});
+        if (!date.disabled) {
+          const at = new Date(date.value);
+          if (!Number.isFinite(+at) || +at <= (stamp ? now() : Date.now()) || toInput(at) !== date.value) {
+            haptic("warning");
+            notify(t("Выбери будущее время.","Choose a future time."),true);
+            return;
+          }
+          d.at = at.toISOString();
+        }
+        const question = d.at ? t("Запланировать для всех на ","Schedule for everyone at ") + localDate(d.at) + "?" :
+          edit && !edit.planned ? t("Сохранить правки для всех игроков?","Save changes for all players?") :
+          t("Опубликовать сейчас для всех игроков?","Publish now for all players?");
+        if (!confirm(question + "\n\n" + d.title)) return;
+      }
       send.disabled = true;
-      await commit("send", d, () => open("sent", {}, "adminPanel"));
-      send.disabled = false;
+      f.inert = true;
+      try {
+        await commit(edit ? "revise" : d.at ? "schedule" : "send",d,() => {
+          open(x.back === "bulletins" ? "bulletins" : "sent",{},"adminPanel");
+        });
+      } finally {
+        f.inert = false;
+        show();
+      }
     };
   }
   onBtn($("caLaunch"), () => open("active", {}, "home"));
   onBtn($("caAdmin"), () => open("running", {}, "adminPanel"));
+  onBtn($("caBroadcast"), () => open("bulletins", {}, "adminPanel"));
   onBtn($("caBell"), () => open("notes", {}, "home"));
   onBtn($("caBack"), leave);
   onBtn($("caRefresh"), () => {
     last = "";
     photoCache.clear();
-    for (const img of list.querySelectorAll("img[data-item]")) {
+    for (const img of (selected ? detail : list).querySelectorAll("img[data-item]")) {
       if (!img.naturalWidth) {
         loadPhoto(img, { id: Number(img.dataset.item), title: img.alt });
       }

@@ -1142,6 +1142,153 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
   }
 }
 </style>
+<style>
+/* CW5 · polish existing surfaces without changing their geometry. */
+nav.premium-nav {
+  background: linear-gradient(180deg,#14120ffb,#090908fc 68%);
+  border-top-color:#66502b;
+  box-shadow:0 -6px 21px #0007,inset 0 1px #fff3c607;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+nav.premium-nav button { color:#bfab82;transition:color .16s ease,transform .15s ease }
+nav.premium-nav button:active { transform:scale(.958) }
+nav.premium-nav button.active { color:#ffe4a5;text-shadow:none }
+nav.premium-nav button.active small { color:#ffe0a2;text-shadow:0 0 8px #f4bc4a42 }
+nav.premium-nav button.active::before {
+  background:linear-gradient(90deg,#ac7c38,#ffe5a7,#ac7c38);
+  box-shadow:0 1px 9px #edba5561;
+}
+nav.premium-nav .nav-icon { transition:transform .19s ease }
+nav.premium-nav button.active .sc-glyph { stroke-width:1.75;filter:drop-shadow(0 1px 4px #f8c05760) }
+.header-action.active .sc-glyph { color:#ffe4a3;filter:drop-shadow(0 0 4px #f7c05654) }
+.app .leaderboard-period.active,.app .valor-period.active,.language-buttons button.selected {
+  border-color:#c49b56;box-shadow:0 0 11px #d5ab481c,inset 0 1px #fff5cd24
+}
+.app .stats, .app .settings-card, .tasks-screen .task-card, #storeScreen .store-product-card {
+  border-color:#6e542f9c;
+  box-shadow:inset 0 1px #fff3c608,0 6px 17px #0004;
+}
+.app .stats {background:linear-gradient(117deg,#201b13 0%,#14120f 52%,#18150f)}
+.app .settings-item p {color:#ada38f}
+.app .settings-item b {color:#f3e7d0}
+.app .sc-ctl:not(.danger):enabled, .app .task-action:enabled, .app .store-product-action:enabled,
+#auctionScreen .caSolid:enabled {box-shadow:inset 0 1px #fff4d329,0 2px 7px #0003}
+.app button:not(#hat):not(:disabled):active {opacity:.85}
+@keyframes scTabLift {
+  0% {transform:translateY(0) scale(.98)}
+  52% {transform:translateY(-3.5px) scale(1.045)}
+  100% {transform:translateY(-2px) scale(1)}
+}
+@keyframes scViewIn {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes scViewOut {from{opacity:1;transform:none}to{opacity:0;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:no-preference) {
+  .app [id$="Screen"]:not([hidden]):not(.screen-exit) {animation:scViewIn .21s cubic-bezier(.22,.74,.27,1) both}
+  .app [id$="Screen"].screen-exit {animation:scViewOut 85ms ease-in both!important}
+  nav.premium-nav button.active .nav-icon {animation:scTabLift .28s cubic-bezier(.24,.76,.35,1)}
+  .app :is(.settings-toggle,.task-action,.sc-ctl,.store-product-action,.member-card-buy,.voucher-buy,
+  .leaderboard-period,.valor-period,.header-action,.wheel-back,#caBell,#caLaunch,#auctionScreen button:not([data-view])) {
+    transition:transform .14s cubic-bezier(.25,.7,.28,1), opacity .14s ease
+  }
+  .app :is(.settings-toggle,.task-action,.sc-ctl,.store-product-action,.member-card-buy,.voucher-buy,
+  .leaderboard-period,.valor-period,.header-action,.wheel-back,#caBell,#caLaunch,#auctionScreen button:not([data-view])):enabled:active {
+    transform:scale(.974)
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app button:not(#hat),nav.premium-nav button .nav-icon,.app .settings-item {transition:none!important}
+  nav.premium-nav button:active {transform:none}
+}
+</style>
+<style>
+#vibrationName {text-transform:uppercase}
+#vibrationToggle {
+  -webkit-appearance:none; appearance:none; padding:0; border:0; background:none;
+  width:52px; min-height:44px; flex:none; position:relative; border-radius:12px;
+}
+#vibrationToggle::before,#vibrationToggle::after {
+  position:absolute; content:""; top:50%; transform:translateY(-50%);
+}
+#vibrationToggle::before {
+  inset-inline:2px; left:2px; right:2px; height:26px;
+  background:#24231f; border:1px solid #625748; border-radius:20px; box-shadow:inset 0 2px 4px #0004;
+}
+#vibrationToggle::after {
+  left:6px; width:20px; height:20px; border-radius:50%;
+  background:#c9c2b5; box-shadow:0 1px 3px #0007
+}
+#vibrationToggle[aria-checked=true]::before {border-color:#bb914c;background:#61461e}
+#vibrationToggle[aria-checked=true]::after {
+  transform:translate(20px,-50%);background:linear-gradient(140deg,#ffecc1,#e8b960);
+  box-shadow:0 0 8px #ffcd6961,0 1px 4px #0008
+}
+@media (prefers-reduced-motion:no-preference){#vibrationToggle::after{transition:transform .18s ease}}
+</style>
+<style>
+/* Live lots share the existing auction screen, form, feed and image loader. */
+#caList.caGrid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(9px,2.7vw,13px);align-items:stretch }
+#caList.caGrid .caEmpty {grid-column:1/-1}
+#auctionScreen .caTile {
+  position:relative;display:grid;grid-template-rows:auto auto 2.55em auto;
+  align-content:start;min-width:0;gap:5px;overflow:hidden;padding:0 10px 10px;
+  background:linear-gradient(153deg,#211c14,#13120f 58%,#100f0e);
+  border:1px solid #554327;border-radius:16px;box-shadow:inset 0 1px #fff3da09,0 6px 16px #0005;
+  text-align:left;color:#f8eaca;letter-spacing:0;font:600 14px/1.3 Arial;white-space:normal;
+}
+#caList .caTile .caArt {
+  display:block;position:relative;aspect-ratio:1.78;min-width:0;overflow:hidden;margin:0 -10px 1px;
+  border-bottom:1px solid #443623;background:radial-gradient(ellipse at 50% 40%,#382c1f,#191610 78%);
+}
+#caList .caTile img {position:absolute;inset:0;height:100%;width:100%;object-fit:contain;padding:4px;box-sizing:border-box;background:none;max-height:none}
+#caList .caTile .caState {font:600 10px/1.25 Arial;letter-spacing:.05px;color:#d4be91;min-width:0;overflow-wrap:anywhere}
+#caList .caTile[data-lead=true] {border-color:#ad8748}
+#caList .caTile[data-lead=true] .caState {color:#ffd98e}
+#caList .caTitle {display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.26}
+#caList .caPrice {font:650 clamp(14px,4vw,17px)/1.22 Arial;letter-spacing:-.25px;display:flex;align-items:center;justify-content:space-between;gap:4px;color:#ffdd97;overflow-wrap:anywhere;min-width:0}
+#caList .caPrice[data-long=true]{font-size:12px}
+#caList .caTime {display:flex;align-items:center;justify-content:space-between;gap:3px;color:#d4c7b1;
+  font:500 11px/1.25 Arial;min-width:0;text-align:right}
+#caList .caPrice::after {content:"›";color:#e2bf7c;font:19px/12px Arial}
+#caList .caTime span,#caList .caPrice {font-variant-numeric:tabular-nums}
+#caList .caTime [data-expired] {color:#cfad77}
+#auctionScreen.caViewing :is(.caMast,#caTabs,#caTools,#caList,#caPager) {display:none}
+#caDetail [data-offline=true] .caBid {opacity:.55}
+#caDetail [data-offline=true] [data-hint] {color:#f4c278}
+#caDetail .caCard {overflow-wrap:anywhere}
+#caMoreRows {flex:1}
+@media (max-width:354px) {
+  #auctionScreen .caTile{font-size:13px;padding:0 8px 10px;gap:5px;border-radius:13px}
+  #caList .caTile .caArt{margin-inline:-8px}
+  #caList .caTime {font-size:10px}
+}
+@media (max-width:279px){#caList.caGrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference) {
+  #caDetail:not([hidden]), #caList.caReturn {animation:scViewIn 190ms ease-out both}
+}
+</style>
+<style>
+#caTools .caRead {font-size:12px;min-height:42px}
+#caList .caMessage, #caList .caPreview {gap:11px;overflow-wrap:anywhere;white-space:normal}
+#caList .caMessage[data-unread=true] {
+  border-color:#af8a4c;background:linear-gradient(135deg,#2b2215,#131211 66%);
+  box-shadow:inset 0 1px #ffda8414,0 6px 21px #0003
+}
+#caList .caMessage h3,#caList .caPreview h3 {font-size:21px;line-height:1.2}
+#caList .caMessage p,#caList .caPreview p {color:#dfd4bf;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#caList .caReadState,#caList .caPublished {
+  font:600 11px/1.3 Arial;letter-spacing:.25px;color:#c2b9a7;justify-self:start
+}
+#caList .caReadState[data-read=false], #caList .caPublished[data-future=true] {color:#ffda8b}
+#caList .caReadState[data-read=false]::before {content:"";display:inline-block;width:6px;height:6px;margin:0 6px 1px 0;border-radius:50%;background:#ffcf77}
+#caList .caPreview {margin:0;box-shadow:none;background:#191611;border-radius:13px;border:1px solid #816331}
+#caList .caSchedule {display:flex;align-items:center;gap:10px;min-height:44px}
+#caList .caSchedule input {appearance:auto;min-height:0;width:20px;height:20px;accent-color:#eccb85;margin:0}
+#caList .caMessage .caBtns button {min-width:100px}
+#caList .caMessage h3,#caList .caMessage p,#caList .caPreview p,#caList .caPreview h3 {unicode-bidi:plaintext}
+#caList .caScheduleInfo {font-size:12px;color:#c4b498}
+#auctionScreen.caNews #caTabs {display:none}
+#auctionScreen.caNews .caMast h2 {font-size:clamp(22px,6.6vw,30px)}
+</style>
 </head>
 
 <body>
@@ -2053,6 +2200,15 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
 
       <div class="settings-item">
         <div>
+          <b id="vibrationName">Вибрация</b>
+          <p id="vibrationHint">Отклик на кнопки и действия</p>
+        </div>
+        <button type="button" class="settings-toggle" id="vibrationToggle" role="switch"
+          aria-checked="true" aria-labelledby="vibrationName" aria-describedby="vibrationHint"></button>
+      </div>
+
+      <div class="settings-item">
+        <div>
           <b>NOTIFICATIONS</b>
           <p>Подсказки о наградах в игре</p>
         </div>
@@ -2123,6 +2279,7 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
   <div id="caWallet"></div>
   <div id="caTools"></div>
   <div id="caStatus" role="status" aria-live="polite"></div>
+  <div id="caDetail" hidden></div>
   <div id="caList"></div>
   <div id="caPager"></div>
 </section>
@@ -2144,6 +2301,9 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
 
     <button class="settings-item" id="caAdmin" type="button">
       <div><b id="caAdminLabel">Аукцион</b><p id="caAdminHint">Лоты, победители и уведомления</p></div><strong>›</strong>
+    </button>
+    <button class="settings-item" id="caBroadcast" type="button">
+      <div><b id="caNewsTitle">Рассылка</b><p id="caNewsHint">Объявления для всех игроков</p></div><strong>›</strong>
     </button>
     <button class="settings-item" id="adminPlayersOpen" type="button">
       <div>
@@ -3199,7 +3359,7 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
   </div>
 </div>
 <div id="scMessage" role="status" hidden></div>
-<script src="app.js?v=392-cw4-motion"></script>
+<script src="app.js?v=392-cw5"></script>
 </body>
 </html>
 
