@@ -532,6 +532,443 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
 @media(max-height:610px){#homeScreen{--sc-occupied:436px}}
 #homeScreen .hat{max-height:clamp(96px,calc(100svh - var(--sc-occupied) - var(--sc-inset-bottom)),190px)}
 </style>
+<style id="caStyles">
+/* CROWN AUCTION. Keep all selectors local to the new components. */
+#caHome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin-right: 5px;
+}
+#caHome button,
+#auctionScreen button,
+.caLink {
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .2s,transform .15s,background-color .2s;
+}
+#caHome button:active,
+#auctionScreen button:active {
+  transform: scale(.97);
+}
+#caHome #caLaunch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 48px;
+  width: clamp(128px,38vw,168px);
+  padding: 7px 12px;
+  color: #271a08;
+  border: 1px solid #ffe6aa;
+  border-radius: 13px;
+  background: linear-gradient(112deg,#bb8426 0%,#edcb79 27%,#fff0bd 47%,#d1a04d
+    80%,#f0ca78);
+  box-shadow: inset 0 1px 1px #fff8,0 3px 16px #a5701926,inset 0 -2px 2px
+    #68401140;
+}
+#caLaunch > span {
+  text-align: left;
+  display: grid;
+  gap: 3px;
+}
+#caLaunch b {
+  font-size: 13px;
+  letter-spacing: 1px;
+  font-weight: 850;
+}
+#caLaunch .caLive {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  text-transform: uppercase;
+  font-size: 9px;
+  letter-spacing: .55px;
+  font-weight: 700;
+}
+.caLive i {
+  background: #5b4115;
+  width: 5px;
+  height: 5px;
+  border-radius: 8px;
+}
+#caLaunch::after {
+  position: absolute;
+  content: "";
+  inset: -40% auto -40% -55%;
+  width: 32%;
+  transform: skewX(-19deg);
+  background: linear-gradient(90deg,transparent,#fff9,transparent);
+  animation: caSweep 6s ease infinite;
+  pointer-events: none;
+}
+@keyframes caSweep {
+  0%,
+  74% {
+    left: -55%;
+  }
+  94%,
+  100% {
+    left: 135%;
+  }
+}
+#caNew {
+  flex: none;
+  padding: 2px 3px;
+  border-radius: 4px;
+  background: #20180d;
+  color: #ffe4a0;
+  font: bold 8px Arial;
+}
+#caLaunch:has(#caNew:not([hidden])) .caLive {
+  gap: 3px;
+  letter-spacing: 0;
+}
+#caHome #caBell {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 44px;
+  background: transparent;
+  color: #e8c577;
+  border: 0;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+}
+#caUnread {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  border: 2px solid #090909;
+  color: #181007;
+  background: #ffdc91;
+  min-width: 19px;
+  border-radius: 12px;
+  padding: 2px 4px;
+  font-size: 10px;
+}
+@media (max-width:365px) {
+  #caHome {
+    gap: 0;
+  }
+  #caHome #caLaunch {
+    width: 123px;
+    gap: 5px;
+    padding: 6px;
+  }
+  #caLaunch b {
+    font-size: 11px;
+    letter-spacing: .6px;
+  }
+  #caLaunch svg {
+    width: 21px;
+  }
+  #caHome #caBell {
+    width: 35px;
+  }
+  #caLaunch .caLive {
+    letter-spacing: 0;
+    font-size: 8px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #caLaunch::after {
+    animation: none;
+  }
+}
+#auctionScreen {
+  --ca-line: #42341f;
+  --ca-gold: #e9c379;
+  --ca-sub: #c0b49f;
+  color: #f8eed9;
+  overflow-wrap: anywhere;
+  min-height: 80vh;
+  padding-bottom: 38px;
+  line-height: 1.4;
+}
+.caTop,
+#caPager,
+.caRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#auctionScreen button,
+.caLink {
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 1.3;
+  letter-spacing: .12px;
+  padding: 11px 13px;
+  min-height: 43px;
+  background: #1f1b14;
+  border: 1px solid #4f402a;
+  color: #eccd8e;
+  border-radius: 12px;
+}
+#auctionScreen .caQuiet {
+  border: 0;
+  background: transparent;
+  color: var(--ca-sub);
+  padding: 5px;
+}
+#auctionScreen .caSolid {
+  color: #261a06;
+  border-color: #f6d790;
+  background: linear-gradient(122deg,#dab469,#ffe5a7 54%,#cea456);
+}
+#auctionScreen button:disabled {
+  opacity: .52;
+}
+#auctionScreen .caCancel {
+  color: #ffb6a1;
+  background: #201510;
+  border-color: #53332a;
+}
+.caMast {
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 20%,#82632d24,transparent 71%);
+  padding: 17px 0 10px;
+}
+#auctionScreen .caMast small {
+  letter-spacing: 2.5px;
+  font: 700 9px Arial;
+  color: var(--ca-gold);
+}
+#auctionScreen .caMast h2 {
+  color: #ffe7b0;
+  font: 500 clamp(23px,7vw,32px)/1.16 Georgia,serif;
+  letter-spacing: 1px;
+  margin: 6px auto 15px;
+}
+#caWallet {
+  font-size: 12px;
+  color: var(--ca-sub);
+}
+#caWallet strong {
+  display: block;
+  color: #ffdfa0;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  margin: 5px;
+}
+#caTabs,
+#caTools,
+.caBtns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#caTabs {
+  padding: 5px 0 12px;
+}
+#caTabs button {
+  flex: 1 1 auto;
+  padding: 9px 7px;
+  font-size: 12px;
+  color: #c2b9a8;
+  background: #131210;
+  border-color: #2c2823;
+}
+#caTabs button[aria-pressed=true] {
+  color: #ffe2a4;
+  background: #302618;
+  border-color: #a48243;
+}
+#caTools button,
+.caBtns button {
+  flex: 1;
+}
+#caStatus {
+  min-height: 14px;
+  font-size: 13px;
+  color: var(--ca-gold);
+  text-align: center;
+  position: sticky;
+  top: var(--sc-inset-top,0px);
+  z-index: 3;
+}
+#caStatus:not(:empty) {
+  border-radius: 11px;
+  border: 1px solid #6f5630;
+  background: #201b13;
+  padding: 10px;
+  margin: 9px 0;
+}
+#caStatus[data-error=true] {
+  color: #ffb599;
+  border-color: #8b4d3b;
+}
+.caCard {
+  border-radius: 19px;
+  overflow: hidden;
+  border: 1px solid var(--ca-line);
+  background: linear-gradient(138deg,#1d1912,#101010 49%);
+  box-shadow: 0 10px 24px #0004;
+  margin-bottom: 15px;
+  text-align: left;
+}
+.caPad {
+  display: grid;
+  gap: 13px;
+  padding: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0,1fr);
+}
+#auctionScreen img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
+  aspect-ratio: 1.75;
+  max-height: 250px;
+  background: radial-gradient(ellipse,#383023,#141210 75%);
+  color: var(--ca-sub);
+  font-size: 12px;
+}
+#auctionScreen .caMeta {
+  font: 700 10px/1.5 Arial;
+  color: var(--ca-gold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+#auctionScreen h3 {
+  margin: 0;
+  color: #ffedc9;
+  font: 500 23px/1.14 Georgia,serif;
+}
+#auctionScreen p,
+.caMuted,
+#auctionScreen label {
+  font: 400 13px/1.5 Arial;
+  color: var(--ca-sub);
+  white-space: pre-line;
+  margin: 0;
+}
+.caFacts {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 13px 10px;
+  padding: 12px 0;
+  border-block: 1px solid var(--ca-line);
+}
+.caFacts span {
+  font-size: 11px;
+  color: var(--ca-sub);
+}
+.caFacts b {
+  display: block;
+  font: 600 16px/1.5 Arial;
+  color: #f7d697;
+  font-variant-numeric: tabular-nums;
+}
+#auctionScreen input,
+#auctionScreen select,
+#auctionScreen textarea {
+  color-scheme: dark;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #53432a;
+  border-radius: 11px;
+  background: #0d0c0a;
+  color: #fff4db;
+  font: 16px/1.3 Arial;
+  padding: 12px 9px;
+  min-height: 46px;
+  margin: 5px 0 0;
+}
+#auctionScreen input[type=datetime-local] {
+  appearance: none;
+  text-align: left;
+}
+#auctionScreen input[type=file] {
+  font-size: 13px;
+  overflow: hidden;
+}
+#auctionScreen textarea {
+  resize: vertical;
+  min-height: 104px;
+}
+.caBtns {
+  margin-top: 5px;
+}
+#auctionScreen form {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 13px;
+}
+#auctionScreen .caBid {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.caBid label {
+  flex: 1;
+  min-width: 0;
+}
+#auctionScreen .caBid button {
+  min-height: 46px;
+  max-width: 48%;
+}
+.caCard[data-unread=true] {
+  border-color: #ad833c;
+}
+.caEmpty {
+  text-align: center;
+  color: #c1b298;
+  padding: 36px 12px;
+  font-size: 14px;
+  border: 1px dashed #504029;
+  border-radius: 18px;
+}
+.caWin {
+  background: #272014;
+  padding: 12px;
+  border-radius: 12px;
+  color: #ffe6b4;
+  font-size: 14px;
+  white-space: pre-line;
+}
+#auctionScreen #caPager {
+  justify-content: center;
+  font-size: 13px;
+  color: var(--ca-sub);
+}
+#caPager:empty {
+  display: none;
+}
+
+#caTabs.caUserTabs {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+#caTabs.caUserTabs button {
+  white-space: normal;
+}
+#caTabs:not(.caUserTabs) {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+@media (max-width:375px) {
+  #caTabs:not(.caUserTabs) {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+#auctionScreen .caBid {
+  scroll-margin-bottom: calc(120px + var(--sc-inset-bottom,0px));
+}
+#caList [name=amount] {
+  scroll-margin-bottom: calc(120px + var(--sc-inset-bottom,0px));
+}
+</style>
 </head>
 
 <body>
@@ -540,12 +977,18 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
   <div id="homeScreen">
     
 <header>
-  <div class="brand">
-    <span class="coin">✦</span>
-    <div>
-      <b>SHLYAPACOIN</b>
-      <small>THE CROWN CLUB</small>
-    </div>
+  <div id="caHome">
+    <button id="caLaunch" type="button">
+      <svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 13 9-9 7 7-9 9zm-2 0 9 9m2-20 9 9M6 26h12l2 3H4z"/>
+        <path d="m17 16 11 11c2 2 4-1 2-3L19 13M9 10l7 7"/>
+      </svg>
+      <span><b id="caLabel">АУКЦИОН</b><span class="caLive"><i></i><span id="caCount">—</span><em id="caNew" hidden>NEW</em></span></span>
+    </button>
+    <button id="caBell" type="button" aria-label="Уведомления">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 2V1"/></svg>
+      <b id="caUnread" hidden></b>
+    </button>
   </div>
 
   <div class="header-actions">
@@ -1494,6 +1937,23 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
 </div><div class="settings-card" id="scMyRequests"></div>
 </section>
   <!-- ADMIN PANEL -->
+<section id="auctionScreen" hidden>
+  <div class="caTop">
+    <button id="caBack" type="button" class="caQuiet">← Назад</button>
+    <button id="caRefresh" type="button" class="caQuiet">↻ Обновить</button>
+  </div>
+  <div class="caMast">
+    <small id="caKicker">THE ROYAL AUCTION HOUSE</small>
+    <h2 id="caHeading">CROWN AUCTION</h2>
+    <div id="caWallet"></div>
+  </div>
+  <div id="caTabs"></div>
+  <div id="caTools"></div>
+  <div id="caStatus" role="status" aria-live="polite"></div>
+  <div id="caList"></div>
+  <div id="caPager"></div>
+</section>
+
 <section class="admin-panel-screen" id="adminPanelScreen" hidden>
 
   <button class="wheel-back" id="adminPanelBack">← BACK</button>
@@ -1509,6 +1969,9 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
   <div class="settings-card">
     <small>MANAGEMENT</small>
 
+    <button class="settings-item" id="caAdmin" type="button">
+      <div><b id="caAdminLabel">Аукцион</b><p id="caAdminHint">Лоты, победители и уведомления</p></div><strong>›</strong>
+    </button>
     <button class="settings-item" id="adminPlayersOpen" type="button">
       <div>
         <b>PLAYERS</b>
@@ -2563,7 +3026,7 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
   </div>
 </div>
 <div id="scMessage" role="status" hidden></div>
-<script src="app.js?v=392"></script>
+<script src="app.js?v=392-cw2"></script>
 </body>
 </html>
 
