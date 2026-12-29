@@ -7,6 +7,9 @@
   <meta name="theme-color" content="#090909">
   <title>SHLYAPACOIN</title>
   <link rel="stylesheet" href="style.css?v=106">
+  <link rel="preload" href="assets/hat-3d-94f19f25.webp" as="image" type="image/webp" fetchpriority="high">
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="app.js?v=398-cw71-fast-noir-9080d9c544"></script>
 <style>
 /* Mobile controls for SHLYAPACOIN 3.9.2 */
 :root{color-scheme:dark;--sc-inset-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)) + var(--tg-content-safe-area-inset-bottom,0px));--sc-accent:#f6d58b;--sc-copy:#dfcea5;--sc-frame:#554329}
@@ -40,6 +43,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .hat{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:visible!important;isolation:isolate;filter:none}
 .hat .hat-image{pointer-events:none;will-change:transform;transition:none;object-fit:contain;filter:drop-shadow(0 10px 12px #000)}
 .hat:active .hat-image{transform:none}
+img[data-hat-loading]{opacity:0!important}
 .hat:disabled{opacity:.72}
 .hat .tap-reward{font-variant-numeric:tabular-nums;line-height:1;letter-spacing:.3px;white-space:nowrap;will-change:transform,opacity;animation:scRise 690ms cubic-bezier(.15,.55,.3,1) forwards}
 .hat .tap-particle{width:4px;height:4px;box-shadow:0 0 5px #b08439}
@@ -1799,7 +1803,7 @@ html,body{overflow-x:clip}
         <span>+<b id="reward">0.20</b> CW</span>
       </div>
       <button class="hat" id="hat" disabled aria-label="Tap hat">
-        <img class="hat-image" fetchpriority="high" draggable="false" src="assets/hat-3d.png" alt="SHLYAPACOIN hat">
+        <img class="hat-image" fetchpriority="high" draggable="false" decoding="async" data-hat-loading src="assets/hat-3d-94f19f25.webp" alt="SHLYAPACOIN hat">
       </button>
       <p class="hint">TAP TO EARN CROWNS</p>
     </section>
@@ -3142,11 +3146,11 @@ html,body{overflow-x:clip}
     <small>CLUB COLLECTION</small>
     <label for="adminCollectionEnd">Завершение продаж по местному времени</label>
     <input id="adminCollectionEnd" type="datetime-local">
-    <p class="sc-help">Без даты коллекция доступна постоянно. Уже полученные карточки остаются у игроков.</p>
+    <p class="sc-help">Без даты коллекция доступна постоянно. Купленные предметы остаются у игроков.</p>
     <button class="sc-ctl" id="adminCollectionClear" type="button">Снять ограничение по дате</button>
   </div>
   <details id="scCardEditor" class="sc-catalog">
-    <summary>КОЛЛЕКЦИЯ · 5 КАРТОЧЕК</summary><div id="scNftCosts"></div>
+    <summary>NOIR · 5 ПРЕДМЕТОВ</summary><div id="scNftCosts"></div>
   </details>
   <details id="scHatEditor" class="sc-catalog">
     <summary>СКИНЫ ШЛЯП · НАВСЕГДА</summary><div id="scSkinCosts"></div>
@@ -3775,7 +3779,7 @@ html,body{overflow-x:clip}
     </div>
 
     <p class="store-description" id="storeNftDescription">
-      Коллекционные карточки для твоего профиля.
+      NOIR COLLECTION · 5 предметов для профиля
     </p>
 
     <div class="store-products" id="nftProducts">
@@ -3847,18 +3851,16 @@ html,body{overflow-x:clip}
 
 
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <div id="scWelcome" class="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcomeLabel" hidden>
   <div class="welcome-content">
     <small class="welcome-label" id="welcomeLabel">WELCOME TO</small>
-    <img class="welcome-hat" src="assets/hat-3d.png" alt="">
+    <img class="welcome-hat" decoding="async" data-hat-loading src="assets/hat-3d-94f19f25.webp" alt="">
     <h1>SHLYAPACOIN</h1><h2>THE CROWN CLUB</h2>
     <p>ТВОЯ ИГРА. ТВОИ ВОЗМОЖНОСТИ.</p>
     <button class="welcome-start" id="scWelcomeStart">НАЧАТЬ ЗАРАБАТЫВАТЬ</button>
   </div>
 </div>
 <div id="scMessage" role="status" hidden></div>
-<script src="app.js?v=396-cw71-store"></script>
 </body>
 </html>
 

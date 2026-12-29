@@ -33,7 +33,7 @@ const setSkyActive = (() => {
     sky.classList.toggle('is-paused', !awake || document.hidden);
   };
   update();
-  tg?.onEvent?.('deactivated',()=>update(false));
+  tg?.onEvent?.('deactivated', () => { update(false); suspendTaps(); });
   window.addEventListener('pageshow',()=>update(tg?.isActive !== false));
   return update;
 })();
@@ -180,14 +180,6 @@ let playerData = null, approvalReady = false;
 const effectStyles = document.createElement('style');
 
 effectStyles.textContent = `
-  .hat {
-    overflow: visible !important;
-  }
-
-  .hat.tap-success .hat-image {
-    animation: hatImageTap 0.22s ease;
-  }
-
   .tap-reward {
     position: absolute;
     z-index: 10;
@@ -217,12 +209,6 @@ effectStyles.textContent = `
     animation: particleBurst 0.65s ease-out forwards;
   }
 
-  @keyframes hatImageTap {
-    0% { transform: translateY(0) scale(1); }
-    45% { transform: translateY(-2px) scale(0.975); }
-    100% { transform: translateY(0) scale(1); }
-  }
-
   @keyframes rewardFloat {
     0% {
       opacity: 0;
@@ -248,41 +234,75 @@ effectStyles.textContent = `
 `;
 
 document.head.appendChild(effectStyles);
+// One observer for both shelves. The browser's native lazy threshold can cover the entire store.
+function useCardImage(img, src, fallback) {
+  img.onerror = fallback ? () => { img.onerror = null; img.src = fallback; } : null;
+  img.src = src;
+}
+function startStoreImage(img) {
+  const { preview, fallback } = img.dataset;
+  if (!preview) return;
+  storeImages?.unobserve(img);
+  delete img.dataset.preview;
+  if (storeImages) img.loading = 'eager';
+  useCardImage(img, preview, fallback);
+}
+const storeImages = typeof IntersectionObserver === 'function'
+  ? new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting && e.target.isConnected) startStoreImage(e.target);
+    }, { rootMargin: '220px 0px' })
+  : null;
+function clearShelf(container) {
+  if (storeImages) for (const img of container.querySelectorAll('img[data-preview]')) storeImages.unobserve(img);
+  container.replaceChildren();
+}
+function storeImage(card, product) {
+  const img = card.querySelector('.store-product-image img');
+  img.dataset.preview = product.image;
+  if (product.fallback || product.equippedImage) img.dataset.fallback = product.fallback || product.equippedImage;
+  if (storeImages) storeImages.observe(img);
+  else startStoreImage(img);
+}
 const nftProducts = [
   {
     id: 'nft-001',
-    name: 'GOLDEN CROWN',
+    name: 'OBSIDIAN CROWN',
     rarity: 'LEGENDARY',
     price: 50000,
-    image: 'assets/nft-crown.png.PNG',
+    image: 'assets/noir-crown-b3493fb8.webp',
+    fallback: 'assets/noir-crown-3dbc9a04.jpg',
   },
   {
     id: 'nft-002',
-    name: 'ROYAL EMBLEM',
+    name: 'MIDNIGHT WATCH',
     rarity: 'EPIC',
     price: 100000,
-    image: 'assets/nft-emblem.png.PNG',
+    image: 'assets/noir-watch-65ba8d37.webp',
+    fallback: 'assets/noir-watch-3818f93f.jpg',
   },
   {
     id: 'nft-003',
     name: 'BLACK DIAMOND',
     rarity: 'RARE',
     price: 200000,
-    image: 'assets/nft-diamond.png.PNG',
+    image: 'assets/noir-diamond-698b4259.webp',
+    fallback: 'assets/noir-diamond-51efb119.jpg',
   },
   {
     id: 'nft-004',
-    name: 'GOLDEN TICKET',
+    name: 'IMPERIAL SIGNET',
     rarity: 'RARE',
     price: 300000,
-    image: 'assets/nft-ticket.png.PNG',
+    image: 'assets/noir-signet-dd1fab6c.webp',
+    fallback: 'assets/noir-signet-a00b3ac3.jpg',
   },
   {
     id: 'nft-005',
-    name: 'ROYAL SEAL',
+    name: 'SOVEREIGN KEY',
     rarity: 'COMMON',
     price: 500000,
-    image: 'assets/nft-seal.png.PNG',
+    image: 'assets/noir-key-9f4b338f.webp',
+    fallback: 'assets/noir-key-6e7a94aa.jpg',
   },
 ];
 
@@ -294,7 +314,7 @@ function renderNftProducts() {
   if (container.dataset.stamp === stamp && container.childElementCount) return;
   container.dataset.stamp = stamp;
 
-  container.innerHTML = '';
+  clearShelf(container);
 
   const ru = currentLanguage === 'ru';
   nftProducts.forEach((product) => {
@@ -305,7 +325,7 @@ function renderNftProducts() {
 
     card.innerHTML = `
       <div class="store-product-image">
-        <img loading="lazy" decoding="async" src="${product.image}" alt="${product.name}">
+        <img loading="lazy" decoding="async" alt="${product.name}">
       </div>
 
       <div class="store-product-info">
@@ -329,6 +349,7 @@ function renderNftProducts() {
     `;
 
     container.appendChild(card);
+    storeImage(card, product);
   });
 }
 renderNftProducts();
@@ -342,7 +363,9 @@ const hatSkins = [
     id: 'skin-001',
     name: 'GOLDEN CLASSIC',
     price: 100000,
-    image: 'assets/skin-classic.png.PNG',
+    image: 'assets/skin-classic-card-7a398284.webp',
+    equippedImage: 'assets/skin-classic-34c65089.webp',
+    fallback: 'assets/skin-classic.png.PNG',
     days: 7,
   },
   {
@@ -375,32 +398,48 @@ const hatSkins = [
   },
 ];
 const mainHatImage = document.querySelector('#hat .hat-image');
-const defaultHatImage = mainHatImage?.getAttribute('src');
+const classicPNG = 'assets/hat-3d.png';
+const defaultHatImage = mainHatImage?.getAttribute('src') || classicPNG;
 const defaultHatAlt = mainHatImage?.alt;
 
-function applyEquippedHatSkin() {
-  if (!mainHatImage) return;
-
-  const skin = hatSkins.find(
-    (item) => item.id === equippedHatSkin,
-  );
-
-  function useDefaultHat() {
-    mainHatImage.onerror = null;
-    mainHatImage.alt = defaultHatAlt;
-    mainHatImage.src = defaultHatImage;
+// Wait for the complete bitmap. A superseded decode must not reveal a different skin.
+function revealHat(img, paths, alt) {
+  if (!img) return;
+  const sources = [...new Set(paths.filter(Boolean))];
+  img.setAttribute('data-hat-loading', '');
+  let n = 0;
+  function next() {
+    const path = sources[n++];
+    const current = () => img.onload === loaded && img.getAttribute('src') === path;
+    function failed() {
+      if (!current()) return;
+      if (n < sources.length) return next();
+      img.onload = img.onerror = null;
+      img.removeAttribute('data-hat-loading');
+    }
+    async function loaded() {
+      if (!current() || !img.complete) return;
+      if (!img.naturalWidth) return failed();
+      try { await img.decode?.(); } catch { /* Older WebViews can reject decode on a complete image. */ }
+      if (!current() || !img.complete) return;
+      if (!img.naturalWidth) return failed();
+      img.onload = img.onerror = null;
+      img.removeAttribute('data-hat-loading');
+    }
+    img.alt = img === mainHatImage && (path === defaultHatImage || path === classicPNG) ? defaultHatAlt : alt;
+    img.onload = loaded;
+    img.onerror = failed;
+    if (img.getAttribute('src') !== path) img.src = path;
+    if (img.complete) loaded();
   }
-
-  if (!skin) return useDefaultHat();
-
-  // Only the equipped model needs the full-size asset. Keep the card as a fallback.
-  mainHatImage.alt = skin.name;
-  mainHatImage.onerror = skin.equippedImage ? () => {
-    mainHatImage.onerror = useDefaultHat;
-    mainHatImage.src = skin.image;
-  } : useDefaultHat;
-  mainHatImage.src = skin.equippedImage || skin.image;
+  next();
 }
+function applyEquippedHatSkin() {
+  const skin = hatSkins.find((item) => item.id === equippedHatSkin);
+  revealHat(mainHatImage, [skin?.equippedImage, skin?.image, skin?.fallback, defaultHatImage, classicPNG], skin?.name || defaultHatAlt);
+}
+applyEquippedHatSkin();
+revealHat(document.querySelector('#scWelcome .welcome-hat'), [defaultHatImage, classicPNG], '');
 
 function renderHatSkins() {
   const container = $('hatSkinProducts');
@@ -409,7 +448,7 @@ function renderHatSkins() {
   if (container.dataset.stamp === stamp && container.childElementCount) return;
   container.dataset.stamp = stamp;
 
-  container.innerHTML = '';
+  clearShelf(container);
   const defaultEquipped = equippedHatSkin === '';
   const ru = currentLanguage === 'ru';
   const equippedLabel = ru ? 'НАДЕТО' : 'EQUIPPED';
@@ -420,7 +459,7 @@ function renderHatSkins() {
 
   defaultCard.innerHTML = `
   <div class="store-product-image">
-    <img src="assets/hat-3d.png" alt="CLASSIC BLACK">
+    <img decoding="async" alt="CLASSIC BLACK">
   </div>
   <div class="store-product-info">
     <div class="store-product-badge">${ru ? 'БАЗОВЫЙ' : 'CLASSIC'}</div>
@@ -433,6 +472,7 @@ function renderHatSkins() {
 `;
 
   container.appendChild(defaultCard);
+  useCardImage(defaultCard.querySelector('img'), defaultHatImage, classicPNG);
   hatSkins.forEach((skin) => {
     const owned = ownedHatSkins.includes(skin.id);
     const equipped = equippedHatSkin === skin.id;
@@ -442,7 +482,7 @@ function renderHatSkins() {
 
     card.innerHTML = `
       <div class="store-product-image">
-        <img loading="lazy" decoding="async" src="${skin.image}" alt="${skin.name}">
+        <img loading="lazy" decoding="async" alt="${skin.name}">
       </div>
 
       <div class="store-product-info">
@@ -460,6 +500,7 @@ function renderHatSkins() {
     `;
 
     container.appendChild(card);
+    storeImage(card, skin);
   });
 }
 
@@ -569,14 +610,10 @@ function showTapEffect(event) {
   lastBurst = { at: now, node: reward, count: 1, x, y };
   reward.setAttribute('aria-hidden', 'true');
   hat.appendChild(reward);
-  setTimeout(() => reward.remove(), reduce ? 250 : 800);
-  if (reduce) return;
-
-  reward.addEventListener(
-    'animationend',
-    () => reward.remove(),
-    { once: true },
-  );
+  if (reduce) {
+    setTimeout(() => reward.remove(), 250);
+    return;
+  }
 
   const burst = document.createDocumentFragment();
   const particles = Math.min(queue.length > 15 ? 3 : 6,
@@ -604,15 +641,11 @@ function showTapEffect(event) {
     );
 
     burst.appendChild(particle);
-    setTimeout(() => particle.remove(), 800);
-
-    particle.addEventListener(
-      'animationend',
-      () => particle.remove(),
-      { once: true },
-    );
   }
+  // One fallback for the whole burst when a WebView skips animationend.
+  const nodes = [reward, ...burst.children];
   hat.appendChild(burst);
+  setTimeout(() => { for (const node of nodes) if (node.parentNode === hat) node.remove(); }, 800);
 }
 function createTapRequestId() {
   if (typeof crypto?.randomUUID === 'function') {
@@ -906,6 +939,10 @@ async function loadPlayer() {
       state.energySeconds = r.energy_seconds;
       const key = 'shlyapa:pending31:' + String(r.player.telegram_id);
       if (storageKey !== key) {
+        ++adVersion;
+        feedFetched = -Infinity;
+        feedRead = null;
+        feedKey = '';
         storageKey = key;
         queue = [];
         try {
@@ -938,7 +975,7 @@ async function loadPlayer() {
     // Backgrounding Telegram must not clear an unsaved administrator form.
     if (active && isAdmin && adminTabs.some((name) => active === 'admin' + name)) return;
     if (active && active !== 'home') enterScreen(active).catch(report);
-    else loadFeed().catch(() => {});
+    else loadFeed(true).catch(() => {});
   } catch (err) {
     ready = false;
     $('hat').disabled = true;
@@ -948,19 +985,41 @@ async function loadPlayer() {
     busyInit = false;
   }
 }
-function scheduleSend(delay = 24) {
-  if (sending || !queue.length || !ready || syncTimer) return;
-  syncTimer = setTimeout(() => {
-    syncTimer = undefined;
-    flushTaps();
-  }, delay);
+// CW7.1: visual feedback remains immediate. Batch only the transport, never rewards.
+const TAP_LIMIT = 32, TAP_PAUSE_MS = 420, TAP_WINDOW_MS = 2400, TAP_RETRIES = 5;
+let flushBy = 0, lastQueuedAt = 0, tapSuspended = false;
+function cancelSend() {
+  clearTimeout(syncTimer);
+  syncTimer = undefined;
+}
+function scheduleSend(delay) {
+  if (sending || !queue.length || !ready) return;
+  if (delay === undefined) {
+    // A new tap must never bypass the network backoff.
+    if (retry) return;
+    const urgent = queue.length >= TAP_LIMIT || pendingRestore || tapWaiters.size ||
+      tapSuspended || document.hidden || homeScreen.hidden;
+    delay = urgent ? 0 : Math.min(flushBy, lastQueuedAt + TAP_PAUSE_MS) - performance.now();
+  }
+  cancelSend();
+  syncTimer = setTimeout(flushTaps, Math.max(0, delay));
 }
 async function flushTaps() {
+  cancelSend();
   if (!queue.length || sending || !ready) return;
+  if (navigator.onLine === false) {
+    storeOutbox();
+    retry = Math.max(1, retry);
+    showSync('Нет сети · ' + queue.length + ' · Повторить');
+    return;
+  }
   sending = true;
-  const ids = queue.slice(0, 32);
+  flushBy = 0;
+  const ids = queue.slice(0, TAP_LIMIT);
+  const owner = storageKey;
   try {
     await ordered(async () => {
+      if (owner !== storageKey || !ready) return;
       const r = await gameRequest('tap_batch', { ids });
       if (
         !r.player || ![r.accepted, r.duplicates, r.rejected].every((v) =>
@@ -977,7 +1036,7 @@ async function flushTaps() {
     });
     if (!queue.length && !$('tasksScreen').hidden && !taskLoading) refreshTasks().catch(report);
   } catch (e) {
-    if (!ready) return;
+    if (!ready || owner !== storageKey) return;
     if (!canRetry(e)) {
       queue.splice(0, ids.length);
       pendingRestore = Math.max(0, pendingRestore - ids.length);
@@ -994,14 +1053,33 @@ async function flushTaps() {
     if (!queue.length || !ready) {
       for (const complete of [...tapWaiters]) complete();
     }
-    scheduleSend(retry ? Math.min(15000, 400 * 2 ** Math.min(6, retry)) : 0);
+    if (!retry) scheduleSend();
+    else if (retry <= TAP_RETRIES && !tapSuspended && !document.hidden && navigator.onLine !== false) {
+      // Keep outstanding IDs after the last automatic retry. A manual retry, resume or
+      // online event restarts delivery. Jitter prevents a synchronized recovery wave.
+      const backoff = Math.min(15000, 400 * 2 ** retry);
+      scheduleSend(backoff + Math.floor(Math.random() * 350));
+    }
   }
 }
 function wake() {
-  clearTimeout(syncTimer);
-  syncTimer = undefined;
+  if (sending) return;
+  cancelSend();
   if (!ready) loadPlayer();
-  else flushTaps();
+  else if (queue.length) {
+    retry = 0;
+    flushTaps();
+  }
+}
+function suspendTaps() {
+  tapSuspended = true;
+  cancelSend();
+  storeOutbox();
+  if (!retry) flushTaps();
+}
+function resumeTaps() {
+  tapSuspended = false;
+  if (queue.length && !document.hidden) wake();
 }
 let storeFrame = 0, frameBounds = null;
 function tapHat(event) {
@@ -1017,6 +1095,8 @@ function tapHat(event) {
   const id = createTapRequestId();
   const bounds = frameBounds ??= tapTarget.getBoundingClientRect();
   queue.push(id);
+  lastQueuedAt = performance.now();
+  if (!flushBy) flushBy = lastQueuedAt + TAP_WINDOW_MS;
   renderHUD();
   showTapEffect({ bounds, clientX: event.clientX, clientY: event.clientY });
   feedbackSound();
@@ -1030,6 +1110,9 @@ function tapHat(event) {
   scheduleSend();
 }
 const tapTarget = $('hat');
+tapTarget.addEventListener('animationend', ({ target }) => {
+  if (target.parentNode === tapTarget && target.matches('.tap-particle, .tap-reward')) target.remove();
+});
 if (window.PointerEvent) {
   tapTarget.addEventListener('pointerdown', tapHat, { passive: true });
   tapTarget.addEventListener('click', (event) => {
@@ -1043,16 +1126,17 @@ $('scSync').addEventListener('click', wake);
 window.addEventListener('online', wake);
 window.addEventListener('pagehide', () => {
   setSkyActive(false);
-  storeOutbox();
-  flushTaps();
+  suspendTaps();
 });
+window.addEventListener('pageshow', (e) => { if (e.persisted) resumeTaps(); });
 document.addEventListener('visibilitychange', () => {
   setSkyActive();
-  if (document.hidden) {
-    storeOutbox();
-    flushTaps();
-  } else if (!ready || queue.length) wake();
-  else loadPlayer();
+  if (document.hidden) suspendTaps();
+  else {
+    tapSuspended = false;
+    if (!ready || queue.length) wake();
+    else loadPlayer();
+  }
 });
 
 const settingsNav = $('settingsNav'), homeNav = $('homeNav'), tasksNav = $('tasksNav');
@@ -1153,6 +1237,7 @@ function showScreen(screen, revealCard = false) {
   const target = document.getElementById(screen + 'Screen');
 
   if (!target) return;
+  if (screen !== 'home' && !homeScreen.hidden && queue.length && !retry) flushTaps();
   if ($('scMessage').hasAttribute('data-scoped')) $('scMessage').hidden = true;
   clearTimeout(screenTransitionTimer);
   cancelReveal();
@@ -1997,7 +2082,7 @@ function applyLanguage() {
   );
 
   setText('#storeNftDescription',
-    currentLanguage === 'ru' ? 'Коллекционные карточки для твоего профиля.' : 'Collectible cards for your profile.');
+    currentLanguage === 'ru' ? 'NOIR COLLECTION · 5 предметов для профиля' : 'NOIR COLLECTION · 5 items for your profile');
   setText('#storeHatDescription',
     currentLanguage === 'ru' ? 'Одна покупка. Скин остаётся навсегда.' : 'Every skin is yours to keep.');
   renderHatSkins();
@@ -2295,7 +2380,7 @@ function resumeCommunity() {
 document.addEventListener('visibilitychange', resumeCommunity);
 window.addEventListener('pageshow', resumeCommunity);
 window.addEventListener('focus', resumeCommunity);
-tg?.onEvent?.('activated', () => { setSkyActive(true); resumeCommunity(); });
+tg?.onEvent?.('activated', () => { setSkyActive(true); resumeTaps(); resumeCommunity(); });
 onBtn(communityJoinButton, () => {
   if (!channelURL) {
     const msg = 'Ссылка на канал не настроена. Сообщи администратору игры.';
@@ -2590,7 +2675,7 @@ async function enterScreen(screen) {
     ].includes(
       screen,
     )
-  ) await refreshClub();
+  ) await refreshClub(screen === 'club');
   if (screen === 'profile' && $('scActivity').open) await reloadActivity();
   if (screen === 'profile') showCloset();
   if (screen === 'store') collectionClock();
@@ -2630,7 +2715,7 @@ async function enterScreen(screen) {
     await adminAds();
   }
   if (screen === 'inbox') await tickets(false);
-  if (ready && ['tasks', 'home', 'club', 'clubChallenges', 'store'].includes(screen)) await loadFeed();
+  if (ready && ['tasks', 'home', 'club', 'clubChallenges', 'store'].includes(screen)) await loadFeed(true);
 }
 // CW7.1. The server verifies each achievement. All CW use the normal task balance.
 const secretPanel = (() => {
@@ -3270,7 +3355,8 @@ function drawPrices(holder, items, data) {
   for (const item of items) {
     const row = ui('label', 'sc-cost');
     const icon = ui('img');
-    icon.src = item.image;
+    icon.decoding = 'async';
+    useCardImage(icon, item.image, item.fallback || item.equippedImage);
     icon.alt = '';
     const name = ui('span', '', item.name);
     name.append(ui('small', '', item.id.startsWith('skin') ? 'Навсегда · CW' : 'Коллекция · CW'));
@@ -3897,11 +3983,26 @@ function partnerCard(card, c, shown) {
     submit,
   );
 }
-async function loadFeed() {
+let feedRead = null, feedFetched = -Infinity;
+function loadFeed(navigation = false) {
+  if (navigation) {
+    if (feedRead) return feedRead;
+    const age = performance.now() - feedFetched;
+    if (age < (feedKey === '[]' ? 10000 : 350)) return Promise.resolve();
+  }
+  feedFetched = -Infinity;
+  const flight = readFeed().finally(() => {
+    if (flight === feedRead) feedRead = null;
+  });
+  feedRead = flight;
+  return flight;
+}
+async function readFeed() {
   const version = ++adVersion;
   const { campaigns } = await gameRequest('feed');
   if (version !== adVersion) return;
   const key = JSON.stringify(campaigns);
+  feedFetched = performance.now();
   if (key === feedKey) return;
   if (
     [...document.querySelectorAll('.sc-ad .sc-evidence')].some((el) =>
@@ -4222,12 +4323,13 @@ function showCloset() {
     const icon = ui('img');
     icon.loading = 'lazy';
     icon.alt = '';
-    icon.src = item.image;
+    icon.decoding = 'async';
+    useCardImage(icon, item.image, item.fallback || item.equippedImage);
     const name = ui('b', '', item.name);
     const subtitle = item.id.startsWith('skin-')
       ? (owned.equipped ? (ru ? 'Надето · ' : 'Equipped · ') : (ru ? 'Скин · ' : 'Skin · ')) +
         (ru ? 'навсегда' : 'permanent')
-      : (ru ? 'Карточка · бессрочно' : 'Card · permanent');
+      : (ru ? 'Предмет · бессрочно' : 'Item · permanent');
     name.append(ui('small', '', subtitle));
     row.append(icon, name);
     container.append(row);
@@ -4303,7 +4405,8 @@ function clockLabel(diff) {
   ).join(':');
 }
 // Server snapshots · CROWN CLUB
-let club = null, channelURL = 'https://t.me/shlyapacoin_channel', refreshingClub = false;
+let club = null, channelURL = 'https://t.me/shlyapacoin_channel', refreshingClub = null;
+let lastClubRead = null;
 let lastCheck = 0, dailyReady = null, pointsPack = 0, prefVersion = 0;
 const giftNames = ['Обычный', 'Редкий', 'Премиальный', 'Эпический', 'Легендарный'];
 const marks = ['✧', '❖', '✦', '♜', '♛'];
@@ -4386,11 +4489,15 @@ function acceptClub(r, preferences = false) {
   paintClub();
   if (+r.settled > 0) report('Daily Crown Voucher · +' + cw(r.settled) + ' CW');
 }
-async function refreshClub() {
-  if (!ready || refreshingClub) return;
-  refreshingClub = true;
+async function refreshClub(quickReturn = false) {
+  if (!ready) return;
+  if (refreshingClub) return refreshingClub;
+  if (quickReturn && lastClubRead && !queue.length && !sending &&
+      lastClubRead.player === playerData && lastClubRead.club === club &&
+      performance.now() - lastClubRead.at < 4000) return;
   lastCheck = Date.now();
-  try {
+  lastClubRead = null;
+  const read = async () => {
     await waitForTaps();
     await ordered(async () => {
       const r = await gameRequest('get_club');
@@ -4400,10 +4507,11 @@ async function refreshClub() {
       updatePlayer(r.player, r.server_time);
       acceptClub(r);
       if (JSON.stringify(r.inventory) !== JSON.stringify(closet)) applyInventory(r.inventory);
+      lastClubRead = { player: playerData, club, at: performance.now() };
     });
-  } finally {
-    refreshingClub = false;
-  }
+  };
+  refreshingClub = read().finally(() => { refreshingClub = null; });
+  return refreshingClub;
 }
 // Daily club bonus. No balance is spent. The server returns the credited CW only after the claim.
 let wheelTurn = null;
