@@ -7,6 +7,37 @@ const $ = (id) => document.getElementById(id);
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
+const setSkyActive = (() => {
+  // Scatter once. CSS changes only the opacity of these small points.
+  const sky = document.querySelector('.sc-sky');
+  const cols = Math.max(4, Math.round(Math.min(innerWidth, 480) / 61));
+  const rows = Math.min(15, Math.max(7, Math.round(innerHeight / 68)));
+  const dots = document.createDocumentFragment();
+  const offset = (cell, total) => ((cell + .1 + .8 * Math.random()) * 100 / total).toFixed(2) + '%';
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (Math.random() < .15) continue;
+      const dot = document.createElement('i');
+      const period = 6300 + Math.floor(Math.random() * 5200);
+      dot.style.left = offset(x, cols);
+      dot.style.top = offset(y, rows);
+      dot.style.setProperty('--period', period + 'ms');
+      dot.style.setProperty('--phase', -Math.floor(Math.random() * period) + 'ms');
+      dots.appendChild(dot);
+    }
+  }
+  sky.appendChild(dots);
+  let awake=tg?.isActive !== false;
+  const update=(active=awake)=>{
+    awake=active;
+    sky.classList.toggle('is-paused', !awake || document.hidden);
+  };
+  update();
+  tg?.onEvent?.('deactivated',()=>update(false));
+  window.addEventListener('pageshow',()=>update(tg?.isActive !== false));
+  return update;
+})();
+
 const prefs = {
   getItem(key) {
     try {
@@ -40,6 +71,7 @@ function haptic(kind) {
   } catch { /* Missing or old native WebApp bridge. */ }
 }
 const tactileWrites = new Set([
+  'secret_claim','admin_drop_publish','admin_drop_close',
   'claim_task','channel_claim','ad_claim','ad_submit','buy_status','buy_item','equip_skin',
   'set_gift','claim_calendar','buy_voucher','new_request','exchange','admin_reply','admin_adjust',
   'admin_block','admin_save_task','admin_toggle_task','admin_save_ad','admin_review',
@@ -47,6 +79,9 @@ const tactileWrites = new Set([
 ]);
 function operationFeedback(action, data, result) {
   if (result?.success !== true || !tactileWrites.has(action)) return;
+  if (action==='secret_claim' && (result.replayed || !result.claimed || result.secret?.version!==71 ||
+      (data.kind!=='drop' && (!result.player || !(Number(result.reward)>0))))) return;
+  if (['admin_drop_publish','admin_drop_close'].includes(action) && (result.replayed || !result.saved)) return;
   if (['claim_task','channel_claim','ad_claim','claim_calendar'].includes(action) &&
       !(Number(result.reward) > 0 && result.player)) return;
   if (action === 'buy_status' && result.status?.[data.status] !== true) return;
@@ -71,7 +106,7 @@ document.addEventListener('click', event => {
   if (!b || b.closest('#hat,#vibrationToggle,[disabled],[aria-busy="true"],[inert]')) return;
   if (b.matches('nav button,.leaderboard-period,.valor-period,#caTabs button,#xpTabs button,.xp-switch,.language-buttons button,.settings-toggle,.header-action')) {
     if (!b.matches('.active,.selected,#caTabs [aria-pressed=true],#xpTabs [aria-pressed=true]')) haptic('select');
-  } else if (!b.matches('#xpSave,[data-claim],[data-nft-id],[data-skin-id],#buyMemberCard,#buyEliteStatus,#voucherBuy,#auctionScreen form button[type=submit],.caBid button')) {
+  } else if (!b.matches('#srPublish,#srEnd,.sr-take,#xpSave,[data-claim],[data-nft-id],[data-skin-id],#buyMemberCard,#buyEliteStatus,#voucherBuy,#auctionScreen form button[type=submit],.caBid button')) {
     haptic('press');
   }
 }, true);
@@ -659,7 +694,7 @@ function onBtn(btn, action) {
 }
 function setAdmin(flag) {
   isAdmin = flag === true;
-  if (!isAdmin) { crownAuction.revoke(); if (!$('adminExchangeScreen').hidden || !$('xpEditor').hidden) priceEditor.reset(); }
+  if (!isAdmin) { secretPanel.revoke(); crownAuction.revoke(); if (!$('adminExchangeScreen').hidden || !$('xpEditor').hidden) priceEditor.reset(); }
   $('adminPanelOpen').hidden = !isAdmin;
   if (!isAdmin) { put('scWithdrawBadge','—'); put('scWithdrawTotal',''); }
   if (!isAdmin) {
@@ -712,6 +747,10 @@ async function gameRequest(action, params = {}) {
         new Error(typeof r?.error === 'string' ? r.error : r?.error?.message || 'Ошибка сервера'),
         { code: r?.code || 'API_ERROR', status: res.status },
       );
+      if (action === 'secret_claim' && r?.secret?.version===71) {
+        err.secret=r.secret;
+        if (r.player) err.player=r.player;
+      }
       if (action === 'exchange' && livePrices(r?.catalog)) err.catalog=r.catalog;
       err.message = ({
         MEMBERSHIP_REQUIRED: 'Сначала подпишись на канал',
@@ -769,7 +808,14 @@ async function changePlayer(action, data) {
     throw e;
   }
   return ordered(async () => {
-    const r = await command(action, data);
+    let r;
+    try {
+      r = await command(action, data);
+    } catch (e) {
+      // A claim on another device can return an updated snapshot with the rejection.
+      if (action === 'secret_claim' && e.player) updatePlayer(e.player, e.secret?.now);
+      throw e;
+    }
     if (r.player) updatePlayer(r.player, r.server_time);
     if (r.status) applyStatus(r.status);
     if (r.club) acceptClub(r);
@@ -813,6 +859,7 @@ function render() {
   renderHUD();
   for (const id of ['storeBalance', 'tasksBalance']) put(id, cw(state.balance) + ' CROWNS');
   put('profileBalance', cw(state.balance) + ' CW');
+  put('srPoints', cw(state.balance) + ' CW');
   put('exchangeBalance', cw(state.balance));
   for (const id of ['starsBalance', 'giftsBalance', 'gamesBalance', 'gamesRequestBalance']) {
     put(id, cw(state.balance) + ' CW');
@@ -990,10 +1037,12 @@ if (window.PointerEvent) {
 $('scSync').addEventListener('click', wake);
 window.addEventListener('online', wake);
 window.addEventListener('pagehide', () => {
+  setSkyActive(false);
   storeOutbox();
   flushTaps();
 });
 document.addEventListener('visibilitychange', () => {
+  setSkyActive();
   if (document.hidden) {
     storeOutbox();
     flushTaps();
@@ -1027,6 +1076,33 @@ for (const route of ['exclusiveStatus', 'privateAccess', 'secretRewards', 'about
 $('tasksClubLink')?.addEventListener('click', () => {
   showScreen('club');
 });
+// Only a transition requested by Exchange gets the timed reveal.
+let revealTimer;
+function cancelReveal() {
+  clearTimeout(revealTimer);
+  revealTimer = undefined;
+  memberCard.classList.remove('sc-reveal');
+}
+function openMemberCard(reveal) {
+  memberCard.classList.add('sc-reset');
+  flipMember(false);
+  const rect = memberCard.getBoundingClientRect();
+  memberCard.classList.remove('sc-reset');
+  if (!reveal) return;
+  if (rect.bottom > document.querySelector('nav.premium-nav').getBoundingClientRect().top - 10) {
+    memberCard.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    flipMember(true);
+    return;
+  }
+  revealTimer = setTimeout(() => {
+    revealTimer = undefined;
+    if (clubScreen.hidden || clubScreen.classList.contains('screen-exit') || document.hidden) return;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) memberCard.classList.add('sc-reveal');
+    flipMember(true);
+  }, 450);
+}
 function flipMember(back) {
   memberCard.classList.toggle('flipped', back);
   memberCard.setAttribute('aria-pressed', String(back));
@@ -1036,6 +1112,7 @@ function flipMember(back) {
 memberCard?.addEventListener('click', (event) => {
   if (event.target.closest('#buyMemberCard')) return;
 
+  cancelReveal();
   flipMember(!memberCard.classList.contains('flipped'));
 });
 const storeScreen = $('storeScreen');
@@ -1061,7 +1138,7 @@ nativeBack?.onClick?.(() => {
   else if (screen?.id !== 'homeScreen') showScreen('home');
 });
 
-function showScreen(screen) {
+function showScreen(screen, revealCard = false) {
   if (adminTabs.some((name) => 'admin' + name === screen) && !isAdmin) return;
   if (screen !== 'adminExchange' && !priceEditor.canLeave()) return;
   const screens = document.querySelectorAll(
@@ -1073,6 +1150,8 @@ function showScreen(screen) {
   if (!target) return;
   if ($('scMessage').hasAttribute('data-scoped')) $('scMessage').hidden = true;
   clearTimeout(screenTransitionTimer);
+  cancelReveal();
+  secretPanel.leave();
 
   screens.forEach((item) => {
     item.classList.remove('screen-exit');
@@ -1104,6 +1183,7 @@ function showScreen(screen) {
     if (screen !== 'profile') $('scActivity').open = false;
     if (screen !== 'adminPlayers') ++playerCardRevision;
     window.scrollTo(0, 0);
+    if (screen === 'club') openMemberCard(revealCard === true);
     if (ready) enterScreen(screen).catch(report);
   }, current && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 85 : 0);
 
@@ -1900,6 +1980,7 @@ function setText(selector, value) {
 
 function applyLanguage() {
   priceEditor.language();
+  secretPanel.language();
   crownAuction.translate();
   const t = translations[currentLanguage];
 
@@ -2209,7 +2290,7 @@ function resumeCommunity() {
 document.addEventListener('visibilitychange', resumeCommunity);
 window.addEventListener('pageshow', resumeCommunity);
 window.addEventListener('focus', resumeCommunity);
-tg?.onEvent?.('activated', resumeCommunity);
+tg?.onEvent?.('activated', () => { setSkyActive(true); resumeCommunity(); });
 onBtn(communityJoinButton, () => {
   if (!channelURL) {
     const msg = 'Ссылка на канал не настроена. Сообщи администратору игры.';
@@ -2299,7 +2380,7 @@ function requireMemberCard() {
   if (memberCardActive) return true;
   haptic('warning');
   report('Требуется MEMBER CARD · ' + cw(settings.memberPrice) + ' CW');
-  showScreen('club');
+  showScreen('club', true);
   return false;
 }
 const fixedTasks = {
@@ -2510,6 +2591,7 @@ async function enterScreen(screen) {
   if (screen === 'store') collectionClock();
   if (screen === 'stars') starsQuote();
   if (screen === 'adminExchange') await priceEditor.load();
+  if (screen === 'secretRewards' || screen === 'adminDrops') await secretPanel.load(screen === 'adminDrops');
   if (screen === 'adminWithdrawals') await viewQueue(false);
   if (screen === 'tasks') await refreshTasks();
   if (screen === 'clubChallenges') await Promise.all([historyView(), refreshTasks()]);
@@ -2545,7 +2627,223 @@ async function enterScreen(screen) {
   if (screen === 'inbox') await tickets(false);
   if (ready && ['tasks', 'home', 'club', 'clubChallenges', 'store'].includes(screen)) await loadFeed();
 }
-const adminTabs = ['Panel', 'Exchange', 'Withdrawals', 'Players', 'Requests', 'Economy', 'Tasks', 'Advertising'];
+// CW7.1. The server verifies each achievement. All CW use the normal task balance.
+const secretPanel = (() => {
+  const t=(ru,en)=>currentLanguage==='ru'?ru:en;
+  let revision=0, loading=false, saving=false, release=null, current=null, rollover=null;
+  const stamp=date=>new Date(date).toLocaleDateString(t('ru-RU','en-GB'),{year:'numeric',month:'short',day:'numeric'});
+  function language(){
+    put('srLabel',t('ВАШ БАЛАНС','YOUR BALANCE'));
+    put('srBenefit',t('Клубные награды и коллекция подарков','Club rewards and gift collection'));
+    put('srRetry',t('Обновить','Refresh'));
+    put('srCommunity',t('СООБЩЕСТВО КЛУБА ›','JOIN OUR COMMUNITY ›'));
+    put('secretTasks',t('Перейти к заданиям ›','Go to tasks ›'));
+    put('secretRewardsBack',t('← НАЗАД','← BACK'));
+    put('adminDropsBack',t('← НАЗАД','← BACK'));
+    put('srAdminHint',t('Коллекционные подарки клуба','Club collectibles'));
+    put('srAdminIntro',t('Один активный выпуск для всех игроков. Подарок остаётся в коллекции после закрытия выпуска.','One live release for all players. Claimed gifts stay in the collection when the release closes.'));
+    put('srNameLabel',t('Название подарка','Gift name'));
+    put('srTextLabel',t('Текст на карточке','Gift message'));
+    put('srAdminRefresh',t('Обновить','Refresh'));
+    put('srPublish',t('ОПУБЛИКОВАТЬ','PUBLISH'));
+    put('srLiveLabel',t('ДОСТУПЕН ИГРОКАМ','AVAILABLE TO PLAYERS'));
+    put('srEnd',t('Завершить выдачу','Close release'));
+    put('srStoreLabel',t('Магазин клуба','Club shop'));
+    put('srMissionHint',t('Эксклюзивные задания и испытания','Exclusive missions and challenges'));
+    put('srMissionCW',t('ЗАРАБАТЫВАЙ БОЛЬШЕ CROWNS','EARN MORE CROWNS'));
+    put('srStoreHint',t('Эксклюзивный магазин THE CROWN CLUB','Exclusive items from THE CROWN CLUB'));
+  }
+  function gift(g){
+    const row=ui('article','sr-gift');
+    if(g.claimed_at || g.published)row.append(ui('small','',g.claimed_at?
+      t('Получено · ','Collected · ')+stamp(g.claimed_at):stamp(g.published)+(g.closed?' — '+stamp(g.closed):'')));
+    row.append(ui('h3','',g.title),ui('p','',g.message));
+    return row;
+  }
+  function card(kind,title,data,description,status,limit=0){
+    const active=!!data?.token, collected=!!data?.claimed;
+    const a=ui('article','sr-item'+(active?' sr-ready':collected?' sr-claimed':''));
+    a.dataset.reward=kind;
+    const head=ui('div','sr-top');
+    head.append(ui('h3','',title));
+    if(data?.points)head.append(ui('strong','', '+'+cw(data.points,0)+' CW'));
+    if(kind==='drop')head.append($('srAccount').querySelector('svg').cloneNode(true));
+    a.append(head);
+    if(kind==='drop' && data)a.append(gift(data));
+    else a.append(ui('p','',description));
+    if(limit){
+      const meter=ui('div','sr-meter');
+      meter.setAttribute('role','progressbar');
+      meter.setAttribute('aria-label',title);
+      for(const [k,v] of Object.entries({min:0,max:limit,now:data.progress}))meter.setAttribute('aria-value'+k,String(v));
+      for(let i=0;i<limit;++i)meter.append(ui('i',i<data.progress?'sr-lit':''));
+      a.append(meter);
+    }
+    const foot=ui('div','sr-foot');
+    foot.append(ui('span','sr-state',collected?t('✓ Получено','✓ Collected'):status));
+    if(active){
+      const take=ui('button','sr-take',t('ЗАБРАТЬ','CLAIM'));
+      take.type='button';
+      take.dataset.rewardKind=kind;
+      take.setAttribute('aria-label',t('Забрать ','Claim ')+title);
+      foot.append(take);
+    }
+    a.append(foot);
+    return a;
+  }
+  function enabled(){
+    for(const b of document.querySelectorAll('#srCards button,#srGifts button,#srRetry,#srAdminRefresh,#srPublish,#srEnd,#srTitle,#srNote')){
+      b.disabled=saving||loading;
+    }
+  }
+  function renderSecret(data){
+    if(data?.version!==71 || !data.triple)throw new Error(t('Нужна серверная версия CW7.1','CW7.1 server required'));
+    current=data;
+    const l=data.loyalty, r=data.royal;
+    const m=data.triple;
+    $('srCards').replaceChildren(
+      card('triple','TRIPLE CROWN',m,t('Забери награды за три разных задания в TASKS. Бонус выдаётся один раз.',
+       'Claim three different rewards in TASKS. One-time bonus.'),
+       m.progress+t(' из 3 заданий',' of 3 tasks'),3),
+      card('loyalty','LOYALTY REWARD',l,t('За каждые 7 дней входа подряд.','For every 7 consecutive login days.')+
+       (l.collected?t(' Получено наград · ',' Rewards collected · ')+l.collected:''),
+       l.pending?t('Доступно · ','Ready · ')+l.pending:l.progress+t(' из 7 дней',' of 7 days'),7),
+      card('royal','ROYAL ACHIEVEMENT',r,t('За три победы в CROWN AUCTION. Учитываются выданные предметы. Награда выдаётся один раз.','Win three lots in CROWN AUCTION. Only delivered items count. One-time reward.'),
+       r.progress+t(' из 3 побед',' of 3 wins'),3),
+      card('drop','EXCLUSIVE DROP',data.drop,t('Новые подарки от команды клуба появятся здесь.','New gifts from the club will appear here.'),
+       data.drop?t('Подарок клуба','Club gift'):t('Нет активного выпуска','No active release'))
+    );
+    const holder=$('srGifts');
+    holder.replaceChildren();
+    holder.hidden=!data.collection.length&&!data.offset;
+    if(!holder.hidden){
+      holder.append(ui('h3','',t('МОЯ КОЛЛЕКЦИЯ','MY COLLECTION')),...data.collection.map(gift));
+      if(data.offset||data.more){
+        const nav=ui('div','sr-foot');
+        if(data.offset)nav.append(taskButton(t('Назад','Previous'),()=>load(false,Math.max(0,data.offset-8))));
+        if(data.more)nav.append(taskButton(t('Далее','Next'),()=>load(false,data.offset+8)));
+        holder.append(nav);
+      }
+    }
+    clearTimeout(rollover);
+    const delay=Date.parse(data.nextDay)-Date.parse(data.now);
+    if(delay>=0 && delay<=86400000 && !secretRewardsScreen.hidden){
+      rollover=setTimeout(()=>{
+        if(!document.hidden&&!secretRewardsScreen.hidden&&!saving&&!loading)load(false);
+      },delay+400);
+    }
+  }
+  function renderAdmin(r){
+    release=r.drop;
+    $('srForm').hidden=!!release;
+    $('srActive').hidden=!release;
+    $('srCurrent').replaceChildren(...(release?[gift(release)]:[]));
+    const box=$('srArchive');
+    box.replaceChildren();
+    if(r.history.length)box.append(ui('h3','',t('ПОСЛЕДНИЕ ВЫПУСКИ','RECENT RELEASES')),...r.history.map(gift));
+  }
+  function leave(){
+    ++revision;loading=false;clearTimeout(rollover);
+  }
+  function revoke(){
+    release=null;
+    $('srForm').hidden=true;$('srActive').hidden=true;
+    $('srArchive').replaceChildren();$('srCurrent').replaceChildren();
+  }
+  async function load(admin,offset=0){
+    if(!ready||saving||loading||(admin&&!isAdmin))return;
+    const token=++revision;
+    const id=admin?'srAdminStatus':'srStatus';
+    loading=true;
+    put(id,t('Загрузка…','Loading…'));
+    if(!admin){
+      $('srRetry').hidden=true;
+      if(!offset&&!current?.offset){
+        current=null;$('srCards').replaceChildren();$('srGifts').hidden=true;
+      }
+    }
+    enabled();
+    try{
+      const data=await gameRequest(admin?'admin_drops':'secret_rewards',admin?{}:{offset});
+      if(token!==revision || (admin&&!isAdmin))return;
+      put(id,'');
+      if(admin)renderAdmin(data);
+      else {
+        const move=!!(offset || current?.offset);
+        renderSecret(data.secret);
+        if(move)$('srGifts').scrollIntoView({block:'start'});
+      }
+    }catch(e){
+      if(token===revision){
+        put(id,e.message);
+        if(!admin)$('srRetry').hidden=false;
+      }
+    }finally{
+      if(token===revision){loading=false;enabled()}
+    }
+  }
+  async function save(action,body){
+    if(!ready||saving||loading)return;
+    const admin=action!=='secret_claim';
+    if(admin&&!isAdmin)return;
+    const id=admin?'srAdminStatus':'srStatus', token=revision;
+    saving=true;enabled();put(id,'');
+    try{
+      const data=admin?await command(action,body):await changePlayer(action,body);
+      if(!admin && body.kind!=='drop' && (!data.player || !data.claimed || !(Number(data.reward)>0)))
+        throw new Error(t('Обнови список наград','Refresh rewards'));
+      if(admin){
+        if(!isAdmin || !data.saved)return;
+        if(action==='admin_drop_publish')$('srForm').reset();
+        if(token===revision)renderAdmin(data);
+      }else if(token===revision)renderSecret(data.secret);
+      if(token===revision){
+        const msg=admin?(action==='admin_drop_publish'?t('Подарок опубликован','Gift published'):t('Выдача завершена','Release closed')):
+         data.replayed?t('Награда уже получена','Already collected'):
+         body.kind==='drop'?t('Подарок в коллекции','Gift added to your collection'):
+         '+'+cw(data.reward,0)+' CW';
+        report(msg,true);
+      }
+    }catch(e){
+      if(token===revision){
+        if(!admin && e.secret)renderSecret(e.secret);
+        else if(!admin)$('srRetry').hidden=false;
+        const msg=e.code==='REWARD_CHANGED'?t('Условия изменились. Проверь прогресс.','Check your progress again.'):
+          e.code==='ALREADY_CLAIMED'?t('Награда уже получена','Already claimed'):
+          e.code==='DROP_CHANGED'?t('Выпуск изменился. Обнови список.','Release changed. Refresh the list.'):e.message;
+        put(id,msg);report(msg,true);
+      }
+    }finally{
+      saving=false;enabled();
+      if(token!==revision){
+        if(!secretRewardsScreen.hidden&&!secretRewardsScreen.classList.contains('screen-exit'))load(false);
+        if(!$('adminDropsScreen').hidden&&!$('adminDropsScreen').classList.contains('screen-exit'))load(true);
+      }
+    }
+  }
+  $('srCards').addEventListener('click',e=>{
+    const button=e.target.closest('button[data-reward-kind]');
+    const kind=button?.dataset.rewardKind, token=current?.[kind]?.token;
+    if(!button || button.disabled || !token)return;
+    save('secret_claim',{kind,token}).catch(report);
+  });
+  onBtn($('srRetry'),()=>load(false));
+  onBtn($('srAdminRefresh'),()=>load(true));
+  $('srForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!isAdmin||saving||loading||release)return;
+    const title=$('srTitle').value.trim(),message=$('srNote').value.trim();
+    if(!title||!message)return report(t('Заполни оба поля','Complete both fields'));
+    if(confirm(t('Открыть всем игрокам подарок «','Publish for all players · “')+title+t('»?','”?')))
+      save('admin_drop_publish',{title,message}).catch(report);
+  });
+  onBtn($('srEnd'),()=>{
+    if(isAdmin&&release&&confirm(t('Завершить выдачу? Полученные подарки останутся в коллекциях.','Close this release? Claimed gifts will be kept.')))
+      return save('admin_drop_close',{token:release.token});
+  });
+  return {load,leave,language,revoke};
+})();
+const adminTabs = ['Panel', 'Drops', 'Exchange', 'Withdrawals', 'Players', 'Requests', 'Economy', 'Tasks', 'Advertising'];
 for (const name of adminTabs) {
   onBtn($('admin' + name + 'Open'), async () => {
     if (!isAdmin) return;
@@ -4318,8 +4616,7 @@ onBtn($('voucherBuy'), async () => {
 onBtn($('exchangeNav'), () => showScreen('exchange'));
 onBtn($('exchangeBack'), () => showScreen('home'));
 onBtn($('goMembership'), () => {
-  showScreen('club');
-  flipMember(true);
+  showScreen('club', true);
 });
 for (const part of ['Stars', 'Gifts', 'Games']) {
   onBtn($('exchange' + part), () => {
