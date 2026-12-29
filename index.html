@@ -1233,25 +1233,11 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
 #auctionScreen.caNews .caMast h2 {font-size:clamp(22px,6.6vw,30px)}
 </style>
 <style id="scCW5Visual">
-/* CW5 · Visual. Keep the existing DOM, navigation footprint and tap area. */
 :root{
  --sc-metal:linear-gradient(115deg,#d9a453 0%,#ffe4a0 33%,#ffedbc 50%,#e0ad5d 87%,#f0c77b);
- --sc-edge:linear-gradient(115deg,#a17a3c,#ffdf94 18%,#866134 38%,#473420 65%,#a07a41);
  --sc-rim:linear-gradient(130deg,#896437,#503b24 32%,#30291f 64%,#6a502b);
  --sc-satin:linear-gradient(115deg,#201d17,#151410 43%,#101010 85%);
- --sc-accent-panel:radial-gradient(ellipse 75% 180% at 0% 0%,#bd88323d,transparent 90%) padding-box,
-   linear-gradient(114deg,#2c2114 0%,#18150f 56%,#151310 80%,#241c11) padding-box,
-   var(--sc-edge) border-box;
- --sc-gold-text:#ffe0a2;
  --sc-ink:#261804;
-}
-.app #tasksScreen{background:transparent}
-.app{background:radial-gradient(ellipse 97% 230px at 50% 0,#231b1066,transparent),#080808}
-.app::before{opacity:.17}
-.app::after{opacity:.1}
-#homeScreen header{
- border-bottom-color:transparent;
- background:linear-gradient(90deg,transparent 0%,#ad8546 32%,#524124 85%,transparent) 50% 100%/100% 1px no-repeat
 }
 #caHome #caLaunch {
  background:var(--sc-metal);color:var(--sc-ink);
@@ -1262,96 +1248,13 @@ nav.premium-nav{background:rgba(9,9,8,.97);border-top-color:#6f552c}
  box-shadow:inset 0 0 0 1px #75603b91,inset 0 2px 2px #fff6db09;
  color:#f8d287
 }
-#homeScreen .header-action .sc-glyph{color:var(--sc-gold-text);stroke-width:1.75}
-#homeScreen .header-action small{color:#e4c78d;font-weight:600;letter-spacing:.35px}
 #caHome #caUnread{background:#ffdf95;color:var(--sc-ink)}
-#homeScreen .stats, .app .tasks-balance, .app .valor-card, .app .profile-card,
-.app .leaderboard-my-position, #storeScreen .settings-card {
- border-color:transparent;background:var(--sc-accent-panel);
- box-shadow:inset 0 1px #ffe2a12b,0 6px 17px #0005;
- border-radius:15px
-}
-#homeScreen .stats {position:relative}
-#homeScreen .stats small,#homeScreen .stats span,.app .tasks-balance small,.app .valor-card>small{
- color:#edca84;font-weight:600
-}
-#homeScreen #balance,.tasks-balance #tasksBalance{
- color:#fff1c8;text-shadow:0 1px 3px #0e0a07,0 0 12px #ecb95529
-}
-#homeScreen .stats .energy{position:relative}
-#homeScreen .energy::before{
- content:"";position:absolute;left:-8px;top:-9%;width:1px;height:118%;pointer-events:none;
- background:linear-gradient(transparent,#c199517d,transparent)
-}
-#homeScreen #energy{color:#ffe8b5}
-#homeScreen .bar{background-color:#473622;box-shadow:0 1px #ffedc418,0 0 8px #f4bc4e23}
-#homeScreen #energybar{
- border-radius:inherit;background:linear-gradient(95deg,#b77b22,#ffcf61 56%,#ffecab 97%,#fff9e8);
- box-shadow:inset 0 1px 1px #fffae580
-}
-/* The light is stationary. It stays behind the button even while the skin moves. */
-#homeScreen .game{
- background:
-   radial-gradient(ellipse 41% 5% at 50% 82%,#b0722045,transparent 95%),
-   radial-gradient(ellipse 50% 50% at 50% 54%,#b5802b50 5%,#af6f2233 42%,#9f661014 67%,transparent 99%)
-}
-#homeScreen .tapnote{color:#ffebbe;font-weight:600}
-#homeScreen .tapnote span{color:#edc978}
-#homeScreen .tapnote b{color:#ffe3a2}
-#homeScreen .game .hint{color:#d8b672;letter-spacing:2.5px}
-#homeScreen #wheelBanner {
- border-color:transparent;border-radius:15px;
- background:radial-gradient(ellipse 54% 145% at 90% 50%,#81582357,transparent 77%) padding-box,
-   var(--sc-satin) padding-box,var(--sc-rim) border-box
-}
-/* Use the original five equal buttons. The selected background paints behind them. */
-nav.premium-nav{
- background:linear-gradient(180deg,#161510,#0c0b09 87%);border-top-color:#604925;
- box-shadow:0 -6px 22px #0007,inset 0 1px #fff3c607;
- -webkit-backdrop-filter:none;backdrop-filter:none
-}
-nav.premium-nav button{color:#c6b99d;isolation:isolate;-webkit-tap-highlight-color:transparent}
-nav.premium-nav button small{font-weight:600;letter-spacing:.6px}
-nav.premium-nav button.active,nav.premium-nav button.active small{
- color:var(--sc-ink);text-shadow:none
-}
-nav.premium-nav button::before{
- content:"";position:absolute;inset:-3px 3px;z-index:-1;
- pointer-events:none;opacity:0;border-radius:14px;
- background:var(--sc-metal);box-shadow:inset 0 1px 1px #fff4ca,0 0 12px #dda8503b
-}
-nav.premium-nav button.active::before{opacity:1;width:auto;height:auto}
-nav.premium-nav button.active .nav-icon{transform:none;text-shadow:none}
-nav.premium-nav button.active .sc-glyph{filter:none;stroke-width:1.95}
-@media (max-width:365px){
- nav.premium-nav button small{letter-spacing:.25px}
- nav.premium-nav button::before{inset-inline:1px}
- #homeScreen .header-action small{letter-spacing:.2px}
-}
-/* Secondary information and shared surfaces. */
-.app :is(.settings-heading,.club-heading,.leaderboard-heading) h2{color:#ffe6b1}
-.app :is(.settings-heading,.club-heading,.leaderboard-heading) small,
-.app .tasks-section h3,.app .club-section-heading h3{color:#ecc174}
-.app :is(.settings-heading,.leaderboard-heading,.club-heading) p,
-.app .settings-item p,.tasks-screen .task-card p,.app .club-feature-card p{color:#c2b9a7}
-.app .settings-item b,.tasks-screen .task-card b{color:#fff4db}
-.app .settings-item{border-top-color:#f8d8951b}
-.app .settings-card>small{color:#e5bc70}
-.app .settings-card:not(.tasks-balance), .app .tasks-screen .task-card, .app .club-feature-card,
-.app .leaderboard-list-card, .app .valor-chart-card, .app .valor-events,.app .valor-countdown,
-#storeScreen .store-product-card, #auctionScreen .caTile:not([data-lead=true]){
+#auctionScreen .caTile:not([data-lead=true]){
  border-color:transparent;background:var(--sc-satin) padding-box,var(--sc-rim) border-box;
  box-shadow:inset 0 1px #ffe5b008,0 5px 15px #0004
 }
-.app .tasks-screen .task-card strong,
-#caList .caPrice,.app .leaderboard-row:not(.my-row)>strong{color:#ffd27c}
-.app #tasksScreen .task-card .task-action:disabled{color:#d8c6a2;background:#27231e}
-.app .valor-period,.app .leaderboard-period,.app .language-buttons button{color:#d6cab7}
-#auctionScreen #caTabs button[aria-pressed=true],
-.app .valor-period.active,.app .leaderboard-period.active,.app .language-buttons button.selected,
-#tasksScreen .task-card .task-action:enabled:not(#communityClaimButton),
-#storeScreen .store-product-action:enabled,
-#auctionScreen .caSolid:enabled,#memberCard .member-card-buy:enabled{
+#caList .caPrice{color:#ffd27c}
+#auctionScreen #caTabs button[aria-pressed=true],#auctionScreen .caSolid:enabled{
  color:var(--sc-ink);background:var(--sc-metal);border-color:#f4d293;
  box-shadow:inset 0 1px #fff0c692,inset 0 -2px 2px #7748123b,0 2px 10px #d796191f;
  text-shadow:none
@@ -1359,27 +1262,196 @@ nav.premium-nav button.active .sc-glyph{filter:none;stroke-width:1.95}
 #caTabs button[aria-pressed=true]::after{background:linear-gradient(90deg,transparent,#734b15 40% 60%,transparent)}
 #caList .caTile .caArt {background:radial-gradient(ellipse at 50% 66%,#574124,#211c14 67%,#191610)}
 #caList .caTile .caState {color:#ebc781}
-#memberCard .member-card-front {
+/* CW6.1 · player surfaces. The auction keeps the original CW6 palette. */
+:root{
+ --sc-text:#eeeae2;
+ --sc-caption:#aaa8a3;
+ --sc-gold:#d6b982;
+ --sc-gold-soft:#baa47d;
+ --sc-divider:#ffffff13;
+ --sc-surface:linear-gradient(125deg,#151516 0%,#101011 60%,#101010 100%);
+ --sc-surface-line:linear-gradient(122deg,#363534,#272728 48%,#232325 80%,#2d2c2a);
+ --sc-face:var(--sc-surface) padding-box,var(--sc-surface-line) border-box;
+ --sc-panel:linear-gradient(117deg,#1d1b19 0%,#141414 39%,#0e0e0f 82%,#141311) padding-box,
+   linear-gradient(120deg,#64533a,#37322a 35%,#272625 73%,#483d2f) border-box;
+ --sc-gilt:linear-gradient(106deg,#c1a06b,#debf8a 64%,#c7a671);
+ --sc-selected:linear-gradient(130deg,#2c261e,#1e1b17);
+ --sc-shadow:inset 0 1px #ffffff04,0 4px 14px #00000029
+}
+.app #tasksScreen{background:transparent}
+.app{background:radial-gradient(ellipse 97% 230px at 50% 0,#231b1066,transparent),#080808}
+.app::before{opacity:.17}
+.app::after{opacity:.1}
+/* The old dust layers remain available to CROWN AUCTION. */
+.app:has(> #auctionScreen[hidden]){
+ background:radial-gradient(ellipse 78% 264px at 50% 0,#19181755,transparent),#080809
+}
+.app:has(> #auctionScreen[hidden])::before,.app:has(> #auctionScreen[hidden])::after{content:none;animation:none}
+#homeScreen header{
+ border-bottom-color:transparent;
+ background:linear-gradient(90deg,transparent,#3b362c 21%,#2d2b28 79%,transparent) 50% 100%/100% 1px no-repeat
+}
+#homeScreen .header-action .sc-glyph{color:#d1bb95;stroke-width:1.55}
+#homeScreen .header-action small{color:#b6ad9e;font-weight:500;letter-spacing:.42px}
+#homeScreen .stats,.app .tasks-balance,.app .valor-card,.app .profile-card,
+.app .leaderboard-my-position,#storeScreen .settings-card {
+ border-color:transparent;background:var(--sc-panel);box-shadow:var(--sc-shadow);border-radius:12px
+}
+#homeScreen .stats{position:relative}
+#homeScreen .stats small,#homeScreen .stats span,.app .tasks-balance small,.app .valor-card>small{
+ color:var(--sc-gold-soft);font-weight:500
+}
+#homeScreen #balance,.tasks-balance #tasksBalance,#valorScreen #valorPrice,#storeBalance{
+ color:#ecdbb8;text-shadow:none;font-variant-numeric:tabular-nums
+}
+#homeScreen .stats .energy{position:relative}
+#homeScreen .energy::before{
+ content:"";position:absolute;left:-8px;top:-7%;width:1px;height:114%;pointer-events:none;
+ background:linear-gradient(transparent,#f3e3bc23 27% 73%,transparent)
+}
+#homeScreen #energy{color:#e1ded6;font-weight:600}
+#homeScreen .bar{background-color:#2e2c29;box-shadow:none}
+#homeScreen #energybar{
+ border-radius:inherit;background:linear-gradient(95deg,#9b7a46,#dabb81);box-shadow:none
+}
+#homeScreen .game{
+ background:radial-gradient(ellipse 40% 42% at 50% 53%,#42342254,transparent 100%)
+}
+#homeScreen .tapnote{color:#ccc5b7;font-weight:500}
+#homeScreen .tapnote span{color:#b7a178}
+#homeScreen .tapnote b{color:#d6b985}
+#homeScreen .game .hint{color:#a39782;letter-spacing:2.35px}
+#homeScreen #wheelBanner{border-color:transparent;border-radius:12px;background:var(--sc-face);box-shadow:var(--sc-shadow)}
+#homeScreen .wheel-banner-text b{color:var(--sc-text)}
+#homeScreen .wheel-banner-text small{color:var(--sc-gold-soft)}
+#homeScreen .wheel-banner-text span{color:var(--sc-caption)}
+#homeScreen .wheel-banner-text strong{color:var(--sc-gold)}
+#homeScreen .wheel-banner-icon{box-shadow:0 3px 14px #0004;filter:saturate(.67) brightness(.87)}
+
+/* Navigation. Only the icon moves. The label and the whole touch target stay fixed. */
+nav.premium-nav{
+ background:linear-gradient(180deg,#0f0f10,#0a0a0b 85%);border-top-color:#2d2c2b;
+ box-shadow:0 -4px 18px #0004;-webkit-backdrop-filter:none;backdrop-filter:none
+}
+nav.premium-nav button{
+ color:#93928f;background:transparent;text-shadow:none;transform:none;
+ -webkit-tap-highlight-color:transparent;transition:none
+}
+nav.premium-nav button small{color:inherit;font-size:clamp(8px,2.25vw,9px);font-weight:500;letter-spacing:.6px}
+nav.premium-nav button .nav-icon{transform:none;text-shadow:none;transition:none}
+nav.premium-nav button .sc-glyph{stroke-width:1.55}
+nav.premium-nav button.active,nav.premium-nav button.active small{
+ color:#dfc18d;text-shadow:none
+}
+nav.premium-nav button::before{
+ content:"";position:absolute;left:50%;top:-12px;width:26px;height:2px;margin-left:-13px;
+ background:#cbab74;box-shadow:none;border-radius:0 0 2px 2px;opacity:0;pointer-events:none
+}
+nav.premium-nav button.active::before{opacity:1}
+nav.premium-nav button.active .nav-icon{transform:none;text-shadow:none}
+nav.premium-nav button.active .sc-glyph{filter:none;stroke-width:1.7}
+nav.premium-nav button:active{transform:none;opacity:.82}
+nav.premium-nav button:focus-visible{outline:1px solid #bd9e69;outline-offset:1px;border-radius:6px}
+@media (max-width:365px){
+ nav.premium-nav button small{letter-spacing:.35px}
+ #homeScreen .header-action small{letter-spacing:.2px}
+}
+@media (prefers-reduced-motion:no-preference){
+ nav.premium-nav button{transition:color .17s ease-out,opacity .12s ease}
+ nav.premium-nav button::before{transition:opacity .17s ease-out}
+ nav.premium-nav button .nav-icon{transition:transform .21s cubic-bezier(.22,.62,.32,1)}
+ nav.premium-nav button.active .nav-icon{transform:translateY(-2px)}
+}
+
+/* Graphite surfaces. Reserve solid gold for a primary action. */
+.app :is(.settings-heading,.club-heading,.leaderboard-heading,.about-heading) h2{
+ color:var(--sc-text);text-shadow:none
+}
+.app :is(.settings-heading,.leaderboard-heading,.club-heading,.about-heading) small,
+.app .tasks-section h3,.app .club-section-heading h3,#storeScreen .store-section-heading h3,
+.app .settings-card>small{color:var(--sc-gold-soft)}
+.app :is(.settings-heading,.leaderboard-heading,.club-heading) p,
+.app .settings-item p,.tasks-screen .task-card p,.app .club-feature-card p,
+#exchangeScreen .exchange-option p,#gamesScreen .exchange-option p,
+#exchangeScreen .settings-heading p,#gamesScreen .settings-heading p,#gamesRequestScreen .settings-heading p{
+ color:var(--sc-caption)
+}
+.app .settings-item b,.tasks-screen .task-card b,.app .club-feature-card b,
+#exchangeScreen .exchange-option b,#gamesScreen .exchange-option b,
+#storeScreen .store-product-info h4{color:var(--sc-text)}
+.app .settings-item,.app .exchange-option,.app .leaderboard-row{
+ border-top-color:var(--sc-divider);border-bottom-color:var(--sc-divider)
+}
+.app .settings-card:not(.tasks-balance),.app .tasks-screen .task-card,.app .club-feature-card,
+.app .leaderboard-list,.app .valor-chart-card,.app .valor-events,.app .valor-countdown,
+.app .club-benefit,.app .club-announcement,.app .stars-exchange-card,.app .gift-level,
+.app .gift-history,.app .about-card,.app .sc-order,#scStats div,
+.app .voucher-card,#storeScreen .store-product-card{
+ border-color:transparent;background:var(--sc-face);box-shadow:var(--sc-shadow)
+}
+.app .tasks-screen .task-card strong,.app .leaderboard-row>strong,
+#exchangeScreen .exchange-option .sc-glyph,#exchangeScreen .settings-item b .sc-glyph,
+#storeScreen .store-product-info p,.app .club-feature-card div:last-child span,
+.app .voucher-card h2,#scStats strong,.app .gift-level small,.app .stars-calculation b{
+ color:var(--sc-gold)
+}
+.app .exchange-balance strong,.app :is(#starsBalance,#giftsBalance,#gamesBalance,#gamesRequestBalance){
+ color:#e4d3b1
+}
+.app .valor-period,.app .leaderboard-period,.app .language-buttons button{
+ background:#121213;border-color:#323232;color:#b1aea8;text-shadow:none
+}
+.app .valor-period.active,.app .leaderboard-period.active,.app .language-buttons button.selected,
+.app .sc-sides button[aria-pressed=true],#gamePackages .sc-ctl.selected{
+ color:#e2c38f;background:var(--sc-selected);border-color:#826941;box-shadow:none;text-shadow:none
+}
+.app .sc-sides{background:#0d0d0e;border-color:#2d2d2d}
+.app .sc-sides button:not([aria-pressed=true]){color:var(--sc-caption)}
+.app .sc-ctl:not(.danger,.primary,.selected,[aria-pressed=true]):enabled,
+#tasksScreen .task-card .task-action:enabled,#storeScreen .store-product-action:enabled{
+ color:#d9bd8f;border-color:#64533a;background:linear-gradient(116deg,#211f1a,#191814);
+ box-shadow:inset 0 0 0 1px #b29a6c38;text-shadow:none
+}
+.app #tasksScreen .task-card .task-action:disabled,#storeScreen .store-product-action:disabled{
+ color:#aea99f;border-color:#383735;background:#202021;box-shadow:none
+}
+#gamePackages .sc-ctl:not(.selected):enabled{background:#151516;border-color:#393735;color:var(--sc-text);box-shadow:none}
+#gamePackages .sc-ctl:not(.selected) .sc-pack-cost{color:#b7aa93}
+#tasksScreen #dailyLoginClaim:enabled,#tasksScreen #activePlayerClaim:enabled,
+#tasksScreen .task-card .task-action[data-claim]:enabled,
+#tasksScreen #voucherBuy:enabled,#memberCard .member-card-buy:enabled,
+.app .stars-request:enabled{
+ color:#1e1911;background:var(--sc-gilt);border-color:#bca16f;
+ box-shadow:inset 0 1px #fff3da45;text-shadow:none
+}
+.app .stars-request:disabled{background:#1b1b1c;color:#90897a;box-shadow:inset 0 0 0 1px #353431;opacity:1}
+#memberCard[data-owned] .member-card-inner{box-shadow:0 6px 16px #0004}
+#memberCard .member-card-front{
  border-color:transparent;
- background:radial-gradient(ellipse at 54% 44%,#fad6831f,transparent 64%) padding-box,
-   linear-gradient(119deg,#463119,#1c1811 33%,#100e0b 64%,#352612) padding-box,
-   var(--sc-edge) border-box
+ background:linear-gradient(125deg,#222120 0%,#181716 25%,#101011 55%,#191918 69%,#121212 89%) padding-box,
+ linear-gradient(130deg,#8a744d,#454039 32%,#312f2d 68%,#63543c) border-box
 }
-#memberCard .member-card-front h3,.app .club-feature-icon{color:#ffe2a1}
-#memberCard .club-card-top,#memberCard .club-card-bottom,.app .club-section-heading span{color:#d9b677}
-#settingsScreen #vibrationToggle[aria-checked=true]::before{
- background:var(--sc-metal);border-color:#ffe1a0
+#memberCard .member-card-front h3{color:#efe4ce}
+#memberCard .member-card-front p,#memberCard .club-card-top,#memberCard .club-card-bottom,
+.app .club-section-heading span,.app .club-emblem{color:#c6af84;text-shadow:none}
+#memberCard .club-card-bottom{border-top-color:#c3a97b36}
+.app .club-feature-icon{color:#ceb88c;border-color:#524635;background:#201e1a;box-shadow:none;text-shadow:none}
+.leaderboard-podium .podium-crown .sc-glyph{width:24px;height:24px;vertical-align:top;margin-top:2px;stroke-width:1.45}
+.podium-place.first .podium-crown .sc-glyph{color:#d8b576;width:27px;height:27px;margin-top:0}
+.podium-place.second .podium-crown{color:#c2c3c4}
+.podium-place.third .podium-crown{color:#ca9875}
+.app .leaderboard-empty,.app .leaderboard-player small{color:var(--sc-caption)}
+.app .leaderboard-player b,.app .podium-name{color:var(--sc-text)}
+.app .leaderboard-rank{color:var(--sc-gold-soft)}
+.app .leaderboard-podium .podium-crowns{color:#c9b993}
+.app .podium-place.first .podium-base{
+ color:#e6c690;border-color:#8b7248;background:linear-gradient(154deg,#493c28,#211e19);box-shadow:none
 }
-#settingsScreen #vibrationToggle[aria-checked=true]::after{background:#2a1a0a;box-shadow:0 1px 2px #3d23086b}
-.app .sc-ctl:not(.danger):enabled{box-shadow:inset 0 1px #fff4d329,0 2px 7px #0003}
-.app .leaderboard-podium .podium-crowns{color:#dfc58e}
-.app .podium-place.first .podium-base {
- color:var(--sc-ink);background:var(--sc-metal);border-color:#f8da95;
- box-shadow:inset 0 1px #fff3c9,0 -2px 13px #d4942b1f
-}
-.app .podium-place.second .podium-base {color:#f4ead3;border-color:#948d7e;background:linear-gradient(155deg,#534f46,#201f1b)}
-.app .podium-place.third .podium-base {color:#ffd7b1;border-color:#966037;background:linear-gradient(155deg,#57361f,#24190f)}
-.app .leaderboard-my-position>small,.app .valor-card>span {color:#dac399}
+.app .podium-place.second .podium-base{color:#dbd9d4;border-color:#645e55;background:linear-gradient(155deg,#393938,#171718)}
+.app .podium-place.third .podium-base{color:#d8b498;border-color:#684b3b;background:linear-gradient(155deg,#392c24,#1c1816)}
+.app .leaderboard-my-position>small,.app .valor-card>span{color:#b8a98f}
+#settingsScreen #vibrationToggle[aria-checked=true]::before{background:#c9ab77;border-color:#c9ab77}
+#settingsScreen #vibrationToggle[aria-checked=true]::after{background:#211c15;box-shadow:none}
 .app button:not(#hat):not(:disabled):active{opacity:.86}
 @keyframes scViewIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 @keyframes scViewOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px)}}
@@ -1388,20 +1460,13 @@ nav.premium-nav button.active .sc-glyph{filter:none;stroke-width:1.95}
  40%{opacity:.64}
  100%{opacity:0;transform:translateX(550%) skewX(-19deg)}
 }
-@keyframes scTabLift{
- 0%{transform:translateY(1px) scale(.96)}
- 42%{transform:translateY(-4px) scale(1.075)}
- 74%{transform:translateY(.4px) scale(.99)}
- 100%{transform:none}
-}
+@keyframes scSoftIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes scSoftOut{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:no-preference){
- .app [id$="Screen"]:not([hidden]):not(.screen-exit){animation:scViewIn .26s cubic-bezier(.2,.72,.2,1) both}
- .app [id$="Screen"].screen-exit{animation:scViewOut 85ms ease-in both!important}
- nav.premium-nav button::before{transition:opacity .15s ease-out,transform .2s ease-out;transform:scale(.92)}
- nav.premium-nav button.active::before{transform:none}
- nav.premium-nav button{transition:color .12s,transform .13s ease-out}
- nav.premium-nav button:enabled:active{transform:scale(.946)}
- nav.premium-nav button.active .nav-icon{animation:scTabLift .33s ease-out}
+ .app [id$="Screen"]:not([hidden]):not(.screen-exit){animation:scSoftIn .21s cubic-bezier(.22,.62,.32,1) both}
+ .app [id$="Screen"].screen-exit{animation:scSoftOut 85ms ease-in both!important}
+ .app #auctionScreen:not([hidden]):not(.screen-exit){animation:scViewIn .26s cubic-bezier(.2,.72,.2,1) both}
+ .app #auctionScreen.screen-exit{animation:scViewOut 85ms ease-in both!important}
  #caTabs button{transition:transform .11s}
  #caHome #caLaunch::after{animation:scAuctionShine .9s .18s ease-out both}
   .app :is(.settings-toggle,.task-action,.sc-ctl,.store-product-action,.member-card-buy,.voucher-buy,
@@ -1426,52 +1491,52 @@ nav.premium-nav button.active .sc-glyph{filter:none;stroke-width:1.95}
 #adminExchangeScreen .settings-heading{margin-bottom:16px}
 #xpEditor{border:0;padding:0;margin:0;min-width:0;width:100%}
 #xpEditor:disabled{opacity:.7}
-#xpMessage,#xpHint,.xp-total,.xp-empty{font:13px/1.5 Arial,sans-serif;overflow-wrap:anywhere;color:#c7b690}
+#xpMessage,#xpHint,.xp-total,.xp-empty{font:13px/1.5 Arial,sans-serif;overflow-wrap:anywhere;color:var(--sc-caption)}
 #xpMessage:not(:empty){padding:8px 0;color:#ffdc91}
 #adminExchangeScreen .xp-warning{color:#ffb39e}
 .xp-toolbar,.xp-head,.xp-switch,.xp-pack{display:flex;align-items:center;gap:10px}
-.xp-toolbar{justify-content:space-between;color:#e3c682;font-size:13px}
+.xp-toolbar{justify-content:space-between;color:#bba780;font-size:13px}
 #xpRefresh,#xpEditor button{margin:0;touch-action:manipulation}
 #xpRefresh{border-color:#735936;min-height:42px}
 #xpTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:14px;padding:4px;
-  margin:12px 0 0;background:#100f0d;border:1px solid #554327}
-.xp-tab{min-height:43px;min-width:0;border:0;border-radius:10px;color:#d0bc93;background:transparent;
+  margin:12px 0 0;background:#0e0e0f;border:1px solid #313132}
+.xp-tab{min-height:43px;min-width:0;border:0;border-radius:10px;color:#b0aba2;background:transparent;
   font:600 clamp(11px,3.3vw,14px)/1.2 Arial,sans-serif;padding:4px 1px}
-.xp-tab[aria-pressed=true],#xpSave:enabled{color:#1e1507;background:linear-gradient(155deg,#ffe9b0,#d8b15f 72%,#cc9f50);
-  box-shadow:inset 0 1px #fff3ccad,0 2px 12px #cd96332e}
-#xpEditor .settings-card{margin-top:14px;padding:16px;border:1px solid #594627;
-  background:linear-gradient(142deg,#211e17 0%,#131210 46%,#101010 100%);box-shadow:inset 0 1px #ffe2a514,0 6px 15px #0002}
+.xp-tab[aria-pressed=true]{color:#e2c38f;background:var(--sc-selected);box-shadow:inset 0 0 0 1px #77603f}
+#xpSave:enabled{color:#211c15;background:var(--sc-gilt);border-color:#bca16f;box-shadow:inset 0 1px #ffefd54d}
+#xpEditor .settings-card{margin-top:14px;padding:16px;border:1px solid transparent;
+  background:var(--sc-face);box-shadow:var(--sc-shadow)}
 .xp-title{min-width:0;flex:1}
-.xp-title b{display:block;color:#ffdf9a;line-height:1.2;font-size:17px}
-.xp-title span,.xp-pack-heading{display:block;color:#c4aa78;font-size:11px;line-height:1.35;letter-spacing:1px;margin-bottom:4px}
+.xp-title b{display:block;color:var(--sc-text);line-height:1.2;font-size:17px}
+.xp-title span,.xp-pack-heading{display:block;color:var(--sc-gold-soft);font-size:11px;line-height:1.35;letter-spacing:1px;margin-bottom:4px}
 .xp-pack-heading{margin:16px 0 0;letter-spacing:.25px;font-size:12px}
-.xp-icon{font:27px/1 Georgia,serif;color:#f5ce75;width:34px;text-align:center;text-shadow:0 1px 9px #fbc14b39}
+.xp-icon{font:27px/1 Georgia,serif;color:var(--sc-gold);width:34px;text-align:center;text-shadow:none}
 .xp-switch{padding:0 3px;min-height:44px;background:transparent;color:#aaa399;
   border:none;gap:6px;flex-shrink:0;font:600 12px/1 Arial,sans-serif;flex-direction:row-reverse}
 .xp-switch::before{content:"";width:40px;height:24px;border-radius:30px;background:radial-gradient(circle at 12px 12px,#dbd7cf 8.5px,transparent 9.5px),#474642}
-.xp-switch[aria-checked=true]{color:#efd190}
-.xp-switch[aria-checked=true]::before{background:radial-gradient(circle at 28px 12px,#261906 8.5px,transparent 9.5px),linear-gradient(120deg,#bc8f40,#ffe19a)}
+.xp-switch[aria-checked=true]{color:var(--sc-gold)}
+.xp-switch[aria-checked=true]::before{background:radial-gradient(circle at 28px 12px,#261906 8.5px,transparent 9.5px),#c9ab77}
 .xp-field{display:block;min-width:0}
-.xp-field span{display:block;color:#d5c6a9;font-size:13px;line-height:1.4;margin:13px 0 6px}
-#xpEditor input{margin:0;min-width:0;height:46px;color:#fff4dc;background:#0d0d0c;border:1px solid #68532f;
+.xp-field span{display:block;color:#c6c2ba;font-size:13px;line-height:1.4;margin:13px 0 6px}
+#xpEditor input{margin:0;min-width:0;height:46px;color:var(--sc-text);background:#0b0b0c;border:1px solid #393838;
   padding:10px 12px;scroll-margin-block:115px;font-variant-numeric:tabular-nums;box-sizing:border-box}
 #xpEditor :focus-visible{outline:2px solid #f3cb7c;outline-offset:1px}
 #xpEditor input[aria-invalid=true]{border-color:#ee8e75}
 .xp-limits{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.xp-total{margin-top:14px;padding-top:12px;border-top:1px solid #594627;color:#f6d692}
+.xp-total{margin-top:14px;padding-top:12px;border-top:1px solid #36332f;color:var(--sc-gold)}
 .xp-pack{display:grid;grid-template-columns:minmax(83px,1fr) minmax(0,1.52fr) 42px;gap:6px;margin-top:10px}
 .xp-pack .xp-field span{display:none}
-.xp-pack output{text-align:right;font-size:13px;line-height:1.4;padding-right:2px;color:#ffe0a2;overflow-wrap:anywhere}
-.xp-minus{background:#211c15;border:1px solid #665234;min-height:44px;border-radius:11px;color:#e9c987;font-size:20px}
+.xp-pack output{text-align:right;font-size:13px;line-height:1.4;padding-right:2px;color:#dfc99e;overflow-wrap:anywhere}
+.xp-minus{background:#1b1b1b;border:1px solid #494336;min-height:44px;border-radius:11px;color:#c9b797;font-size:20px}
 .xp-minus:disabled,.xp-add:disabled{opacity:.36}
 #xpEditor .xp-add,#xpEditor .xp-more{width:100%;margin-top:14px;min-height:44px}
 #xpHint{text-align:center;margin:15px 0 10px}
 #xpSave{width:100%;min-height:51px;border-radius:13px;letter-spacing:.6px;padding:11px 6px;
-  background:#29251d;border:1px solid #675335;color:#c2b491;font:700 13px/1.35 Arial,sans-serif}
+  background:#1c1c1d;border:1px solid #393737;color:#a19d95;font:700 13px/1.35 Arial,sans-serif}
 .xp-empty{text-align:center;padding:35px 0}
-.xp-history{font:14px/1.5 Arial,sans-serif;color:#f3d9a1}
-.xp-actor{color:#c6b796;margin-top:5px;font-size:13px}
-.xp-history p{color:#f5e6c6;padding-top:10px;margin:10px 0 0;border-top:1px solid #40331e}
+.xp-history{font:14px/1.5 Arial,sans-serif;color:#d6b982}
+.xp-actor{color:#aba89f;margin-top:5px;font-size:13px}
+.xp-history p{color:var(--sc-text);padding-top:10px;margin:10px 0 0;border-top:1px solid #333230}
 #exchangeScreen #exchangeGameRate{white-space:pre-line;text-wrap:wrap}
 #gamesScreen .game-option p,#gamesScreen .game-option b{white-space:normal;line-height:1.4;overflow-wrap:anywhere}
 #gamesScreen .game-option:disabled,#giftsScreen .gift-level:disabled,#exchangeScreen .exchange-option:disabled{opacity:.64}
@@ -1486,12 +1551,9 @@ nav.premium-nav button.active .sc-glyph{filter:none;stroke-width:1.95}
  #xpEditor .xp-pack input{padding:9px 6px}
 }
 @media(prefers-reduced-motion:no-preference){
- .xp-panel:not([hidden]){animation:xpReveal .18s ease-out}
- .xp-tab[aria-pressed=true]{animation:xpSelect .22s ease-out}
- #xpEditor button{transition:transform .13s ease}
- #xpEditor button:enabled:active{transform:scale(.97)}
- @keyframes xpReveal{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
- @keyframes xpSelect{0%{transform:scale(.97)}56%{transform:translateY(-2px)}100%{transform:none}}
+ .xp-panel:not([hidden]){animation:scSoftIn .18s ease-out}
+ #xpEditor button{transition:opacity .13s ease}
+ .xp-tab{transition:color .17s ease-out}
 }
 </style>
 </head>
@@ -3075,21 +3137,21 @@ nav.premium-nav button.active .sc-glyph{filter:none;stroke-width:1.95}
   <div class="leaderboard-podium">
 
     <div class="podium-place second">
-      <div class="podium-crown">🥈</div>
+      <div class="podium-crown"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8.8 10.1 4.5 2.5h5.6l3.6 6.8M12 5.9l1.9-3.4h5.6l-4.3 7.6"/><circle cx="12" cy="15.4" r="6.1"/><path d="M12 12.6l2.2 2.8-2.2 2.8-2.2-2.8z"/></svg></div>
       <b class="podium-name">PLAYER 2</b>
       <span class="podium-crowns">0 CROWNS</span>
       <div class="podium-base">2</div>
     </div>
 
     <div class="podium-place first">
-      <div class="podium-crown">👑</div>
+      <div class="podium-crown"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 6.4 8.1 11 12 3.6 15.9 11 21 6.4 18.6 17H5.4Z M6 20.5h12"/></svg></div>
       <b class="podium-name">PLAYER 1</b>
       <span class="podium-crowns">0 CROWNS</span>
       <div class="podium-base">1</div>
     </div>
 
     <div class="podium-place third">
-      <div class="podium-crown">🥉</div>
+      <div class="podium-crown"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8.8 10.1 4.5 2.5h5.6l3.6 6.8M12 5.9l1.9-3.4h5.6l-4.3 7.6"/><circle cx="12" cy="15.4" r="6.1"/><path d="M12 12.6l2.2 2.8-2.2 2.8-2.2-2.8z"/></svg></div>
       <b class="podium-name">PLAYER 3</b>
       <span class="podium-crowns">0 CROWNS</span>
       <div class="podium-base">3</div>
@@ -3529,7 +3591,7 @@ nav.premium-nav button.active .sc-glyph{filter:none;stroke-width:1.95}
   </button>
 
   <button id="tasksNav">
-    <span class="nav-icon"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M10.5 15.7C6.5 21 1 17.9 2.4 13c.7-2.5 3.1-4.3 6.7-3-3.9-5.8 1.7-8.2 2.9-8.2s6.8 2.4 2.9 8.2c3.6-1.3 6 .5 6.7 3 1.4 4.9-4.1 8-8.1 2.7.1 2.7.9 4.6 2 5.9h-7c1.1-1.3 1.9-3.2 2-5.9Z"/></svg></span>
+    <span class="nav-icon"><svg class="sc-glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3.3 6.9l1.9 1.9 3.6-4M12.1 6.9H21M3.3 16.7l1.9 1.9 3.6-4M12.1 16.7H21"/></svg></span>
     <small>TASKS</small>
   </button>
 
