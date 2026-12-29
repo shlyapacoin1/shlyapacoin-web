@@ -347,35 +347,36 @@ const hatSkins = [
   },
   {
     id: 'skin-002',
-    name: 'ROYAL BLACK',
+    name: 'CRIMSON ROYALE',
     price: 200000,
-    image: 'assets/skin-black.png.PNG',
-    days: 7,
+    image: 'assets/skin-crimson-royale-card.webp',
+    equippedImage: 'assets/skin-crimson-royale.webp',
   },
   {
     id: 'skin-003',
-    name: 'DIAMOND HAT',
+    name: 'FROST DIAMOND',
     price: 300000,
-    image: 'assets/skin-diamond.png.PNG',
-    days: 7,
+    image: 'assets/skin-frost-diamond-card.webp',
+    equippedImage: 'assets/skin-frost-diamond.webp',
   },
   {
     id: 'skin-004',
-    name: 'IMPERIAL GOLD',
+    name: 'IMPERIAL AMETHYST',
     price: 500000,
-    image: 'assets/skin-imperial.png.PNG',
-    days: 7,
+    image: 'assets/skin-imperial-amethyst-card.webp',
+    equippedImage: 'assets/skin-imperial-amethyst.webp',
   },
   {
     id: 'skin-005',
-    name: 'THE CROWN LEGEND',
+    name: 'ETERNAL MONARCH',
     price: 1000000,
-    image: 'assets/skin-legend.png.PNG',
-    days: 7,
+    image: 'assets/skin-eternal-monarch-card.webp',
+    equippedImage: 'assets/skin-eternal-monarch.webp',
   },
 ];
 const mainHatImage = document.querySelector('#hat .hat-image');
 const defaultHatImage = mainHatImage?.getAttribute('src');
+const defaultHatAlt = mainHatImage?.alt;
 
 function applyEquippedHatSkin() {
   if (!mainHatImage) return;
@@ -384,17 +385,21 @@ function applyEquippedHatSkin() {
     (item) => item.id === equippedHatSkin,
   );
 
-  if (!skin) {
+  function useDefaultHat() {
+    mainHatImage.onerror = null;
+    mainHatImage.alt = defaultHatAlt;
     mainHatImage.src = defaultHatImage;
-    return;
   }
 
-  mainHatImage.onerror = () => {
-    mainHatImage.onerror = null;
-    mainHatImage.src = defaultHatImage;
-  };
+  if (!skin) return useDefaultHat();
 
-  mainHatImage.src = skin.image;
+  // Only the equipped model needs the full-size asset. Keep the card as a fallback.
+  mainHatImage.alt = skin.name;
+  mainHatImage.onerror = skin.equippedImage ? () => {
+    mainHatImage.onerror = useDefaultHat;
+    mainHatImage.src = skin.image;
+  } : useDefaultHat;
+  mainHatImage.src = skin.equippedImage || skin.image;
 }
 
 function renderHatSkins() {
@@ -1991,9 +1996,9 @@ function applyLanguage() {
     currentLanguage === 'ru' ? 'История начислений и покупок' : 'Rewards and purchases',
   );
 
-  setText('#storeScreen .store-section:nth-last-child(2) .store-description',
+  setText('#storeNftDescription',
     currentLanguage === 'ru' ? 'Коллекционные карточки для твоего профиля.' : 'Collectible cards for your profile.');
-  setText('#storeScreen .store-section:last-child .store-description',
+  setText('#storeHatDescription',
     currentLanguage === 'ru' ? 'Одна покупка. Скин остаётся навсегда.' : 'Every skin is yours to keep.');
   renderHatSkins();
   renderNftProducts();
@@ -4215,9 +4220,9 @@ function showCloset() {
     if (!owned) continue;
     const row = ui('div', 'sc-owned-row');
     const icon = ui('img');
-    icon.src = item.image;
-    icon.alt = '';
     icon.loading = 'lazy';
+    icon.alt = '';
+    icon.src = item.image;
     const name = ui('b', '', item.name);
     const subtitle = item.id.startsWith('skin-')
       ? (owned.equipped ? (ru ? 'Надето · ' : 'Equipped · ') : (ru ? 'Скин · ' : 'Skin · ')) +
