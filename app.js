@@ -43,7 +43,7 @@ const tactileWrites = new Set([
   'claim_task','channel_claim','ad_claim','ad_submit','buy_status','buy_item','equip_skin',
   'set_gift','claim_calendar','buy_voucher','new_request','exchange','admin_reply','admin_adjust',
   'admin_block','admin_save_task','admin_toggle_task','admin_save_ad','admin_review',
-  'admin_save_economy','admin_ad_status'
+  'admin_save_economy','admin_ad_status','admin_save_exchange_prices'
 ]);
 function operationFeedback(action, data, result) {
   if (result?.success !== true || !tactileWrites.has(action)) return;
@@ -53,6 +53,8 @@ function operationFeedback(action, data, result) {
   if (['buy_item','equip_skin'].includes(action) && !Array.isArray(result.inventory)) return;
   if (action === 'buy_item' && !result.inventory.some(row => row?.id === data.item)) return;
   if (action === 'buy_voucher' && !(Number(result.spent) > 0 && result.player)) return;
+  if (action === 'admin_save_exchange_prices' && (result.savedRevision !== data.revision+1 ||
+      !livePrices(result.catalog) || result.catalog.revision < result.savedRevision)) return;
   if (action === 'exchange' && (!result.order_id || result.asset !== data.asset.slice(3) ||
       result.qty !== data.qty || result.cost !== data.expected || result.inverse !== false ||
       !['pending','approved'].includes(result.order_state))) return;
@@ -60,16 +62,16 @@ function operationFeedback(action, data, result) {
 }
 function failureFeedback(err) {
   haptic(['FUNDS','INSUFFICIENT_FUNDS','MINIMUM','TASK_NOT_READY','ALREADY_CLAIMED','COOLDOWN',
-    'MEMBERSHIP_REQUIRED','CW_INPUT','TIME','INVALID'].includes(err?.code) ? 'warning' : 'error');
+    'MEMBERSHIP_REQUIRED','CW_INPUT','TIME','INVALID','OUTDATED','DIRECTION_DISABLED','INVALID_PRICE','PRICE_CONFLICT'].includes(err?.code) ? 'warning' : 'error');
 }
 // Capture once before the screen changes. Ignore synthetic navigation and all hat events.
 document.addEventListener('click', event => {
   if (!vibrationEnabled || !event.isTrusted) return;
   const b = event.target.closest('button,[role="button"],#settingsScreen .settings-item[id]');
   if (!b || b.closest('#hat,#vibrationToggle,[disabled],[aria-busy="true"],[inert]')) return;
-  if (b.matches('nav button,.leaderboard-period,.valor-period,#caTabs button,.language-buttons button,.settings-toggle,.header-action')) {
-    if (!b.matches('.active,.selected,#caTabs [aria-pressed=true]')) haptic('select');
-  } else if (!b.matches('[data-claim],[data-nft-id],[data-skin-id],#buyMemberCard,#buyEliteStatus,#voucherBuy,#auctionScreen form button[type=submit],.caBid button')) {
+  if (b.matches('nav button,.leaderboard-period,.valor-period,#caTabs button,#xpTabs button,.xp-switch,.language-buttons button,.settings-toggle,.header-action')) {
+    if (!b.matches('.active,.selected,#caTabs [aria-pressed=true],#xpTabs [aria-pressed=true]')) haptic('select');
+  } else if (!b.matches('#xpSave,[data-claim],[data-nft-id],[data-skin-id],#buyMemberCard,#buyEliteStatus,#voucherBuy,#auctionScreen form button[type=submit],.caBid button')) {
     haptic('press');
   }
 }, true);
@@ -657,7 +659,7 @@ function onBtn(btn, action) {
 }
 function setAdmin(flag) {
   isAdmin = flag === true;
-  if (!isAdmin) crownAuction.revoke();
+  if (!isAdmin) { crownAuction.revoke(); if (!$('adminExchangeScreen').hidden || !$('xpEditor').hidden) priceEditor.reset(); }
   $('adminPanelOpen').hidden = !isAdmin;
   if (!isAdmin) { put('scWithdrawBadge','—'); put('scWithdrawTotal',''); }
   if (!isAdmin) {
@@ -710,6 +712,7 @@ async function gameRequest(action, params = {}) {
         new Error(typeof r?.error === 'string' ? r.error : r?.error?.message || 'Ошибка сервера'),
         { code: r?.code || 'API_ERROR', status: res.status },
       );
+      if (action === 'exchange' && livePrices(r?.catalog)) err.catalog=r.catalog;
       err.message = ({
         MEMBERSHIP_REQUIRED: 'Сначала подпишись на канал',
         COOLDOWN: 'Награда уже получена. Дождись окончания таймера.',
@@ -1060,6 +1063,7 @@ nativeBack?.onClick?.(() => {
 
 function showScreen(screen) {
   if (adminTabs.some((name) => 'admin' + name === screen) && !isAdmin) return;
+  if (screen !== 'adminExchange' && !priceEditor.canLeave()) return;
   const screens = document.querySelectorAll(
     '.app [id$="Screen"]',
   );
@@ -1895,6 +1899,7 @@ function setText(selector, value) {
 }
 
 function applyLanguage() {
+  priceEditor.language();
   crownAuction.translate();
   const t = translations[currentLanguage];
 
@@ -2504,6 +2509,7 @@ async function enterScreen(screen) {
   if (screen === 'profile') showCloset();
   if (screen === 'store') collectionClock();
   if (screen === 'stars') starsQuote();
+  if (screen === 'adminExchange') await priceEditor.load();
   if (screen === 'adminWithdrawals') await viewQueue(false);
   if (screen === 'tasks') await refreshTasks();
   if (screen === 'clubChallenges') await Promise.all([historyView(), refreshTasks()]);
@@ -2539,7 +2545,7 @@ async function enterScreen(screen) {
   if (screen === 'inbox') await tickets(false);
   if (ready && ['tasks', 'home', 'club', 'clubChallenges', 'store'].includes(screen)) await loadFeed();
 }
-const adminTabs = ['Panel', 'Withdrawals', 'Players', 'Requests', 'Economy', 'Tasks', 'Advertising'];
+const adminTabs = ['Panel', 'Exchange', 'Withdrawals', 'Players', 'Requests', 'Economy', 'Tasks', 'Advertising'];
 for (const name of adminTabs) {
   onBtn($('admin' + name + 'Open'), async () => {
     if (!isAdmin) return;
@@ -2592,6 +2598,7 @@ async function renderLog() {
     admin_save_ad: 'Изменение рекламы',
     admin_ad_status: 'Статус рекламы',
     admin_review: 'Проверка партнёрского задания',
+    admin_save_exchange_prices: orderText('Цены обмена','Exchange rates'),
     admin_save_economy: 'Экономика',
   };
   for (const row of r.entries) {
@@ -4008,7 +4015,7 @@ function assetName(id) {
   if (id === 'points') return 'CP';
   if (Object.hasOwn(currencies, id)) return currencies[id].label;
   const n = Number(String(id).slice(-1)) - 1;
-  return marks[n] ? marks[n] + ' Gift · ' + giftNames[n] : 'Gift';
+  return marks[n] ? marks[n] + ' Gift · ' + giftTitle(n) : 'Gift';
 }
 const clubNow = () => Date.now() + state.serverTimeOffset;
 function showCollection() {
@@ -4032,13 +4039,13 @@ function showCollection() {
   document.querySelectorAll('#giftsScreen .gift-level').forEach((btn, n) => {
     const id = 'gift' + (n + 1), owned = !!values[id], active = id === club?.active_gift;
     const queued = club?.pending_gifts?.includes(id);
-    btn.disabled = owned || queued || !rates;
+    const rate = rates?.items[id];
+    btn.disabled = owned || queued || !rate?.enabled;
+    btn.querySelector('b').textContent = giftTitle(n).toUpperCase();
     btn.querySelector('span').textContent = marks[n];
     btn.querySelector('small').textContent = queued ? orderStatus('pending') : owned
-      ? (active ? 'В ПРОФИЛЕ' : 'В КОЛЛЕКЦИИ')
-      : rates
-      ? cw(rates.gifts[n], 0) + ' CROWNS'
-      : '—';
+      ? (active ? orderText('В ПРОФИЛЕ','IN PROFILE') : orderText('В КОЛЛЕКЦИИ','IN COLLECTION'))
+      : rate?.enabled ? cw(rate.price, 0) + ' CROWNS' : rate ? exchangeOff() : '—';
     if (owned) {
       list.append(taskButton(assetName(id) + (active ? ' · Снять' : ' · Надеть'), async () => {
         await changePlayer('set_gift', { asset: active ? 'default' : id });
@@ -4057,7 +4064,9 @@ function showCollection() {
 }
 function acceptClub(r, preferences = false) {
   if (!r.club) return;
+  const current=catalog();
   club = r.club;
+  if (current && livePrices(club.catalog) && current.revision>club.catalog.revision) club.catalog=current;
   if (Object.hasOwn(r, 'channel')) {
     channelURL = /^https:\/\/t\.me\/(?:[A-Za-z][A-Za-z0-9_]{3,31}|\+[A-Za-z0-9_-]{1,128})$/.test(r.channel || '') ? r.channel : '';
   }
@@ -4318,72 +4327,106 @@ for (const part of ['Stars', 'Gifts', 'Games']) {
   });
   onBtn($(part.toLowerCase() + 'Back'), () => showScreen('exchange'));
 }
-// The same database settings drive both quotes and atomic debits.
+// CW6. Only the server snapshot can supply live prices.
 let catalogKey = '', converting = false;
+const gameKeys = ['robux','gold','diamonds'];
+const presentKeys = marks.map((_,i) => 'gift' + (i+1));
+const rateKeys = ['stars', ...presentKeys, ...gameKeys];
+const giftTitle = n => orderText(giftNames[n], ['Common','Rare','Premium','Epic','Legendary'][n]);
+const rateTitle = id => id==='stars' ? 'Telegram Stars' :
+  (currencies[id]?.label || giftTitle(presentKeys.indexOf(id)));
+const exchangeOff = () => orderText('Отключено','Unavailable');
+const rateLimit = (id, field) => field !== 'price' ? 999999 : presentKeys.includes(id) ? 2147483647 : 1000000;
+const rateNumber = (n, limit) => Number.isSafeInteger(n) && n > 0 && n <= limit;
+function livePrices(x) {
+  return rateNumber(x?.revision,2147483647) && rateKeys.every(id=>{
+    const row = x.items?.[id];
+    if (typeof row?.enabled !== 'boolean' || !rateNumber(row.price,rateLimit(id,'price'))) return false;
+    if (id==='stars') return rateNumber(row.min,999999) && rateNumber(row.max,999999) && row.min<=row.max;
+    if (presentKeys.includes(id)) return true;
+    return Array.isArray(row.packs) && row.packs.length>0 && row.packs.length<=25 &&
+      row.packs.every((v,i,a)=>rateNumber(v,999999) && (!i || v>a[i-1]));
+  });
+}
 function catalog() {
-  const x = club?.catalog;
-  const positive = (v) => Number.isSafeInteger(v) && v > 0;
-  return x && [x.stars, x.min, x.max, x.point].every(positive) && x.min <= x.max &&
-      Array.isArray(x.gifts) && x.gifts.length === 5 && x.gifts.every(positive) &&
-      Array.isArray(x.packs) && x.packs.length > 0 && x.packs.every(positive)
-    ? x
-    : null;
+  return livePrices(club?.catalog) ? club.catalog : null;
+}
+function mergePrices(x) {
+  if (!livePrices(x) || !club || x.revision < (catalog()?.revision || 0)) return false;
+  club.catalog = x;
+  showCollection();
+  return true;
 }
 function showRates() {
-  const x = catalog();
-  for (const name of ['exchangeStars', 'exchangeGifts', 'exchangeGames', 'chooseRobux', 'chooseDiamonds', 'chooseGold']) {
-    $(name).disabled = !x;
+  const x = catalog(), rows = x?.items, s = rows?.stars;
+  const games = gameKeys.filter(id=>rows?.[id].enabled);
+  const gifts = presentKeys.filter(id=>rows?.[id].enabled);
+  const off = x ? exchangeOff() : '—';
+  function choice(button,enabled,label) {
+    button.disabled = !enabled;
+    button.querySelector('p').textContent = enabled ? label : off;
   }
-  if (!x) {
-    for (
-      const id of [
-        'exchangeRate',
-        'exchangeGiftRate',
-        'exchangeMinimum',
-        'exchangeGameRate',
-        'scStarUnit',
-        'scStarMinimum',
-        'starsCost',
-      ]
-    ) put(id, '—');
-    $('starsRequest').disabled = $('gameRequestSubmit').disabled = true;
-    $('gamePackages').replaceChildren();
-    catalogKey = '';
-    return;
+  choice($('exchangeStars'),s?.enabled,orderText('Обмен CROWNS на Stars','Exchange CROWNS for Stars'));
+  // Keep the existing collection accessible even if all new gifts are paused.
+  const collection = presentKeys.some(id=>club?.collection?.[id] || club?.pending_gifts?.includes(id));
+  choice($('exchangeGifts'),gifts.length || collection,orderText('Подарки для профиля','Gifts for your profile'));
+  choice($('exchangeGames'),games.length,games.map(rateTitle).join(' · '));
+  for (const b of document.querySelectorAll('#gamesScreen [data-asset]')) {
+    const id=b.dataset.asset, row=rows?.[id];
+    b.disabled=!row?.enabled;
+    b.querySelector('p').textContent = rateTitle(id) + ' · ' + (row?.enabled ? cw(row.price,0)+' CW' : off);
   }
-  const min = cw(x.min, 0) + ' Stars';
-  put('exchangeRate', cw(x.stars * x.min, 0) + ' CROWNS = ' + min);
-  put('exchangeGiftRate', cw(Math.min(...x.gifts), 0) + ' CROWNS = 1 Gift');
-  put('exchangeMinimum', min);
-  put('exchangeGameRate', cw(x.point, 0) + (currentLanguage === 'ru' ? ' CROWNS за 1 ед.' : ' CROWNS per unit'));
-  put('scStarUnit', cw(x.stars, 0) + ' CROWNS = 1 Star');
-  put('scStarMinimum', min);
-  const input = $('starsAmount');
-  const key = currentLanguage + JSON.stringify(x);
-  if (catalogKey !== key) {
-    const wasMin = input.value === input.min;
-    input.min = String(x.min);
-    input.max = String(x.max);
-    input.placeholder = input.min;
-    if (wasMin || !catalogKey) input.value = input.min;
-    if (!$('gamesRequestScreen').hidden) drawPacks();
-    catalogKey = key;
+  const span=s?.enabled ? cw(s.min,0)+' – '+cw(s.max,0)+' Stars' : off;
+  put('exchangeRate',s?.enabled ? '1 Star = '+cw(s.price,0)+' CW' : off);
+  put('exchangeGiftRate',gifts.length ?
+    orderText('от ','from ')+cw(Math.min(...gifts.map(id=>rows[id].price)),0)+' CW' : off);
+  put('exchangeMinimum',span);
+  put('exchangeGameRate',games.length ? games.map(id=>rateTitle(id)+' · '+cw(rows[id].price,0)+' CW').join('\n') : off);
+  put('scStarUnit',s?.enabled ? cw(s.price,0)+' CROWNS = 1 Star' : off);
+  put('scStarMinimum',s?.enabled ? cw(s.min,0)+' Stars' : off);
+  put('scStarMaximum',s?.enabled ? cw(s.max,0)+' Stars' : off);
+  const input=$('starsAmount');
+  input.disabled=!s?.enabled;
+  const key=currentLanguage+':'+(x?.revision || 0);
+  if (key!==catalogKey) {
+    const first=!catalogKey || !input.min;
+    input.min=s ? String(s.min) : '';
+    input.max=s ? String(s.max) : '';
+    input.placeholder=input.min;
+    if (first) input.value=input.min;
+    if (!$('gamesRequestScreen').hidden && selectedCurrency) drawPacks();
+    else { pointsPack=0; $('gamePackages').replaceChildren(); }
+    catalogKey=key;
   }
   starsQuote();
 }
 function starsQuote() {
-  const x = catalog();
-  if (!x) {
-    $('starsRequest').disabled = true;
-    return 0;
-  }
-  const q = Number(valueOf('starsAmount'));
-  const valid = Number.isSafeInteger(q) && q >= x.min && q <= x.max;
-  put('starsCost', valid ? cw(q * x.stars, 0) + ' CROWNS' : cw(x.min, 0) + ' – ' + cw(x.max, 0));
-  $('starsRequest').disabled = !valid || converting;
+  const x=catalog()?.items.stars;
+  const raw=$('starsAmount').value;
+  const q=/^[1-9][0-9]{0,5}$/.test(raw) ? Number(raw) : 0;
+  const valid=x?.enabled && q>=x.min && q<=x.max;
+  put('starsCost',!x ? '—' : !x.enabled ? exchangeOff() : valid ? cw(q*x.price,0)+' CROWNS' :
+    cw(x.min,0)+' – '+cw(x.max,0)+' Stars');
+  $('starsRequest').disabled=!valid || converting;
   return valid ? q : 0;
 }
 $('starsAmount').addEventListener('input', starsQuote);
+async function revisedQuote(err,asset,qty,origin) {
+  if (!mergePrices(err.catalog)) await refreshClub().catch(()=>{});
+  if ($(origin).hidden) return;
+  const item=catalog()?.items[asset];
+  const eligible=item?.enabled && (item.packs ? item.packs.includes(qty) :
+    asset!=='stars' || qty>=item.min && qty<=item.max);
+  const line = !item?.enabled ? orderText('Направление отключено.','This item is unavailable.') :
+    eligible ? orderText('Проверь и подтверди снова · ','Review and confirm again · ') + cw(qty*item.price,0)+' CW' :
+    orderText('Выбери другое количество.','Choose another quantity.');
+  const msg=orderText('Условия изменились. ','Terms changed. ')+line;
+  if (gameKeys.includes(asset) && selectedCurrency===asset) {
+    drawPacks();
+    put('gameOrderSummary',msg);
+  }
+  report(msg);
+}
 // 3.9.2 · A request is informational until an administrator approves both sides of the exchange.
 let focusOrder = '', reviewing = false, archiveOpen = false;
 const orderVersion = [0, 0], orderOffset = [0, 0], orderBusy = [false,false];
@@ -4413,14 +4456,16 @@ function updateOrderControls() {
   put('gameRequestSubmit',send);
   put('starsRequest',send);
   put('scHistoryTitle',orderText('ИСТОРИЯ ОБМЕНА','EXCHANGE HISTORY'));
+  const enabled = catalog()?.items[selectedCurrency]?.enabled;
   for (const b of $('gamePackages').children) {
-    b.disabled = converting;
+    b.disabled = converting || !enabled;
   }
-  $('gameRequestSubmit').disabled = converting || !pointsPack || !catalog();
+  $('gameRequestSubmit').disabled = converting || !pointsPack || !enabled;
   put('scOrderHint',orderText('Списание только при одобрении заявки.', 'Your balance changes only upon approval.'));
 }
 async function convert(asset, qty, expected) {
-  if (!ready || !qty || !catalog() || !requireMemberCard() || converting ||
+  const quote=catalog();
+  if (!ready || !qty || !quote?.items[asset]?.enabled || !requireMemberCard() || converting ||
       !Number.isSafeInteger(expected) || expected<=0) return;
   if (!approvalReady) throw new Error(orderText('Обнови базу до 3.9.1 и заново открой игру.', 'Database update 3.9.1 required. Reopen the app.'));
   const [from,to] = orderSides(asset,qty,expected,false);
@@ -4435,7 +4480,7 @@ async function convert(asset, qty, expected) {
   updateOrderControls();
   const origin = asset==='stars' ? 'starsScreen' : asset.startsWith('gift') ? 'giftsScreen' : 'gamesRequestScreen';
   try {
-    const result = await changePlayer('exchange',{asset:'cw:'+asset,qty,expected});
+    const result = await changePlayer('exchange',{asset:'cw:'+asset,qty,expected,catalogRevision:quote.revision});
     if (!result.order_id || result.asset!==asset || result.qty!==qty || result.cost!==expected ||
         result.inverse!==false || !['pending','approved','declined'].includes(result.order_state)) {
       throw new Error(orderText('Проверь историю обмена','Check exchange history'));
@@ -4465,6 +4510,7 @@ async function convert(asset, qty, expected) {
       report('№ '+result.num+' · '+orderStatus(result.order_state));
     }
   } catch (e) {
+    if (e.code==='OUTDATED' || e.code==='DIRECTION_DISABLED') return await revisedQuote(e,asset,qty,origin);
     await refreshClub().catch(()=>{});
     if (e.code==='ORDER_PENDING' || canRetry(e)) {
       if (!$(origin).hidden) {
@@ -4482,18 +4528,19 @@ async function convert(asset, qty, expected) {
 }
 onBtn($('starsRequest'), () => {
   const q = starsQuote();
-  if (q) return convert('stars',q,catalog().stars*q);
+  if (q) return convert('stars',q,catalog().items.stars.price*q);
 });
 document.querySelectorAll('#giftsScreen .gift-level').forEach((b,i) =>
-  onBtn(b,()=>convert('gift'+(i+1),1,catalog()?.gifts[i])));
+  onBtn(b,()=>convert('gift'+(i+1),1,catalog()?.items['gift'+(i+1)]?.price)));
 function drawPacks() {
-  const x = catalog();
+  const x = catalog()?.items[selectedCurrency];
   pointsPack=0;
   if (!Object.hasOwn(currencies,selectedCurrency)) return;
   put('gamesRequestTitle',currencies[selectedCurrency].title);
-  put('gameOrderSummary',orderText('Выбери пакет','Select a package'));
-  $('gamePackages').replaceChildren(...(x?.packs||[]).map((q)=>{
-    const [from,to]=orderSides(selectedCurrency,q,q*x.point,false);
+  put('gameOrderSummary',x?.enabled ? orderText('Выбери пакет','Select a package') : exchangeOff());
+  put('xpGamesHeading',x?.enabled ? '1 '+rateTitle(selectedCurrency)+' = '+cw(x.price,0)+' CW' : exchangeOff());
+  $('gamePackages').replaceChildren(...(x?.enabled ? x.packs : []).map((q)=>{
+    const [from,to]=orderSides(selectedCurrency,q,q*x.price,false);
     const b=taskButton(to,()=>{
       for (const row of $('gamePackages').children) {
         row.classList.toggle('selected',row===b);
@@ -4512,7 +4559,7 @@ function drawPacks() {
 }
 for (const option of document.querySelectorAll('#gamesScreen [data-asset]')) {
   onBtn(option,()=>{
-    if (!catalog() || converting || !Object.hasOwn(currencies,option.dataset.asset)) return;
+    if (!catalog()?.items[option.dataset.asset]?.enabled || converting || !Object.hasOwn(currencies,option.dataset.asset)) return;
     selectedCurrency=option.dataset.asset;
     drawPacks();
     showScreen('gamesRequest');
@@ -4520,11 +4567,321 @@ for (const option of document.querySelectorAll('#gamesScreen [data-asset]')) {
 }
 onBtn($('gamesRequestBack'),()=>showScreen('games'));
 onBtn($('gameRequestSubmit'),()=>{
-  const x=catalog();
-  if (x && x.packs.includes(pointsPack) && Object.hasOwn(currencies,selectedCurrency)) {
-    return convert(selectedCurrency,pointsPack,pointsPack*x.point);
+  const x=catalog()?.items[selectedCurrency];
+  if (x?.enabled && x.packs.includes(pointsPack) && Object.hasOwn(currencies,selectedCurrency)) {
+    return convert(selectedCurrency,pointsPack,pointsPack*x.price);
   }
 });
+// CW6 · exchange editor. No catalog or admin history in browser storage.
+const priceEditor = (() => {
+  const t = orderText, root = $('adminExchangeScreen'), form = $('xpEditor');
+  const tabs = $('xpTabs'), panels = $('xpPanels'), save = $('xpSave'), reload = $('xpRefresh');
+  let base=null, epoch=0, section='stars', dirty=false, conflict=false, saving=false, cursor=0;
+  const groups = {stars:['stars'],gifts:presentKeys,games:gameKeys,history:[]};
+  const cards = new Map();
+  const amount = n=>cw(n,0)+' CW';
+  const stateLabel = on=>on ? t('Вкл','On') : t('Выкл','Off');
+  const caption = key=>({
+    stars:'Stars',gifts:t('Подарки','Gifts'),games:t('Валюты','Games'),history:t('История','History'),
+  })[key];
+  function language() {
+    const title=t('ОБМЕН','EXCHANGE');
+    put('xpHeading',title);
+    put('xpMenu',title);
+    put('xpMenuHint',t('Stars, подарки и игровые валюты','Stars, gifts and game currencies'));
+    put('xpSubtitle',t('Курсы и доступность в профиле','Rates and availability in the profile'));
+    put('xpRefresh',t('Обновить','Refresh'));
+    put('xpSave',t('СОХРАНИТЬ ИЗМЕНЕНИЯ','SAVE CHANGES'));
+    tabs.setAttribute('aria-label',title);
+    put('xpLimits',t('Лимиты Stars','Stars limits'));
+    put('xpUnitLabel',t('Курс за единицу','Rate per unit'));
+    put('xpStarCeiling',t('Максимальный обмен','Maximum amount'));
+    put('xpGamesHeading',t('Выбери пакет','Select a package'));
+  }
+  function message(text='',warning=false) {
+    put('xpMessage',text);
+    $('xpMessage').classList.toggle('xp-warning',warning);
+  }
+  function reset() {
+    epoch++;
+    base=null; dirty=conflict=saving=false;
+    section='stars'; cursor=0;
+    form.hidden=true; form.disabled=reload.disabled=false;
+    save.disabled=true;
+    cards.clear(); panels.replaceChildren(); tabs.replaceChildren();
+    message(); put('xpRevision','—'); put('xpHint','');
+  }
+  function button(label,css,fn) {
+    const el=taskButton(label,fn);
+    el.className=css;
+    return el;
+  }
+  function select(key) {
+    section=key;
+    for (const b of tabs.children) b.setAttribute('aria-pressed',String(b.dataset.group===key));
+    for (const panel of panels.children) panel.hidden=panel.dataset.group!==key;
+    $('xpActions').hidden=key==='history';
+  }
+  function field(row,key,label,value) {
+    const box=ui('label','xp-field');
+    const el=ui('input');
+    box.append(ui('span','',label),el);
+    el.type='text'; el.inputMode='numeric'; el.pattern='[0-9]*'; el.autocomplete='off';
+    el.enterKeyHint='done'; el.value=String(value); el.dataset.field=key;
+    el.setAttribute('aria-label',rateTitle(row.dataset.id)+' · '+label);
+    return box;
+  }
+  function pack(row,value) {
+    const line=ui('div','xp-pack');
+    const box=field(row,'packs',t('Единиц','Units'),value);
+    const remove=button('−','xp-minus',()=>{
+      line.remove();
+      edited();
+    });
+    remove.setAttribute('aria-label',t('Удалить пакет ','Remove package ')+rateTitle(row.dataset.id));
+    line.append(box,ui('output'),remove);
+    row.querySelector('.xp-packs').append(line);
+    return box.querySelector('input');
+  }
+  function card(id) {
+    const item=base.items[id], gift=presentKeys.includes(id), star=id==='stars';
+    const row=ui('article','settings-card xp-card'), head=ui('div','xp-head');
+    row.dataset.id=id;
+    if (gift || star) {
+      const icon=ui('span','xp-icon',star ? '★' : marks[presentKeys.indexOf(id)]);
+      icon.setAttribute('aria-hidden','true');
+      head.append(icon);
+    }
+    const label=ui('div','xp-title');
+    if (item.packs) label.append(ui('span','',currencies[id].title));
+    label.append(ui('b','',rateTitle(id)));
+    const toggle=button('','xp-switch',()=>{
+      setState(toggle.getAttribute('aria-checked')!=='true');
+      edited();
+    });
+    toggle.setAttribute('role','switch'); toggle.setAttribute('aria-label',rateTitle(id));
+    function setState(on) {
+      toggle.setAttribute('aria-checked',String(on));
+      toggle.textContent=stateLabel(on);
+    }
+    setState(item.enabled);
+    head.append(label,toggle);
+    row.append(head,field(row,'price',gift ? t('Стоимость, CW','Cost, CW') :
+      t('Цена за 1 ','Price per ')+(star ? 'Star' : rateTitle(id))+', CW',item.price));
+    if (star) {
+      const limits=ui('div','xp-limits');
+      limits.append(field(row,'min',t('Мин. Stars','Min. Stars'),item.min),field(row,'max',t('Макс. Stars','Max. Stars'),item.max));
+      row.append(limits,ui('div','xp-total'));
+    }
+    if (item.packs) {
+      const add=button(t('+ Добавить пакет','+ Add package'),'sc-ctl xp-add',()=>{
+        if (row.querySelectorAll('.xp-pack').length>=25) return;
+        const el=pack(row,'');
+        edited();
+        el.focus();
+      });
+      row.append(ui('div','xp-pack-heading',t('Пакеты · по возрастанию','Packages · ascending order')),ui('div','xp-packs'),add);
+      for (const n of item.packs) pack(row,n);
+    }
+    cards.set(id,row);
+    return row;
+  }
+  function diff(id,a,b) {
+    const result=[];
+    if (a.price!==b.price) result.push(amount(a.price)+' → '+amount(b.price));
+    if (a.enabled!==b.enabled) result.push(stateLabel(a.enabled)+' → '+stateLabel(b.enabled));
+    if (a.min!==b.min || a.max!==b.max) result.push(cw(a.min,0)+'–'+cw(a.max,0)+' → '+cw(b.min,0)+'–'+cw(b.max,0)+' Stars');
+    if (a.packs && a.packs.join()!==b.packs.join()) result.push(t('Пакеты ','Packages ')+a.packs.join(', ')+' → '+b.packs.join(', '));
+    return result.length ? rateTitle(id)+' · '+result.join(' · ') : '';
+  }
+  function readForm() {
+    const items={}, changes=[];
+    let issue=null;
+    for (const [id,row] of cards) {
+      const obj=items[id]={enabled:row.querySelector('.xp-switch').getAttribute('aria-checked')==='true'};
+      function check(el,bad,reason) {
+        el.setAttribute('aria-invalid',String(!!bad));
+        if (bad && !issue) issue={el,text:rateTitle(id)+' · '+reason};
+      }
+      const fields=row.querySelectorAll('input');
+      for (const el of fields) {
+        const key=el.dataset.field, max=rateLimit(id,key);
+        const n=/^[1-9][0-9]{0,9}$/.test(el.value) && rateNumber(Number(el.value),max) ? Number(el.value) : 0;
+        if (key==='packs') {
+          const packs=obj.packs ||= [];
+          const invalid=packs.length && n<=packs[packs.length-1];
+          check(el,!n || invalid,n ? t('Пакеты по возрастанию, без повторов','Packages must be in ascending order, no repeats') :
+            t('Введи от 1 до 999 999 единиц','Enter 1 to 999,999 units'));
+          packs.push(n);
+          el.closest('.xp-pack').querySelector('output').textContent=n && obj.price ? amount(n*obj.price) : '—';
+        } else {
+          check(el,!n,t('Нужно целое число от 1 до ','Enter a whole number from 1 to ')+cw(max,0));
+          obj[key]=n;
+        }
+      }
+      if (id==='stars') {
+        if (obj.min>obj.max) check(fields[2],true,t('Максимум ниже минимума','Maximum is below minimum'));
+        row.querySelector('.xp-total').textContent=obj.price && obj.min && obj.min<=obj.max ?
+          t('Итого от ','Total from ')+amount(obj.price*obj.min)+t(' до ',' to ')+amount(obj.price*obj.max) : '—';
+      }
+      if (obj.packs) {
+        row.querySelector('.xp-add').disabled=obj.packs.length>=25;
+        for (const b of row.querySelectorAll('.xp-minus')) b.disabled=obj.packs.length<=1;
+      }
+      const line=diff(id,base.items[id],obj);
+      if (line) changes.push(line);
+    }
+    dirty=!!issue || changes.length>0;
+    save.disabled=!dirty || conflict || saving;
+    put('xpHint',conflict ? t('Загрузи свежую версию цен','Reload the latest prices') :
+      issue?.text || (dirty ? t('Изменено позиций · ','Items changed · ')+changes.length :
+      t('Изменения затронут только новые заявки','Changes apply only to new requests')));
+    $('xpHint').classList.toggle('xp-warning',!!issue || conflict);
+    return {items,changes,issue};
+  }
+  function edited() {
+    if (!base || saving) return;
+    if (!conflict) message();
+    readForm();
+  }
+  form.addEventListener('input',edited);
+  form.addEventListener('keydown',e=>{
+    if (e.key==='Enter' && e.target.matches('input')) { e.preventDefault(); e.target.blur(); }
+  });
+  form.addEventListener('focusin',e=>{
+    if (!e.target.matches('input')) return;
+    setTimeout(()=>{
+      if (document.activeElement===e.target && !root.hidden) {
+        const r=e.target.getBoundingClientRect(), v=window.visualViewport;
+        if (r.bottom>(v ? v.height+v.offsetTop : innerHeight)-90 || r.top<(v?.offsetTop||0)+24)
+          e.target.scrollIntoView({block:'center'});
+      }
+    },320);
+  });
+  function appendHistory(payload,panel) {
+    if (!payload.history.length && !cursor)
+      panel.append(ui('p','xp-empty',t('Цены ещё не менялись','No price changes yet')));
+    for (const e of payload.history) {
+      const row=ui('article','settings-card xp-history');
+      const actor=(e.username ? '@'+e.username.replace(/^@/,'')+' · ' : '')+'ID '+e.actor;
+      row.append(ui('b','','№ '+e.revision+' · '+orderDate(e.at)),ui('div','xp-actor',actor));
+      for (const [id,change] of Object.entries(e.changes))
+        row.append(ui('p','',diff(id,change.old,change.new)));
+      panel.append(row);
+      cursor=e.revision;
+    }
+    if (payload.more && cursor>1) {
+      const more=button(t('Показать ещё','Load more'),'sc-ctl xp-more',async()=>{
+        const job=epoch;
+        const data=await gameRequest('admin_exchange_prices',{before:cursor});
+        if (!valid(job) || !more.isConnected) return;
+        if (data.catalog?.revision>base.revision) {
+          mergePrices(data.catalog);
+          markConflict();
+        }
+        more.remove();
+        appendHistory(data,panel);
+      });
+      panel.append(more);
+    }
+  }
+  function render(payload) {
+    if (!livePrices(payload.catalog) || !Array.isArray(payload.history))
+      throw new Error(t('Не удалось проверить каталог CW6','Could not verify the CW6 catalog'));
+    base=payload.catalog;
+    mergePrices(base);
+    put('xpRevision',t('Версия ','Version ')+base.revision);
+    conflict=false;
+    cards.clear(); tabs.replaceChildren(); panels.replaceChildren();
+    cursor=0;
+    for (const [key,ids] of Object.entries(groups)) {
+      const b=button(caption(key),'xp-tab',()=>select(key));
+      const panel=ui('div','xp-panel');
+      panel.id='xp-'+key;
+      b.dataset.group=panel.dataset.group=key;
+      b.setAttribute('aria-controls',panel.id);
+      tabs.append(b); panels.append(panel);
+      for (const id of ids) panel.append(card(id));
+      if (key==='history') appendHistory(payload,panel);
+    }
+    select(section);
+    form.hidden=false;
+    readForm();
+    if (catalog()?.revision>base.revision) markConflict();
+  }
+  function valid(job) { return isAdmin && job===epoch && !root.hidden; }
+  function markConflict() {
+    conflict=true; readForm();
+    const text=t('Цены уже изменились. Правки на экране сохранены как черновик до нажатия «Обновить».',
+      'Prices changed. Your edits remain on this screen until you refresh.');
+    message(text,true); report(text);
+  }
+  const discard = ()=>!dirty || confirm(t('Сбросить несохранённые правки?','Discard unsaved edits?'));
+  async function load(refresh=false) {
+    if (!isAdmin || root.hidden || saving) return;
+    if (refresh && !discard()) return;
+    if (!refresh) reset();
+    const job=++epoch;
+    form.disabled=reload.disabled=true;
+    message(t('Загрузка цен…','Loading prices…'));
+    try {
+      const result=await gameRequest('admin_exchange_prices');
+      if (!valid(job)) return;
+      message(); render(result);
+    } catch (e) {
+      if (valid(job)) message(t('Цены не загружены. Нажми «Обновить».','Could not load prices. Tap Refresh.'),true);
+      throw e;
+    } finally {
+      if (job===epoch) form.disabled=reload.disabled=false;
+    }
+  }
+  onBtn(reload,()=>load(true));
+  onBtn(save,async()=>{
+    if (!base || !isAdmin || saving || conflict || root.hidden) return;
+    const {items,changes,issue}=readForm();
+    if (issue) {
+      select(issue.el.closest('.xp-panel').dataset.group);
+      issue.el.focus(); issue.el.scrollIntoView({block:'center'});
+      report(issue.text); haptic('warning'); return;
+    }
+    if (!changes.length || !confirm(t('Изменить условия новых заявок?','Change rates for new requests?')+'\n\n'+changes.join('\n'))) return;
+    const job=epoch, revision=base.revision;
+    saving=form.disabled=reload.disabled=true;
+    message(t('Сохранение…','Saving…'));
+    try {
+      const data=await command('admin_save_exchange_prices',{revision,items});
+      if (!valid(job)) return;
+      if (data.savedRevision!==revision+1 || !livePrices(data.catalog) || data.catalog.revision<data.savedRevision)
+        throw new Error(t('Обнови каталог и проверь историю','Refresh the catalog and check history'));
+      render(data);
+      if (!conflict) {
+        const text=t('Сохранена версия ','Saved version ')+data.savedRevision+
+          (data.catalog.revision>data.savedRevision ? t('. Уже есть более новая.','. A newer version is already active.') : '');
+        message(text); report(text);
+      }
+    } catch (e) {
+      if (!valid(job)) return;
+      if (e.code==='PRICE_CONFLICT') return markConflict();
+      const text=canRetry(e) ? t('Нет подтверждения. Обнови цены и проверь историю.','Save unconfirmed. Refresh and check history.') :
+        e.code==='INVALID_PRICE' ? t('Проверь цены, лимиты и пакеты','Check prices, limits and packages') : e.message;
+      message(text,true); report(text);
+    } finally {
+      if (job===epoch) {
+        saving=form.disabled=reload.disabled=false;
+        if (base) readForm();
+      }
+    }
+  });
+  function canLeave() {
+    if (root.hidden || !isAdmin) return true;
+    if (saving) { report(t('Сохранение…','Saving…')); return false; }
+    if (!discard()) return false;
+    epoch++; dirty=false;
+    return true;
+  }
+  return {load,reset,language,canLeave};
+})();
+
 function addDecision(row,entry,from,to) {
   const actions=ui('div','sc-act');
   const box=ui('div','sc-confirm');
