@@ -125,24 +125,35 @@ let state = {
 
 /* REFERRAL LINK */
 
+const referralToggle = $('referralToggle');
+const referralPanel = $('referralPanel');
+function setReferralOpen(open) {
+  referralToggle.setAttribute('aria-expanded', String(open));
+  referralPanel.hidden = !open;
+  if (!open) $('scCopyGuide').hidden = true;
+}
+// Read the existing club snapshot. Expanding this panel does not call the API.
+onBtn(referralToggle, () => setReferralOpen(referralPanel.hidden));
+
 const referralLinkInput = $('referralLink');
 const referralCopyButton = $('referralCopyButton');
 
 function updateReferralLink() {
-  if (!referralLinkInput || !club?.invite) return;
-  referralLinkInput.value = 'https://t.me/ShlyapaCoin_GameBot?startapp=ref_' + club.invite;
+  if (!referralLinkInput) return;
+  const link = club?.invite ? 'https://t.me/ShlyapaCoin_GameBot?startapp=ref_' + club.invite : '';
+  if (referralLinkInput.value !== link) referralLinkInput.value = link;
 }
 
 let copyLabelTimer;
 referralCopyButton?.addEventListener('click', async () => {
   const link = referralLinkInput.value;
   if (!link) {
-    report('Ссылка появится после подключения к серверу');
+    report(referralLinkInput.placeholder);
     return;
   }
   const ru = currentLanguage === 'ru';
   const reset = () => {
-    referralCopyButton.textContent = ru ? 'СКОПИРОВАТЬ ССЫЛКУ' : 'COPY LINK';
+    referralCopyButton.textContent = currentLanguage === 'ru' ? 'СКОПИРОВАТЬ ССЫЛКУ' : 'COPY LINK';
   };
   clearTimeout(copyLabelTimer);
   $('scCopyGuide').hidden = true;
@@ -173,7 +184,8 @@ referralCopyButton?.addEventListener('click', async () => {
   }
 });
 onBtn($('scReferralRefresh'), async () => {
-  await Promise.all([refreshTasks(), historyView()]);
+  if (!ready) return report(referralLinkInput.placeholder);
+  await refreshClub();
   report(currentLanguage === 'ru' ? 'Статистика обновлена' : 'Statistics updated');
 });
 let playerData = null, approvalReady = false;
@@ -1271,6 +1283,7 @@ function showScreen(screen, revealCard = false) {
     if (screen === 'home') nativeBack?.hide?.();
     else nativeBack?.show?.();
     if (screen !== 'profile') $('scActivity').open = false;
+    if (screen !== 'tasks' && referralPanel && !referralPanel.hidden) setReferralOpen(false);
     if (screen !== 'adminPlayers') ++playerCardRevision;
     window.scrollTo(0, 0);
     if (screen === 'club') openMemberCard(revealCard === true);
@@ -2121,6 +2134,19 @@ function applyLanguage() {
   setText('#leaderboardNav small', ru ? 'РЕЙТИНГ' : 'RANKING');
   setText('#settingsNav small', t.settings);
   setText('#wheelBanner b', ru ? 'Колесо наград' : 'Daily wheel');
+  put('referralTitle', ru ? 'Реферальная система' : 'Referral program');
+  put('referralHint', ru ? 'Твоя ссылка и статистика' : 'Your link and statistics');
+  put('referralLinkLabel', ru ? 'ТВОЯ ССЫЛКА ДЛЯ ПРИГЛАШЕНИЙ' : 'YOUR PERSONAL INVITE LINK');
+  referralLinkInput.placeholder = ru ? 'Ссылка появится после подключения' : 'Your link will appear once connected';
+  put('referralRewardLabel', ru ? 'ЗА ДРУГА' : 'INVITE REWARD');
+  put('referralRewardNote', ru ? 'За первый вход друга по твоей ссылке' : 'When a friend first joins using your link');
+  put('referralBonusLabel', ru ? 'БОНУС' : 'BONUS');
+  put('referralBonusNote', ru ? 'От его игровых начислений без бонусов за приглашения' : 'Of their game earnings, excluding referral bonuses');
+  put('referralStatsTitle', ru ? 'СТАТИСТИКА ПРИГЛАШЕНИЙ' : 'YOUR REFERRAL STATISTICS');
+  put('referralCountLabel', ru ? 'Приглашённых участников' : 'Friends invited');
+  put('referralCreditLabel', ru ? 'За приглашения' : 'Invite rewards');
+  put('referralShareLabel', ru ? 'Бонус 3%' : '3% bonus');
+  put('referralTotalLabel', ru ? 'Всего получено' : 'Total earned');
   put('scReferralRefresh', ru ? 'Обновить статистику' : 'Refresh statistics');
   put('referralCopyButton', ru ? 'СКОПИРОВАТЬ ССЫЛКУ' : 'COPY LINK');
   put(

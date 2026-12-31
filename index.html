@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="style.css?v=106">
   <link rel="preload" href="hat-3d-94f19f25.webp" as="image" type="image/webp" fetchpriority="high">
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script defer src="app.js?v=399-cw71-noir-f58ef09576"></script>
+  <script defer src="app.js?v=400-cw71-ref-b146db1a77"></script>
 <style>
 /* Mobile controls for SHLYAPACOIN 3.9.2 */
 :root{color-scheme:dark;--sc-inset-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)) + var(--tg-content-safe-area-inset-bottom,0px));--sc-accent:#f6d58b;--sc-copy:#dfcea5;--sc-frame:#554329}
@@ -397,7 +397,32 @@ img[data-hat-loading]{opacity:0!important}
 .sc-access-admin button{margin:6px 6px 0 0}
 .referral-stats>div{flex-wrap:wrap}
 .referral-stats>div strong{font-variant-numeric:tabular-nums;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-#referralLink{font-size:16px;-webkit-user-select:text;user-select:text}
+.task-referrals{margin-bottom:20px}
+#tasksScreen .tasks-balance{margin-bottom:14px}
+#referralToggle{min-height:72px;padding:13px 14px;gap:12px;cursor:pointer}
+#referralToggle .club-feature-icon{width:38px;height:38px;border:1px solid #806538;color:var(--sc-gold)}
+#referralToggle b{display:block;font-size:15px;line-height:1.25;letter-spacing:0}
+#referralToggle small{display:block;margin-top:4px;font-size:12px;color:var(--sc-gold)}
+#referralToggle::after{
+ content:"";flex:none;width:8px;height:8px;margin:0 4px 4px auto;
+ border:solid var(--sc-gold);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)
+}
+#referralToggle[aria-expanded=true]::after{transform:rotate(225deg);margin-top:7px}
+#referralPanel{margin-top:10px;gap:10px}
+#referralPanel :is(.referral-link-card,.referral-rewards){margin-top:0}
+#referralPanel .referral-rewards{grid-template-columns:repeat(2,minmax(0,1fr))}
+#referralPanel .referral-reward-card strong{font-size:clamp(17px,5vw,21px)}
+#referralPanel .referral-reward-card span{font-size:12px;line-height:1.4;color:var(--sc-caption)}
+#referralPanel .referral-link-card small{font-size:11px}
+#referralCopyButton{max-width:none;background:var(--sc-gilt);border-color:#bca16f}
+#referralLink{
+ display:block;height:auto;padding:10px;resize:none;font:16px/1.35 Arial,sans-serif;
+ word-break:break-all;-webkit-user-select:text;user-select:text
+}
+@media (prefers-reduced-motion:no-preference){
+ #referralToggle::after{transition:transform .18s ease-out}
+ #referralPanel:not([hidden]){animation:scSoftIn .18s ease-out both}
+}
 #scCopyGuide{margin:9px 0 0;line-height:1.45;color:#d9bd87;font-size:12px}
 #scReferralTotal{border-top-color:#694f26}
 #scReferralTotal :is(strong,span){color:#f3d996}
@@ -1873,6 +1898,71 @@ html,body{overflow-x:clip}
     <div class="settings-card tasks-balance">
       <small>YOUR BALANCE</small>
       <strong id="tasksBalance">0 CROWNS</strong>
+    </div>
+
+    <div class="task-referrals">
+      <button id="referralToggle" type="button" class="club-feature-card"
+        aria-expanded="false" aria-controls="referralPanel">
+        <span class="club-feature-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="7" r="3.5"/>
+            <path d="M2.5 20v-1.6A5.4 5.4 0 0 1 7.9 13h2.2a5.4 5.4 0 0 1 5.4 5.4V20M19 6v6m-3-3h6"/>
+          </svg>
+        </span>
+        <span>
+          <b id="referralTitle">Реферальная система</b>
+          <small id="referralHint">Твоя ссылка и статистика</small>
+        </span>
+      </button>
+      <div class="referral-panel" id="referralPanel" role="region" aria-labelledby="referralTitle" hidden>
+
+        <div class="referral-link-card">
+          <small><label for="referralLink" id="referralLinkLabel">ТВОЯ ССЫЛКА ДЛЯ ПРИГЛАШЕНИЙ</label></small>
+          <textarea id="referralLink" rows="3" wrap="soft" readonly spellcheck="false"
+            placeholder="Ссылка появится после подключения"></textarea>
+
+          <button
+            class="administration-write"
+            id="referralCopyButton"
+            type="button"
+          >
+            СКОПИРОВАТЬ ССЫЛКУ
+          </button>
+          <p id="scCopyGuide" role="status" hidden></p>
+        </div>
+
+        <div class="referral-rewards">
+
+          <div class="referral-reward-card">
+            <small id="referralRewardLabel">ЗА ДРУГА</small>
+            <strong>+1 000 CW</strong>
+            <span id="referralRewardNote">За первый вход друга по твоей ссылке</span>
+          </div>
+
+          <div class="referral-reward-card">
+            <small id="referralBonusLabel">БОНУС</small>
+            <strong>3%</strong>
+            <span id="referralBonusNote">От его игровых начислений без бонусов за приглашения</span>
+          </div>
+
+        </div>
+
+        <div class="referral-stats">
+          <small id="referralStatsTitle">СТАТИСТИКА ПРИГЛАШЕНИЙ</small>
+
+          <div>
+            <span id="referralCountLabel">Приглашённых участников</span>
+            <strong id="referralInvitedCount">0</strong>
+          </div>
+
+          <div><span id="referralCreditLabel">За приглашения</span><strong id="scInviteReward">—</strong></div>
+          <div><span id="referralShareLabel">Бонус 3%</span><strong id="scInviteShare">—</strong></div>
+          <div id="scReferralTotal"><span id="referralTotalLabel">Всего получено</span><strong id="referralEarnedCrowns">—</strong></div>
+          <button type="button" class="sc-ctl" id="scReferralRefresh">Обновить статистику</button>
+        </div>
+
+      </div>
     </div>
 
 <button type="button" class="sc-ctl" id="scTasksRetry" hidden>Обновить задания ↻</button>
@@ -3654,67 +3744,6 @@ html,body{overflow-x:clip}
     <p>Задания от партнёров SHLYAPACOIN</p>
     <div id="partnerMissionsList"></div>
   </div>
-
-  
-<div class="club-challenges-section">
-  <h3>REFERRAL MISSIONS</h3>
-  <p>Приглашай новых участников и получай награды</p>
-
-  <div class="referral-panel">
-
-    <div class="referral-link-card">
-      <small>YOUR PERSONAL INVITE LINK</small>
-
-      <input
-        id="referralLink"
-        type="text"
-        readonly
-        placeholder="Твоя персональная ссылка появится здесь"
-      >
-
-      <button
-        class="administration-write"
-        id="referralCopyButton"
-        type="button"
-      >
-        COPY LINK
-      </button>
-      <p id="scCopyGuide" role="status" hidden></p>
-    </div>
-
-    <div class="referral-rewards">
-
-      <div class="referral-reward-card">
-        <small>INVITE REWARD</small>
-        <strong>+1 000</strong>
-        <span>CW за первый вход друга по твоей ссылке</span>
-      </div>
-
-      <div class="referral-reward-card">
-        <small>INVITE BONUS</small>
-        <strong>3%</strong>
-        <span>От его игровых начислений без бонусов за приглашения</span>
-      </div>
-
-    </div>
-
-    <div class="referral-stats">
-      <small>YOUR REFERRAL STATISTICS</small>
-
-      <div>
-        <span>Приглашённых участников</span>
-        <strong id="referralInvitedCount">0</strong>
-      </div>
-
-      <div><span>За приглашения</span><strong id="scInviteReward">—</strong></div>
-      <div><span>Бонус 3%</span><strong id="scInviteShare">—</strong></div>
-      <div id="scReferralTotal"><span>Всего получено</span><strong id="referralEarnedCrowns">—</strong></div>
-      <button type="button" class="sc-ctl" id="scReferralRefresh">Обновить статистику</button>
-    </div>
-
-  </div>
-</div>
-
 
   <div class="club-challenges-section">
   <h3>SPECIAL CHALLENGES</h3>
